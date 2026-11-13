@@ -25,6 +25,7 @@ import {
 import {
     authorize,
     call,
+    DISK_FULL_MESSAGE,
     offline,
     serverDatabase,
     serverDocumentFile,
@@ -70,7 +71,6 @@ const FIXTURE_WAITS: Record<StepId, number> = { fetch: 400, read: 1500, structur
 
 const MESSAGES = {
     planLimit: `Your plan includes ${FREE_DOCUMENT_LIMIT} papers. Start a plan to add more.`,
-    notFound: "arXiv has no paper with that id.",
     network: "The paper couldn't be downloaded. Check your connection and try again.",
     parse: "This paper's HTML couldn't be read. You can try again, or paste the text instead.",
     unavailable:
@@ -446,22 +446,16 @@ async function readServerDocument(accountId: string, documentId: string): Promis
     return JSON.parse(await file.text()) as Document;
 }
 
+/** Keeps the parser's own messages; maps anything else to the network or parse message. */
 function toJobError(error: unknown): ServiceError {
     if (error instanceof ServiceError) {
         if (error.code === "network") return new ServiceError("network", MESSAGES.network);
-        if (error.code === "not_found") return new ServiceError("not_found", MESSAGES.notFound);
         return error;
     }
     if (error instanceof TypeError && /network|fetch/i.test(error.message)) {
         return new ServiceError("network", MESSAGES.network);
     }
     const mapped = toFakeError(error);
-    if (
-        mapped.code === "unknown" &&
-        mapped.message !== MESSAGES.parse &&
-        !/storage/.test(mapped.message)
-    ) {
-        return new ServiceError("unknown", MESSAGES.parse);
-    }
-    return mapped;
+    if (mapped.message === DISK_FULL_MESSAGE) return mapped;
+    return new ServiceError("unknown", MESSAGES.parse);
 }

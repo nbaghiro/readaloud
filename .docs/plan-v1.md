@@ -833,3 +833,74 @@ contract they extended.
 - `listVoices` works in the skeleton; everything else in `narrate` throws "isn't built yet".
 - `npx expo install --check` asks for `react-native-safe-area-context` 5.11; the shared catalog's
   5.10.1 was kept, as in Oncesaid.
+
+### 13 November 2026: app data
+
+Built on `build/v1-app-data`. What exists now:
+
+- `src/database.ts` (`readaloud.db`, migrations by `PRAGMA user_version`), `src/fake-server.ts`
+  (`fake-server.db`, `call()` with the offline check, latency and error mapping, `authorize()`
+  from the token the app keeps), `src/ids.ts`, `src/fake-account.ts`, `src/fake-library-sync.ts`
+  (including `seedAccount`), `src/fake-email-in.ts`, `src/fake-ingest.ts`,
+  `src/purchases-stub.ts`, `src/purchases-revenuecat.ts`, `src/library.ts`, `src/sync.ts`,
+  `src/settings.ts`, `src/document-files.ts`, `src/session.ts`, `src/startup.ts`,
+  `src/sign-in.tsx`, `src/dev-tools.tsx` and `src/demo-fixtures.ts`, with `backend.ts` wired.
+- Checked on the "Readaloud app-data" simulator: the demo picker signs in and seeds the account
+  (folders, a paper, progress at the right sentence, a note, settings); switching demo accounts
+  clears the previous one; email and code sign-in with a wrong code, the 30 second resend wait
+  and a new empty account; the dev plan switch; ingest of a fixture paper, pasted text, a repeat
+  of a paper already in the library, and DOI and live arXiv inputs ending in `needs_server`.
+
+Contracts added or settled (the code is the contract):
+
+- **Core, additively:** `skip.ts`, `sections.ts` (`isSectionOn`, `selectionWithout`),
+  `reading-order.ts` (`OrderedSentence`, `REFERENCES_SECTION_ID = "R"`, `blockSentences`,
+  `sectionSentences`, `indexIn`, `sectionStart`, `sentenceIndex`), `progress.ts` (built on a
+  `Timeline` made once per document, selection and skips: `timeline`, `wordsBefore`,
+  `progressFraction`, `sentenceAtFraction`, `sectionWords`, `sentenceNumber`, `timeLeft` with
+  document and section totals, `documentWords`), `spoken-words.ts` (`spokenWordCount`, an
+  estimate until `speech.ts` gives exact words), `timing.ts` (`durationMs` added), `plan.ts`
+  (`canScan`, `canOpenDocument`, `trialDaysLeft`, `FREE_*` constants), `email-address.ts`,
+  `sign-in-code.ts`, `sync-merge.ts`, `ingest-route.ts` (input classification and every
+  `needs_server` message), `stats.ts`, `paste.ts`, `note-quote.ts` (`noteQuote`,
+  `findSentenceId`), `sentence-text.ts` (`shownText`) and `reading-settings.ts`
+  (`DEFAULT_SETTINGS`, `withDefaults`). `previousSection` goes to the previous section's start;
+  `sectionStart` gives the current one's, for players that restart first.
+- **`paste.ts` splits sentences itself** so it didn't collide with the arxiv builder's
+  `sentences.ts`; the merge can switch it to `splitSentences` (its tests cover the same cases).
+  `skip.ts` is identical on both branches.
+- **Signing in:** in development a demo email takes `000000` at any time without a requested
+  code, so the picker calls `verifyCode` only. A release build's `requestCode` rejects with
+  `needs_server` ("Signing in isn't available in this version yet."). Signing out keeps the
+  fake server's data and clears the account's local rows and saved bodies.
+- **Library on the phone:** screens read through hooks in `library.ts` (`useLibraryItems`,
+  `useItem`, `useFolders`, `useProgress`, `useAllProgress`, `useNotes`, `useJob`, `useJobs`,
+  `useStoredSettings`) and edit with its functions (`addFolder`, `renameFolder`, `deleteFolder`,
+  `moveToFolder`, `setFavourite`, `removeDocument`, `saveProgress`, `addNote`, `updateNote`,
+  `deleteNote`). Settings go through `settings.ts` (`useSettings`, `updateSettings`, which also
+  applies the theme). Bodies load with `useDocument(id)` or `loadDocument(id)`.
+- **Adding:** after `backend.ingest.start`, the screen calls `trackJob(job)` from `sync.ts`. It
+  mirrors the job into `ingest_jobs` and pulls when the job is done, so `useJob` reports `done`
+  only once the paper is in the library. `syncNow()` pulls on demand.
+- **Plan limit:** the fake ingest asks `backend.purchases` for the state, as a server would
+  learn it from the store. `setStubPlan(state)` in `purchases-stub.ts` is the dev switch.
+- **Disk full:** storage failures in the fakes and document files become "Your iPhone is out of
+  storage. Free up some space and try again."
+
+For the merge step:
+
+- **Live arXiv papers:** `createFakeIngest` takes `arxivPaper`, null for now (live papers end in
+  `needs_server` saying only demo papers and pasted text can be added in this build). With
+  `fetch-paper.ts` merged, `backend.ts` passes:
+  `async (arxivId, version, { signal, step }) => (await fetchPaper({ id: arxivId, version }, {
+id: "live", signal, userAgent: \`${BRAND.name}/0.1\`, onStage: (s) => step(s === "parse" ?
+  "structure" : "fetch") })).document`, calling `step("read")`and`step("mark")`around it as
+wanted. Parser`ServiceError`s keep their messages in the job.
+- **Fixtures:** the hand-made `fixtures/demo/` (one short Attention paper for the researcher) is
+  replaced by the generated one. `demo-fixtures.ts` expects `index.ts` to export `MANIFEST`
+  (`{ accounts: DemoAccount[], papers: { arxivId, dir, title, pageCount }[] }`), `DOCUMENTS`
+  (arXiv id to a lazy require) and `IMAGES` (`<dir>/<file>` to a required asset).
+- **Shared files touched:** `backend.ts` (the wiring above). Files owned by other builders that
+  this task asked for: `sign-in.tsx`, `dev-tools.tsx` (account switch, plan switch, network
+  flags, resets; no styling from the kit yet), `fake-ingest.ts`, the two purchases files and
+  `demo-fixtures.ts`. `/dev` is reachable only once onboarded, as the guards say.

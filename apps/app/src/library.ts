@@ -61,11 +61,11 @@ export function libraryAccount(): string | null {
 
 function read<T>(key: string, query: (db: SQLiteDatabase, account: string) => T, empty: T): T {
     const account = accountId;
-    if (account === null) return empty;
-    const cacheKey = `${account}:${key}`;
+    // Snapshots must stay the same object until something changes, signed out included.
+    const cacheKey = `${account ?? "-"}:${key}`;
     const hit = cache.get(cacheKey);
     if (hit !== undefined && hit.version === version) return hit.value as T;
-    const value = query(database(), account);
+    const value = account === null ? empty : query(database(), account);
     cache.set(cacheKey, { version, value });
     return value;
 }

@@ -1,4 +1,5 @@
 import { isServiceError, type ServiceError, toServiceError } from "@readaloud/core/service-error";
+import type { IngestJob } from "@readaloud/core/ingest";
 import { AppState } from "react-native";
 import { useSyncExternalStore } from "react";
 import { backend } from "./backend.ts";
@@ -7,6 +8,7 @@ import {
     markPushed,
     onLocalChange,
     pendingRecords,
+    rememberJob,
     saveSyncState,
     syncCursor,
 } from "./library.ts";
@@ -76,6 +78,44 @@ export async function pushNow(accountId: string): Promise<void> {
 }
 
 let stop: (() => void) | null = null;
+const tracked = new Map<string, () => void>();
+
+/**
+ * Follows an ingest job until it ends: mirrors each change into the local `ingest_jobs` table
+ * (which `useJob` and `useJobs` read) and pulls when it's done, so the new paper is in the
+ * library by the time the Processing screen shows "Choose what to hear".
+ */
+export function trackJob(job: IngestJob): void {
+    rememberJob(job);
+    if (tracked.has(job.id)) return;
+    const unsubscribe = backend.ingest.watch(job.id, (next) => {
+        if (next.state === "done") {
+            syncNow().then(
+                () => rememberJob(next),
+                () => rememberJob(next),
+            );
+        } else {
+            rememberJob(next);
+        }
+        if (next.state !== "queued" && next.state !== "running") {
+            tracked.get(job.id)?.();
+            tracked.delete(job.id);
+        }
+    });
+    tracked.set(job.id, unsubscribe);
+}
+let syncing: string | null = null;
+
+/**
+ * Pulls now, for when the app knows something changed on the service: an ingest job finished,
+ * or the person pulled to refresh. Resolves when the library is up to date.
+ */
+export async function syncNow(): Promise<void> {
+    if (syncing === null) return;
+    const accountId = syncing;
+    await pushNow(accountId);
+    await pullAll(accountId);
+}
 
 /**
  * Starts the background schedule for a signed-in account. `onSignedOut` runs when the service
@@ -83,6 +123,7 @@ let stop: (() => void) | null = null;
  */
 export function startSync(accountId: string, onSignedOut: () => void): void {
     stopSync();
+    syncing = accountId;
     let pushTimer: ReturnType<typeof setTimeout> | null = null;
     const failed = (error: unknown) => {
         const serviceError = toServiceError(error);
@@ -117,5 +158,8 @@ export function startSync(accountId: string, onSignedOut: () => void): void {
 export function stopSync(): void {
     stop?.();
     stop = null;
+    syncing = null;
+    for (const unsubscribe of tracked.values()) unsubscribe();
+    tracked.clear();
     setStatus({ busy: false, error: null });
 }
