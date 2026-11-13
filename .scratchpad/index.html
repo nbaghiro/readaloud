@@ -7,7 +7,7 @@
 <script>
   (function () {
     var q = new URLSearchParams(location.search), t = "light", s = "editor";
-    var ok = ["editor", "reading-room", "journal", "press"];
+    var ok = ["editor", "reading-room", "journal", "journal-green", "press"];
     try { t = q.get("theme") || localStorage.getItem("ra-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}
     try { s = q.get("style") || localStorage.getItem("ra-style") || "editor"; } catch (e) {}
     if (ok.indexOf(s) < 0) s = "editor";
@@ -23,7 +23,7 @@
 :root { --ease: cubic-bezier(.2, .7, .2, 1); --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
 [data-style="editor"] { --sans: var(--sys); --serif: "STIX Two Text", "Times New Roman", serif; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; --code: "JetBrains Mono", ui-monospace, Menlo, monospace; --r-btn: 10px; --r-chip: 7px; --r-sheet: 18px; --r-play: 14px; --r-card: 10px; --rsize: 18px; --rlh: 1.55; }
 [data-style="reading-room"] { --sans: "Geist", system-ui, sans-serif; --serif: "Source Serif 4", Georgia, serif; --mono: "Geist Mono", ui-monospace, monospace; --code: "Geist Mono", ui-monospace, monospace; --r-btn: 16px; --r-chip: 99px; --r-sheet: 28px; --r-play: 99px; --r-card: 14px; --rsize: 19px; --rlh: 1.6; }
-[data-style="journal"] { --sans: "Public Sans", system-ui, sans-serif; --serif: "EB Garamond", Garamond, Georgia, serif; --mono: "Public Sans", system-ui, sans-serif; --code: ui-monospace, "SF Mono", Menlo, monospace; --r-btn: 4px; --r-chip: 3px; --r-sheet: 10px; --r-play: 99px; --r-card: 4px; --rsize: 18.5px; --rlh: 1.5; }
+[data-style="journal"], [data-style="journal-green"] { --sans: "Public Sans", system-ui, sans-serif; --serif: "EB Garamond", Garamond, Georgia, serif; --mono: "Public Sans", system-ui, sans-serif; --code: ui-monospace, "SF Mono", Menlo, monospace; --r-btn: 4px; --r-chip: 3px; --r-sheet: 10px; --r-play: 99px; --r-card: 4px; --rsize: 18.5px; --rlh: 1.5; }
 [data-style="press"] { --sans: "Alegreya Sans", system-ui, sans-serif; --serif: "Alegreya", Georgia, serif; --mono: "Alegreya Sans", system-ui, sans-serif; --code: ui-monospace, "SF Mono", Menlo, monospace; --r-btn: 99px; --r-chip: 99px; --r-sheet: 16px; --r-play: 99px; --r-card: 8px; --rsize: 18px; --rlh: 1.55; }
 
 /* ---------- Palettes: style × theme. The second selector lets a phone force its own theme. ---------- */
@@ -33,6 +33,8 @@
 [data-style="reading-room"][data-theme="dark"], [data-style="reading-room"] [data-theme="dark"] { --bg: #0f1513; --surface: #161e1b; --sunk: #0b100e; --raised: #1d2622; --ink: #e6ece8; --read: #d3dbd6; --ink2: #a8b4ae; --ink3: #86928c; --line: #28322e; --line2: #34403b; --rule: #34403b; --accent: #86d1b2; --accent-hi: #a3e0c6; --on-accent: #0b1a14; --soft: #17302a; --wash: #1d3a30; --skip: #66716c; --t1b: #1f3a30; --t1f: #9fd4bd; --t2b: #22303f; --t2f: #a9bfd8; --t3b: #3a2f1a; --t3f: #e0b262; --t4b: #352536; --t4f: #d2b2cd; color-scheme: dark; }
 [data-style="journal"][data-theme="light"], [data-style="journal"] [data-theme="light"] { --bg: #ffffff; --surface: #ffffff; --sunk: #f1f2f4; --raised: #ffffff; --ink: #16181d; --read: #16181d; --ink2: #474b55; --ink3: #6a6e78; --line: #e1e3e8; --line2: #c9ccd3; --rule: #16181d; --accent: #1f3d6b; --accent-hi: #17305a; --on-accent: #ffffff; --soft: #e6ecf5; --wash: #e6ecf5; --skip: #7d818a; color-scheme: light; }
 [data-style="journal"][data-theme="dark"], [data-style="journal"] [data-theme="dark"] { --bg: #111317; --surface: #171a1f; --sunk: #0c0e11; --raised: #1b1e24; --ink: #e4e6ea; --read: #e4e6ea; --ink2: #a8adb6; --ink3: #868b95; --line: #2a2d33; --line2: #3a3e46; --rule: #e4e6ea; --accent: #9fb8e3; --accent-hi: #b7cbec; --on-accent: #111317; --soft: #1f2a3b; --wash: #1f2a3b; --skip: #6b7079; color-scheme: dark; }
+[data-style="journal-green"][data-theme="light"], [data-style="journal-green"] [data-theme="light"] { --bg: #ffffff; --surface: #ffffff; --sunk: #f1f3f0; --raised: #ffffff; --ink: #16181d; --read: #16181d; --ink2: #474b55; --ink3: #6a6e78; --line: #e1e3e8; --line2: #c9ccd3; --rule: #16181d; --accent: #2d5f36; --accent-hi: #234b2b; --on-accent: #ffffff; --soft: #e5efe3; --wash: #e5efe3; --skip: #7d818a; color-scheme: light; }
+[data-style="journal-green"][data-theme="dark"], [data-style="journal-green"] [data-theme="dark"] { --bg: #111512; --surface: #171c18; --sunk: #0c0f0d; --raised: #1b211c; --ink: #e4e7e4; --read: #e4e7e4; --ink2: #a8afa9; --ink3: #868e88; --line: #2a302b; --line2: #3a423b; --rule: #e4e7e4; --accent: #9fd0a4; --accent-hi: #b6dcb9; --on-accent: #111512; --soft: #1f2e22; --wash: #1f2e22; --skip: #6b736d; color-scheme: dark; }
 [data-style="press"][data-theme="light"], [data-style="press"] [data-theme="light"] { --bg: #f6f6f3; --surface: #fbfbf9; --sunk: #ecebe8; --raised: #ffffff; --ink: #1d1b1f; --read: #57535b; --ink2: #57535b; --ink3: #6e6a73; --line: #e2e0e4; --line2: #cfcbd3; --rule: #cfcbd3; --accent: #5e3a63; --accent-hi: #4d2f52; --on-accent: #ffffff; --soft: #ece4ee; --wash: #ece4ee; --skip: #8a8690; color-scheme: light; }
 [data-style="press"][data-theme="dark"], [data-style="press"] [data-theme="dark"] { --bg: #141316; --surface: #1b1a1e; --sunk: #0f0e11; --raised: #211f24; --ink: #e6e3e8; --read: #a7a2ab; --ink2: #a7a2ab; --ink3: #8a858f; --line: #2a282d; --line2: #3a373e; --rule: #3a373e; --accent: #c9a6cf; --accent-hi: #d8bddd; --on-accent: #1d1320; --soft: #2a2230; --wash: #2a2230; --skip: #6c6870; color-scheme: dark; }
 [data-theme="light"] { --scrim: rgba(20, 20, 24, .3); --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06); --bezel: #111113; --pg-line: color-mix(in srgb, var(--ink) 22%, transparent); }
@@ -516,9 +518,9 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 /* =========================================================
    Journal
    ========================================================= */
-[data-style="journal"] .label, [data-style="journal"] .kicker, [data-style="journal"] .jump-group { font-family: var(--serif); font-size: 13px; text-transform: none; font-variant-caps: all-small-caps; letter-spacing: .07em; }
-[data-style="journal"] .tabs { border-top-color: var(--rule); }
-[data-style="journal"] .scrub .kn { border-radius: 99px; }
+:is([data-style="journal"], [data-style="journal-green"]) .label, :is([data-style="journal"], [data-style="journal-green"]) .kicker, :is([data-style="journal"], [data-style="journal-green"]) .jump-group { font-family: var(--serif); font-size: 13px; text-transform: none; font-variant-caps: all-small-caps; letter-spacing: .07em; }
+:is([data-style="journal"], [data-style="journal-green"]) .tabs { border-top-color: var(--rule); }
+:is([data-style="journal"], [data-style="journal-green"]) .scrub .kn { border-radius: 99px; }
 .sc { font-variant-caps: all-small-caps; letter-spacing: .06em; }
 .j-mast { margin: 4px 22px 0; text-align: center; padding-bottom: 10px; border-bottom: 3px double var(--rule); }
 .j-mast b { display: block; font: 500 30px/1.05 var(--serif); }
@@ -574,7 +576,7 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 .j-reader p + p { text-indent: 1.2em; }
 .j-reader .s.cur { background: var(--wash); box-decoration-break: clone; -webkit-box-decoration-break: clone; box-shadow: inset 0 -1.5px 0 var(--accent); }
 .hl-off .j-reader .s.cur { background: none; box-shadow: none; }
-[data-style="journal"] .hl-both .w.on { color: var(--accent); }
+:is([data-style="journal"], [data-style="journal-green"]) .hl-both .w.on { color: var(--accent); }
 .j-ct { font: 500 .58em var(--sans); color: var(--skip); text-decoration: line-through; vertical-align: .35em; white-space: nowrap; }
 .j-deq { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: baseline; margin: 2px 0 8px; font-size: 1.04em; }
 .j-deq.cur { background: var(--wash); }
@@ -740,7 +742,7 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
     <div class="notes">
       <p id="styleNote"></p>
       <p>Nothing here is a working product. The paper, its authors, results, citation and algorithm, the library titles, the voices and the discovery content are sample text written for this demo. Playback is simulated at about 165 words a minute times the chosen speed, or read by your browser's own voice if you turn that on.</p>
-      <p>Prices on the paywall are placeholders. Compare all four styles side by side at <a href="styles.html" id="stylesLink">styles.html</a>.</p>
+      <p>Prices on the paywall are placeholders. Compare all five styles side by side at <a href="styles.html" id="stylesLink">styles.html</a>.</p>
     </div>
   </section>
 
@@ -793,8 +795,8 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 
   <section class="sec" id="directions">
     <div class="sec-head">
-      <div><p class="kicker">Styles</p><h2>Four styles, one app</h2></div>
-      <p>Each style changes type, the reading view, the current-sentence marker, the library and the player. The behaviour is the same in all four.</p>
+      <div><p class="kicker">Styles</p><h2>Five styles, one app</h2></div>
+      <p>Each style changes type, the reading view, the current-sentence marker, the library and the player. The behaviour is the same in all five.</p>
     </div>
     <div class="dirs" id="dirs"></div>
   </section>
@@ -981,7 +983,7 @@ const BASE = () => ({
   open: ["thesis"], toast: null, follow: true, liked: ["p1"], url: "https://example.org/papers/routed-attention.pdf", mode: "link", saved: 0
 });
 let S = BASE();
-const STYLE_IDS = ["editor", "reading-room", "journal", "press"];
+const STYLE_IDS = ["editor", "reading-room", "journal", "journal-green", "press"];
 const curStyle = () => document.documentElement.getAttribute("data-style");
 const theme = () => document.documentElement.getAttribute("data-theme");
 
@@ -1067,8 +1069,8 @@ const fnList = () => PAPER.footnotes.map((f, i) => `<div><span class="fnm">${i +
 const refList = () => `<ol class="refs">${PAPER.refs.map(r => `<li>${esc(r)}</li>`).join("")}</ol>`;
 
 /* ---------- Styles ---------- */
-const BASESIZE = { editor: 18, "reading-room": 19, journal: 18.5, press: 18 };
-const BASELH = { editor: 1.55, "reading-room": 1.6, journal: 1.5, press: 1.55 };
+const BASESIZE = { editor: 18, "reading-room": 19, journal: 18.5, "journal-green": 18.5, press: 18 };
+const BASELH = { editor: 1.55, "reading-room": 1.6, journal: 1.5, "journal-green": 1.5, press: 1.55 };
 const rsize = st => BASESIZE[curStyle()] + st.sizeD;
 function readerVars(st) { const f = FONTS.find(x => x.id === st.font); return `--rfont:${f.css};--rs:${rsize(st)}px;--rl:${(BASELH[curStyle()] + st.lh).toFixed(2)}`; }
 const readerBody = (st, inner) => `<div class="body reader hl-${st.hl}" data-reader style="${readerVars(st)}">${inner}</div>`;
@@ -1342,6 +1344,15 @@ STY.journal = {
     return `<div class="j-reader hl-both" style="padding:0"><p style="margin:0">Each query attends only to the blocks a router selects. <span class="s cur">Given queries <span class="eq"><i>Q</i></span> and keys <span class="eq"><i>K</i></span>, the router <span class="w on">keeps</span> the top <span class="eq"><i>k</i></span> blocks</span><span class="j-ct">[Arora &amp; Lin, 2023]</span>.</p></div>`;
   }
 };
+
+/* ===== Journal, green: Journal's layouts and type with a scholarly green ===== */
+STY["journal-green"] = Object.assign({}, STY.journal, {
+  name: "Journal, green", short: "Journal, green", anchor: "oJG",
+  desc: "The Journal style with a bottle-green accent instead of deep ink blue: the same masthead, small capitals, justified page, rules and layouts. In dark it becomes a soft sage on a green-tinted black.",
+  light: [["bg", "#ffffff", ""], ["ink", "#16181d", "17.8"], ["ink2", "#474b55", "8.7"], ["ink3", "#6a6e78", "5.1"], ["accent", "#2d5f36", "7.5"], ["wash", "#e5efe3", "ink 15.0 · acc 6.4"], ["skip", "#7d818a", "3.9"]],
+  dark: [["bg", "#111512", ""], ["ink", "#e4e7e4", "14.8"], ["ink2", "#a8afa9", "8.2"], ["ink3", "#868e88", "5.5"], ["accent", "#9fd0a4", "10.6"], ["wash", "#1f2e22", "ink 11.5 · acc 8.2"], ["skip", "#6b736d", "3.8"]],
+  swatch: ["#ffffff", "#16181d", "#2d5f36", "#e5efe3"]
+});
 
 /* ===== Press ===== */
 STY.press = {
@@ -1688,7 +1699,7 @@ function update(sentChanged) {
   } else {
     set("sec", e => e.textContent = secTag(sec));
     set("sec2", e => e.textContent = secTag(sec));
-    const m = { "reading-room": `${secTag(sec)} · ${leftStr(S)} left`, journal: `now reading · ${secTag(sec)} · ${leftStr(S)} left`, press: `${secTag(sec)}, ${leftStr(S)} left` }[curStyle()];
+    const m = { "reading-room": `${secTag(sec)} · ${leftStr(S)} left`, journal: `now reading · ${secTag(sec)} · ${leftStr(S)} left`, "journal-green": `now reading · ${secTag(sec)} · ${leftStr(S)} left`, press: `${secTag(sec)}, ${leftStr(S)} left` }[curStyle()];
     set("mpmeta", e => e.textContent = m);
   }
   if (sentChanged) set("now", e => e.innerHTML = nowHTML(s));
@@ -1887,7 +1898,7 @@ function buildSys() {
   <div class="card"><h3>Components</h3><p>Built from the same tokens as the screens above.</p>
     <div class="comp-row" style="margin-bottom:14px"><button class="btn" style="width:auto">Start listening · 4 min</button><button class="btn sec2" style="width:auto">Not now</button></div>
     <div class="comp-row"><span class="chip on">${ic("check", "ico-s")}Research papers</span><span class="chip">Books</span><span class="speed-chip">1.60×</span><span class="vo">T</span>${tg(true)}${tg(false)}<button class="play" style="width:48px;height:48px">${ic("play")}</button></div></div>
-  <div class="card"><h3>Icons</h3><p>24 px grid, 1.7 px stroke, round caps and joins. Transport glyphs are filled. The set is shared by all four styles.</p>
+  <div class="card"><h3>Icons</h3><p>24 px grid, 1.7 px stroke, round caps and joins. Transport glyphs are filled. The set is shared by all five styles.</p>
     <div class="icons">${icons.map(n => `<div>${ic(n)}<span>${n}</span></div>`).join("")}</div></div>
   <div class="card span2"><h3>Motion</h3><p>Motion only confirms what changed. The sentence marker fades in over 250 ms, the word marker follows each word, the band on the page overview slides to the new line, and sheets rise 40 px over 320 ms. With Reduce Motion on, everything changes instantly.</p></div>`;
 }

@@ -467,22 +467,26 @@ h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -.025em; margin: 0 0 18px;
 .oP .coll div > i { display: block; font: italic 14px var(--p-serif); color: var(--p-ink2); margin-top: 3px; }
 .oP .coll span { font: 400 26px var(--p-serif); color: var(--p-acc); }
 
+
+/* Journal, green: Journal's layout with a green accent */
+[data-theme="light"] .oJG { --p-bg: #ffffff; --p-ink: #16181d; --p-ink2: #474b55; --p-ink3: #6a6e78; --p-rule: #16181d; --p-line: #e1e3e8; --p-acc: #2d5f36; --p-on: #fff; --p-wash: #e5efe3; --p-skip: #7d818a; }
+[data-theme="dark"] .oJG { --p-bg: #111512; --p-ink: #e4e7e4; --p-ink2: #a8afa9; --p-ink3: #868e88; --p-rule: #e4e7e4; --p-line: #2a302b; --p-acc: #9fd0a4; --p-on: #111512; --p-wash: #1f2e22; --p-skip: #6b736d; }
 </style>
 </head>
 <body>
 <header class="pgtop">
   <div class="wrap">
     <b>Reader style options</b>
-    <nav><a href="#oE">Editor calm</a><a href="#oR">Reading room</a><a href="#oJ">Journal</a><a href="#oP">Press</a><a href="#pick">Pick</a></nav>
+    <nav><a href="#oE">Editor calm</a><a href="#oR">Reading room</a><a href="#oJ">Journal</a><a href="#oJG">Journal, green</a><a href="#oP">Press</a><a href="#pick">Pick</a></nav>
     <div class="seg" role="group" aria-label="Theme"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div>
   </div>
 </header>
 <main class="wrap">
   <section class="intro">
     <p class="kicker">Style comparison, round three</p>
-    <h1>Four looks for the same reader</h1>
+    <h1>Five looks for the same reader</h1>
     <p class="intro-lead">Each option shows the same four screens with the same content: home, the reading view with the sentence being read highlighted, the full player and the library. Editor calm is now teal. Every option links to a full clickable demo in that style, and the switch at the top changes every phone between light and dark.</p>
-    <p class="small">The paper, its authors, results, citation and algorithm are made up for this page, as are the library titles and the voice name. Contrast ratios are WCAG 2.x against each option's background unless noted. Each option opens the full demo in its own style, and the demo has a switcher for moving between the four.</p>
+    <p class="small">The paper, its authors, results, citation and algorithm are made up for this page, as are the library titles and the voice name. Contrast ratios are WCAG 2.x against each option's background unless noted. Each option opens the full demo in its own style, and the demo has a switcher for moving between the five.</p>
   </section>
   <div id="opts"></div>
   <section class="verdict" id="pick">
@@ -490,7 +494,7 @@ h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -.025em; margin: 0 0 18px;
     <h2>Journal, with Press's sidenotes</h2>
     <p>For a technical audience I'd build on Journal. Its reader looks like the paper people will cite, the small capitals and rules give structure without boxes, and the deep ink blue is calm in both themes.</p>
     <p>Press has the best idea in this round: sidenotes. Moving citations, equation notes and figure captions into the margin keeps them visible while the voice skips them, and the sentence being read stays unbroken. I'd bring that margin column into Journal's reader on wider phones and tablets, folding notes under the paragraph on narrow screens.</p>
-    <p>Editor calm in teal is the right choice if the audience is mostly engineers and the numbered lines matter more than the typography. Reading room stays the warmest and most familiar of the four, and the easiest for readers outside technical fields.</p>
+    <p>Editor calm in teal is the right choice if the audience is mostly engineers and the numbered lines matter more than the typography. Reading room stays the warmest and most familiar of the five, and the easiest for readers outside technical fields.</p>
   </section>
 </main>
 
@@ -742,7 +746,7 @@ const OPTS = [
     light: [["bg", "#fafaf8", ""], ["ink", "#1b1b1d", "16.5"], ["ink2", "#4d4d55", "8.0"], ["ink3", "#6b6b73", "5.1"], ["accent", "#17656c", "6.5"], ["wash", "#e0eeee", "ink 14.4 · acc 5.7"], ["skip", "#7c7c84", "4.0"]],
     dark: [["bg", "#16171b", ""], ["ink", "#e3e3e6", "14.0"], ["ink2", "#a9a9b2", "7.7"], ["ink3", "#85858f", "4.9"], ["accent", "#6cc4c9", "8.9"], ["wash", "#173032", "ink 10.9 · acc 6.9"], ["skip", "#6c6c75", "3.5"]],
     type: "STIX Two Text for titles and reading, JetBrains Mono for labels, numbers and code, the system sans for controls.",
-    good: ["Sentence numbers give every line an address.", "Maths, captions and code all look native.", "The fewest surfaces of the four."],
+    good: ["Sentence numbers give every line an address.", "Maths, captions and code all look native.", "The fewest surfaces of the five."],
     weak: ["Austere: it reads as a tool more than a product people enjoy.", "Teal sits nearer Reading room's green than amber did; the mono and numbered lines keep them apart.", "Slashes and // labels are a taste that won't suit everyone."] },
   { id: "oR", n: "Option 2", tag: "", name: "Reading room", r: OR,
     idea: "The original direction: a cool stone page, a deep library green, Source Serif for the text you hear and Geist for the controls. Source tiles, tinted first-page covers, a raised mini player card and a thin green rule beside the paragraph being read.",
@@ -756,18 +760,25 @@ const OPTS = [
     light: [["bg", "#ffffff", ""], ["ink", "#16181d", "17.8"], ["ink2", "#474b55", "8.7"], ["ink3", "#6a6e78", "5.1"], ["accent", "#1f3d6b", "10.8"], ["wash", "#e6ecf5", "ink 15.0 · acc 9.1"], ["skip", "#7d818a", "3.9"]],
     dark: [["bg", "#111317", ""], ["ink", "#e4e6ea", "14.9"], ["ink2", "#a8adb6", "8.3"], ["ink3", "#868b95", "5.4"], ["accent", "#9fb8e3", "9.2"], ["wash", "#1f2a3b", "ink 11.6 · acc 7.2"], ["skip", "#6b7079", "3.7"]],
     type: "EB Garamond for headings and reading, with true small capitals; Public Sans for controls and metadata.",
-    good: ["The most scholarly and distinctive of the four.", "The reader looks like the paper people will cite.", "Rules and small caps give structure without boxes."],
+    good: ["The most scholarly and distinctive of the five.", "The reader looks like the paper people will cite.", "Rules and small caps give structure without boxes."],
     weak: ["Garamond is small on a phone; it needs a larger default size.", "Justified text can leave rivers on narrow screens.", "Can feel formal or old-fashioned outside academia."] },
-  { id: "oP", n: "Option 4", tag: "", name: "Press", r: OP,
+  { id: "oJG", cls: "oJ oJG", n: "Option 4", tag: "", name: "Journal, green", r: OJ,
+    idea: "The same Journal: masthead, small capitals, justified EB Garamond, rules around the algorithm and contents-style lists. Only the colour mood changes, from deep ink blue to a bottle green in light and a soft sage on green-tinted black in dark. It's greener and a little warmer than Reading room's library green.",
+    light: [["bg", "#ffffff", ""], ["ink", "#16181d", "17.8"], ["ink2", "#474b55", "8.7"], ["ink3", "#6a6e78", "5.1"], ["accent", "#2d5f36", "7.5 · white on it 7.5"], ["wash", "#e5efe3", "ink 15.0 · acc 6.4"], ["skip", "#7d818a", "3.9"]],
+    dark: [["bg", "#111512", ""], ["ink", "#e4e7e4", "14.8"], ["ink2", "#a8afa9", "8.2"], ["ink3", "#868e88", "5.5"], ["accent", "#9fd0a4", "10.6 · bg on it 10.6"], ["wash", "#1f2e22", "ink 11.5 · acc 8.2"], ["skip", "#6b736d", "3.8"]],
+    type: "EB Garamond for headings and reading, with true small capitals; Public Sans for controls and metadata. Identical to Journal.",
+    good: ["Feels calmer and more natural than the blue, especially in dark.", "The sage in dark is soft enough for listening at night.", "Everything that works in Journal carries over unchanged."],
+    weak: ["Green sits close to Reading room's family, so the two need their type and layout to tell them apart.", "Green links and markers read less as links than blue does.", "Shares Journal's weak spots: small Garamond on a phone and rivers in justified text."] },
+  { id: "oP", n: "Option 5", tag: "", name: "Press", r: OP,
     idea: "A modern academic press. Alegreya with its humanist sans, generous margins, and sidenotes: citations, equation notes, the algorithm note and the Figure 2 caption sit in a margin column beside the text, as in a well-made monograph. The text you aren't hearing is set in a soft grey; the current sentence turns full black with a fine aubergine underline. No cards or boxes anywhere.",
     light: [["bg", "#f6f6f3", ""], ["ink", "#1d1b1f", "15.8"], ["ink2", "#57535b", "6.9"], ["ink3", "#6e6a73", "4.9"], ["accent", "#5e3a63", "8.6"], ["wash", "#ece4ee", "acc 7.5"], ["skip", "#8a8690", "3.5"]],
     dark: [["bg", "#141316", ""], ["ink", "#e6e3e8", "14.6"], ["ink2", "#a7a2ab", "7.4"], ["ink3", "#8a858f", "5.1"], ["accent", "#c9a6cf", "8.7"], ["wash", "#2a2230", "acc 7.2"], ["skip", "#6c6870", "3.4"]],
     type: "Alegreya for headings and reading, with old-style figures; Alegreya Sans for labels, notes and controls. One type family in two styles.",
-    good: ["Sidenotes keep citations and captions visible without breaking the sentence being read.", "Dimming everything except the current sentence marks it without any coloured band.", "The calmest, most bookish surface of the four."],
+    good: ["Sidenotes keep citations and captions visible without breaking the sentence being read.", "Dimming everything except the current sentence marks it without any coloured band.", "The calmest, most bookish surface of the five."],
     weak: ["The margin column costs width; at large text sizes notes must fold below the paragraph.", "Grey body text at 6.9:1 is softer than some readers want; it needs a full-contrast setting.", "Alegreya's character is strong, and will feel literary rather than technical to some."] }
 ];
 
-const DEMO = { oE: "editor", oR: "reading-room", oJ: "journal", oP: "press" };
+const DEMO = { oE: "editor", oR: "reading-room", oJ: "journal", oJG: "journal-green", oP: "press" };
 function buildOpts() {
   const sw = rows => rows.map(([n, h, c]) => `<div class="sw"><i style="background:${h}"></i><span>${n} ${h}</span><em>${c}</em></div>`).join("");
   document.getElementById("opts").innerHTML = OPTS.map(o => `
@@ -782,10 +793,10 @@ function buildOpts() {
       </div>
     </div>
     <div class="phones">
-      <figure>${phone(o.id, o.r.home())}<figcaption><b>Home</b>Sources and continue listening</figcaption></figure>
-      <figure>${phone(o.id, o.r.reader())}<figcaption><b>Reading view</b>Sentence being read, mini player</figcaption></figure>
-      <figure>${phone(o.id, o.r.player())}<figcaption><b>Full player</b>Speed, voice, previous and next</figcaption></figure>
-      <figure>${phone(o.id, o.r.library())}<figcaption><b>Library</b>Folders</figcaption></figure>
+      <figure>${phone(o.cls || o.id, o.r.home())}<figcaption><b>Home</b>Sources and continue listening</figcaption></figure>
+      <figure>${phone(o.cls || o.id, o.r.reader())}<figcaption><b>Reading view</b>Sentence being read, mini player</figcaption></figure>
+      <figure>${phone(o.cls || o.id, o.r.player())}<figcaption><b>Full player</b>Speed, voice, previous and next</figcaption></figure>
+      <figure>${phone(o.cls || o.id, o.r.library())}<figcaption><b>Library</b>Folders</figcaption></figure>
     </div>
   </section>`).join("");
 }
