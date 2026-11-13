@@ -4,7 +4,8 @@ import type { UtteranceTiming } from "@readaloud/core/narration";
 /**
  * On-device narration: renders a section with AVSpeechSynthesizer into a cached audio file with
  * sentence and word timings, and plays a queue of rendered sections. iOS only. The contract is in
- * `.docs/plan-v1.md` under "The narrate module".
+ * `.docs/plan-v1.md` under "The narrate module". Errors carry a code and a readable message;
+ * see `narrate-error.ts`.
  */
 
 export type SystemVoice = {
