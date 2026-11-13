@@ -1,0 +1,141 @@
+/**
+ * Who the demo accounts are and which arXiv papers they hold. `build-demo.ts` turns this into
+ * `apps/app/fixtures/demo/`. Development builds only: the fixtures never ship in a release.
+ * Licences were checked against arXiv's OAI-PMH metadata on 13 November 2026.
+ */
+
+export type DemoPaper = {
+    arxivId: string;
+    folder: string | null;
+    /** Share of spoken words already heard, 0 to 1. 1 means finished. */
+    progress: number;
+    /** Section titles to switch off, matched case-insensitively. */
+    sectionsOff?: string[];
+    favourite?: boolean;
+    /** Days before the build that the paper was added, for "Recently added". */
+    addedDaysAgo: number;
+    notes?: { nearText: string; body: string }[];
+};
+
+export type DemoAccount = {
+    key: "researcher" | "systems" | "maths" | "new";
+    email: string;
+    name: string | null;
+    plan: "free" | "trial" | "active" | "expired";
+    /** For a trial, how many days in it is; for expired, how many days ago it ended. */
+    planDays?: number;
+    folders: string[];
+    papers: DemoPaper[];
+    settings: { voiceId: string; speed: number; theme: "system" | "light" | "dark" };
+};
+
+export const DEMO_ACCOUNTS: DemoAccount[] = [
+    {
+        key: "researcher",
+        email: "researcher@demo.readaloud.app",
+        name: "Amara Okafor",
+        plan: "trial",
+        planDays: 2,
+        folders: ["Reading group, week 9", "Thesis: related work"],
+        settings: { voiceId: "theo", speed: 1.6, theme: "system" },
+        papers: [
+            {
+                arxivId: "2312.00752",
+                folder: "Thesis: related work",
+                progress: 0.42,
+                addedDaysAgo: 1,
+                favourite: true,
+                notes: [
+                    {
+                        nearText: "selection mechanism",
+                        body: "Compare with the gating in the related-work table.",
+                    },
+                ],
+            },
+            {
+                arxivId: "1706.03762",
+                folder: "Reading group, week 9",
+                progress: 1,
+                addedDaysAgo: 9,
+            },
+            {
+                arxivId: "2106.09685",
+                folder: "Thesis: related work",
+                progress: 0.15,
+                addedDaysAgo: 3,
+                sectionsOff: ["Related Works"],
+            },
+            {
+                arxivId: "2006.11239",
+                folder: "Reading group, week 9",
+                progress: 0.68,
+                addedDaysAgo: 6,
+                notes: [{ nearText: "variational bound", body: "Ask about the weighting." }],
+            },
+            { arxivId: "2203.15556", folder: "Thesis: related work", progress: 0, addedDaysAgo: 2 },
+            { arxivId: "2307.09288", folder: null, progress: 0.05, addedDaysAgo: 12 },
+        ],
+    },
+    {
+        key: "systems",
+        email: "systems@demo.readaloud.app",
+        name: "Daniel Brandt",
+        plan: "active",
+        folders: ["Systems", "Inference serving"],
+        settings: { voiceId: "maren", speed: 2.2, theme: "dark" },
+        papers: [
+            { arxivId: "2205.14135", folder: "Systems", progress: 1, addedDaysAgo: 20 },
+            { arxivId: "2307.08691", folder: "Systems", progress: 0.55, addedDaysAgo: 4 },
+            {
+                arxivId: "2309.06180",
+                folder: "Inference serving",
+                progress: 0.3,
+                addedDaysAgo: 2,
+                favourite: true,
+                notes: [{ nearText: "fragmentation", body: "Measure this on our cluster." }],
+            },
+            { arxivId: "1910.02054", folder: "Systems", progress: 0, addedDaysAgo: 7 },
+            {
+                arxivId: "2211.05102",
+                folder: "Inference serving",
+                progress: 0.8,
+                addedDaysAgo: 5,
+            },
+        ],
+    },
+    {
+        key: "maths",
+        email: "maths@demo.readaloud.app",
+        name: "Mei Sato",
+        plan: "expired",
+        planDays: 3,
+        folders: ["Convex optimisation", "Geometry"],
+        settings: { voiceId: "priya", speed: 1.2, theme: "light" },
+        papers: [
+            {
+                arxivId: "1412.6980",
+                folder: "Convex optimisation",
+                progress: 0.6,
+                addedDaysAgo: 8,
+                notes: [{ nearText: "bias correction", body: "Work through the proof." }],
+            },
+            {
+                arxivId: "1806.07366",
+                folder: "Convex optimisation",
+                progress: 0.25,
+                addedDaysAgo: 3,
+            },
+            { arxivId: "math/0211159", folder: "Geometry", progress: 0.1, addedDaysAgo: 14 },
+            { arxivId: "1512.03385", folder: null, progress: 0, addedDaysAgo: 1 },
+        ],
+    },
+    {
+        key: "new",
+        email: "new@demo.readaloud.app",
+        name: null,
+        plan: "free",
+        folders: [],
+        settings: { voiceId: "theo", speed: 1, theme: "system" },
+        papers: [],
+    },
+];

@@ -2,6 +2,26 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 13 November 2026: how the first build is put together
+
+**Decision.** The first build runs entirely on the phone, signed in to demo accounts built from
+public arXiv papers. Every server concern is an interface in `packages/core` with a fake in the
+app, chosen in `apps/app/src/backend.ts`. Narration uses the system voices through a local module.
+The contracts are in `.docs/plan-v1.md`.
+
+**Why.** It lets the reading and voice experience be tried and refined before any backend exists,
+and an HTTP implementation can replace each fake later without touching a screen.
+
+**Smaller choices made with it.**
+
+- Sheets are native form sheets with the design's corner radius and grabber, so they behave like
+  every other iOS sheet.
+- The theme follows the system, with Light and Dark in Settings as an override.
+- The design's Ghanaian English voice slot moves to South African English, since iOS has no
+  Ghanaian English voice. Which voices ship is still open.
+- A few lines of design copy change where they described things this build can't do yet (the
+  forwarding address, the trial reminder email, PDF and scan reading); the plan lists each one.
+
 ## 13 November 2026: a deeper blue for solid controls in dark
 
 **Decision.** Dark theme gets a `fill` token, `#3a62a8`, for solid controls (play buttons, the

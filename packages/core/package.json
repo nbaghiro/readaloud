@@ -1,0 +1,25 @@
+{
+    "name": "@readaloud/core",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./document": "./src/document.ts",
+        "./service-error": "./src/service-error.ts",
+        "./account": "./src/account.ts",
+        "./library-sync": "./src/library-sync.ts",
+        "./ingest": "./src/ingest.ts",
+        "./narration": "./src/narration.ts",
+        "./voices": "./src/voices.ts",
+        "./purchases": "./src/purchases.ts",
+        "./email-in": "./src/email-in.ts"
+    },
+    "scripts": {
+        "typecheck": "tsc",
+        "test": "vitest run"
+    },
+    "devDependencies": {
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }
+}

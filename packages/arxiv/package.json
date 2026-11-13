@@ -1,0 +1,22 @@
+{
+    "name": "@readaloud/arxiv",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./arxiv-id": "./src/arxiv-id.ts"
+    },
+    "scripts": {
+        "typecheck": "tsc",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "@readaloud/core": "workspace:*",
+        "domhandler": "6.0.1",
+        "htmlparser2": "catalog:"
+    },
+    "devDependencies": {
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }
+}

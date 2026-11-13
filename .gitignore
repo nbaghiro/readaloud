@@ -1,2 +1,26 @@
-.ref/
+node_modules/
+dist/
+.expo/
+web-build/
+ios/
+android/
+!apps/app/modules/*/ios/
+!apps/app/modules/*/android/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+credentials.json
+GoogleService-Info.plist
 .DS_Store
+.claude/worktrees/
+apps/app/expo-env.d.ts
+.ref/
+# Downloads the demo data build caches between runs.
+scripts/.cache/

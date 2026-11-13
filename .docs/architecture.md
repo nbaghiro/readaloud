@@ -1,0 +1,71 @@
+# Architecture
+
+## Folder map
+
+| Path                | What it holds                                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `apps/app`          | The Expo app: Expo SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.                          |
+| `apps/app/src`      | Screens, the Journal kit, the local database, the fake backend and `backend.ts`, which picks each service.        |
+| `apps/app/modules`  | Local native modules (Swift, iOS): `narrate`. See `.docs/plan-v1.md`.                                             |
+| `apps/app/fixtures` | `demo/`: the demo accounts' papers, built by `scripts/`. Development builds only.                                 |
+| `packages/core`     | Plain TypeScript with tests: the document model, speech text, maths in words, skip rules, plan gating, contracts. |
+| `packages/arxiv`    | Plain TypeScript with tests: arXiv ids, and fetching and parsing arXiv's HTML into the core document model.       |
+| `scripts`           | The demo data build (`pnpm demo:build`). Downloads are cached in `scripts/.cache/`, which git ignores.            |
+| `brand/`            | The icon source.                                                                                                  |
+| `.docs/`            | Architecture, decisions, the design system, the Listening teardown and the v1 plan.                               |
+| `.scratchpad/`      | `index.html`, the clickable Journal design with all 23 screens. Earlier explorations are in `archive/`.           |
+
+There's no API yet. Every server concern is a TypeScript interface in `packages/core` with a fake
+in the app, chosen in `apps/app/src/backend.ts`; an HTTP implementation replaces each fake there
+later. The fakes keep their data in their own SQLite database on the phone and behave like a
+server: async calls, small delays, real errors.
+
+## Rules
+
+- `packages/core` imports nothing from the repo and nothing from React or Expo. ESLint enforces it.
+- `packages/arxiv` imports only `@readaloud/core`, and runs in Node (the demo build, tests) and in
+  React Native (live arXiv imports on the phone).
+- Screens reach the backend only through `backend` from `src/backend.ts`.
+- One file per concept. No `utils`, `helpers`, `types` or `components` folders, no barrel files.
+  Tests sit beside the file they test.
+- Platform code sits behind module interfaces. Android isn't built, but nothing in TypeScript
+  should assume iOS beyond the module's own folder.
+- Demo fixtures load only in development builds and never ship in a release bundle.
+
+## Versions
+
+iPhone only, iOS 26.0 minimum, portrait. Pinned in `pnpm-workspace.yaml` and kept in step with
+`../oncesaid` and `../lingercam`: Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6.0,
+Node 26, pnpm 10.33. `npx expo install --check` asks for `react-native-safe-area-context` 5.11;
+the shared catalog pins 5.10.1, which builds and runs.
+
+## Ports
+
+| Port                       | Use                                        |
+| -------------------------- | ------------------------------------------ |
+| 8153                       | Metro                                      |
+| 8150 to 8152, 8154 to 8159 | Reserved: API, database and storage, later |
+
+The simulator is "Readaloud iPhone 17 Pro" (iOS 26.5). Oncesaid builds on the same Mac: never
+use its simulator, its ports (8160 to 8169) or its DerivedData.
+
+## Brand
+
+- **Name:** readaloud is a working name. The display name, bundle id (`app.readaloud`), scheme and
+  email-in domain all live in `apps/app/src/brand.ts`, so a rename changes one file. Internal
+  names (the `@readaloud/` workspace scope, the repo folder) aren't seen by anyone and can wait.
+- **Design:** Journal (`.docs/design-system.md`, `.scratchpad/index.html`). A printed journal on a
+  phone: a masthead over a double rule, small-capital section heads, contents rows with folios,
+  and a justified reading page with a running head.
+- **Colour:** one deep ink blue, `#1f3d6b` in light and `#9fb8e3` in dark, with `#3a62a8` for
+  solid controls in dark. Everything else is ink and rules. Tokens in `apps/app/src/theme.ts`.
+- **Type:** EB Garamond with small capitals for headings and reading, Public Sans for controls and
+  metadata, and Atkinson Hyperlegible Next and Lexend as reading fonts. All are OFL, embedded by
+  the `expo-font` plugin from `apps/app/assets/fonts/` as static instances of the Google Fonts
+  variable files (made with fontTools, so `smcp` and `c2sc` survive), and referred to by
+  PostScript name through `FONT` in `apps/app/src/fonts.ts`.
+- **Theme:** light and dark follow the system, with an override in Settings.
+- **Icon:** three lines of text with the middle one drawn as a sound wave, white on ink blue
+  (`brand/icon.svg`).
+- Must not share a look with Listening, LingerCam, Oncesaid or lumischool (App Store guideline
+  4.3); see the brief in `.docs/design-system.md`.

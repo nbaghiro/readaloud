@@ -1,0 +1,10 @@
+apps/app/expo-env.d.ts
+.scratchpad/
+.ref/
+pnpm-lock.yaml
+apps/app/fixtures/demo/
+packages/arxiv/fixtures/
+scripts/.cache/
+# Written before the tooling existed; kept exactly as authored.
+.docs/design-system.md
+.docs/listening-teardown.md

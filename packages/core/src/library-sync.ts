@@ -1,0 +1,115 @@
+import type { Document, SentenceRef } from "./document.ts";
+
+/**
+ * The account's library as the server keeps it. The app reads and writes its own SQLite copy and
+ * syncs it with `pull` and `push`, so every screen works from local data. Records are
+ * last-writer-wins by `updatedAt`; a deletion is a record with `deletedAt` set.
+ */
+
+export type SourceKind = "arxiv" | "paste" | "url" | "doi" | "pdf" | "scan" | "email";
+
+export type LibraryItem = {
+    /** Same as the document's id. */
+    id: string;
+    title: string;
+    byline: string;
+    sourceKind: SourceKind;
+    arxivId: string | null;
+    folderId: string | null;
+    coverUri: string | null;
+    pageCount: number | null;
+    /** Words read aloud with the default skips, for "31 min" at the current speed. */
+    spokenWords: number;
+    addedAt: number;
+    favourite: boolean;
+};
+
+export type Folder = {
+    id: string;
+    name: string;
+    /** Order in the folder list, ascending. */
+    position: number;
+};
+
+export type SectionSelection = Record<string, boolean>;
+
+export type Progress = {
+    /** The document's id. */
+    id: string;
+    at: SentenceRef | null;
+    /** Share of spoken words before `at`, 0 to 1, with the selection at the time. */
+    fraction: number;
+    listenedMs: number;
+    sections: SectionSelection;
+    lastOpenedAt: number;
+    finishedAt: number | null;
+};
+
+export type Note = {
+    id: string;
+    documentId: string;
+    /** The sentence the note was made on and the one before it. */
+    sentenceIds: string[];
+    quote: string;
+    body: string;
+};
+
+export type SkipSettings = {
+    citations: boolean;
+    footnotes: boolean;
+    references: boolean;
+    captions: boolean;
+    headers: boolean;
+};
+
+export type ReadingSettings = {
+    font: "garamond" | "publicSans" | "atkinson" | "lexend" | "openDyslexic";
+    /** Added to the 18.5 pt default, -4 to +8. */
+    sizeDelta: number;
+    lineSpacing: "tight" | "normal" | "loose";
+    highlight: "word" | "sentence" | "off";
+    theme: "system" | "light" | "dark";
+    skip: SkipSettings;
+    speed: number;
+    voiceId: string;
+    topics: string[];
+    onboarded: boolean;
+};
+
+export type RecordKind = "item" | "folder" | "progress" | "note" | "settings";
+
+type RecordOf<K extends RecordKind, D> = {
+    kind: K;
+    id: string;
+    updatedAt: number;
+    deletedAt: number | null;
+    data: D;
+};
+
+export type SyncRecord =
+    | RecordOf<"item", LibraryItem>
+    | RecordOf<"folder", Folder>
+    | RecordOf<"progress", Progress>
+    | RecordOf<"note", Note>
+    /** One record per account, id "settings". */
+    | RecordOf<"settings", ReadingSettings>;
+
+export type PullResult = {
+    records: SyncRecord[];
+    cursor: string;
+    /** True when another pull would return more. */
+    more: boolean;
+};
+
+export type PushResult = {
+    /** Ids the server kept a newer version of. The next pull brings that version. */
+    rejected: string[];
+};
+
+export interface LibrarySyncService {
+    /** Changes since `cursor`, or everything when it's null. */
+    pull(cursor: string | null): Promise<PullResult>;
+    push(records: SyncRecord[]): Promise<PushResult>;
+    /** The full parsed document. Large, so it isn't part of the records. */
+    getDocument(id: string): Promise<Document>;
+}

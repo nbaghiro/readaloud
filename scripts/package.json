@@ -1,0 +1,18 @@
+{
+    "name": "@readaloud/scripts",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "demo:build": "node build-demo.ts",
+        "typecheck": "tsc"
+    },
+    "dependencies": {
+        "@readaloud/arxiv": "workspace:*",
+        "@readaloud/core": "workspace:*"
+    },
+    "devDependencies": {
+        "@types/node": "^26.0.0",
+        "typescript": "catalog:"
+    }
+}
