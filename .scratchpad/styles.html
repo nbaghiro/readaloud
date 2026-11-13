@@ -13,7 +13,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Public+Sans:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;1,300&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Public+Sans:wght@400;500;600&family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ---------- Page ---------- */
 :root { --sans: "Geist", system-ui, -apple-system, sans-serif; --mono: "Geist Mono", ui-monospace, Menlo, monospace; }
@@ -102,8 +102,8 @@ h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -.025em; margin: 0 0 18px;
    E. Editor calm (as built in index.html)
    ========================================================= */
 .oE { --p-ui: -apple-system, "SF Pro Text", system-ui, sans-serif; --p-serif: "STIX Two Text", "Times New Roman", serif; --p-mono: "JetBrains Mono", ui-monospace, monospace; }
-[data-theme="light"] .oE { --p-bg: #fafaf8; --p-ink: #1b1b1d; --p-ink2: #4d4d55; --p-ink3: #6b6b73; --p-line: #e4e4e0; --p-line2: #d2d2cc; --p-acc: #8f5400; --p-on: #fff; --p-wash: #f5ead6; --p-skip: #7c7c84; --p-pg: rgba(27,27,29,.22); --p-raised: #fff; }
-[data-theme="dark"] .oE { --p-bg: #16171b; --p-ink: #e3e3e6; --p-ink2: #a9a9b2; --p-ink3: #85858f; --p-line: #26272d; --p-line2: #33343b; --p-acc: #e8b45a; --p-on: #1b1406; --p-wash: #2c2719; --p-skip: #6c6c75; --p-pg: rgba(214,214,218,.2); --p-raised: #212228; }
+[data-theme="light"] .oE { --p-bg: #fafaf8; --p-ink: #1b1b1d; --p-ink2: #4d4d55; --p-ink3: #6b6b73; --p-line: #e4e4e0; --p-line2: #d2d2cc; --p-acc: #17656c; --p-on: #fff; --p-wash: #e0eeee; --p-skip: #7c7c84; --p-pg: rgba(27,27,29,.22); --p-raised: #fff; }
+[data-theme="dark"] .oE { --p-bg: #16171b; --p-ink: #e3e3e6; --p-ink2: #a9a9b2; --p-ink3: #85858f; --p-line: #26272d; --p-line2: #33343b; --p-acc: #6cc4c9; --p-on: #0b1c1d; --p-wash: #173032; --p-skip: #6c6c75; --p-pg: rgba(214,214,218,.2); --p-raised: #212228; }
 .oE .tabs { border-top: 1px solid var(--p-line); }
 .oE .tab { font: 10.5px var(--p-mono); }
 .oE .tab.on { color: var(--p-acc); }
@@ -296,106 +296,6 @@ h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -.025em; margin: 0 0 18px;
 .oR .fold { width: 36px; height: 36px; border-radius: 10px; background: var(--tb); color: var(--tf); display: grid; place-items: center; flex: 0 0 auto; }
 
 /* =========================================================
-   S. Pocket: soft native iOS
-   ========================================================= */
-.oS { --p-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; --p-disp: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; --p-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif; --p-round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; }
-[data-theme="light"] .oS { --p-bg: #f2f2f7; --p-card: #ffffff; --p-ink: #1c1c1e; --p-ink2: #48484d; --p-ink3: #6e6e73; --p-sep: #e3e3e8; --p-fill: rgba(118,118,128,.12); --p-acc: #5b47c9; --p-on: #fff; --p-wash: #ebe7fb; --p-tint: #efecfc; --p-bar: rgba(249,249,251,.86); --p-skip: #8e8e93; --sh: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.05); }
-[data-theme="dark"] .oS { --p-bg: #000000; --p-card: #1c1c1e; --p-ink: #f2f2f7; --p-ink2: #c7c7cc; --p-ink3: #98989f; --p-sep: #2c2c2e; --p-fill: rgba(118,118,128,.24); --p-acc: #a598ff; --p-on: #120d33; --p-wash: #2b2645; --p-tint: #231f3b; --p-bar: rgba(22,22,24,.86); --p-skip: #6e6e73; --sh: none; }
-.oS .tabs { background: var(--p-bar); border-top: .5px solid var(--p-sep); height: 83px; padding-top: 7px; }
-.oS .tab { font-size: 10px; font-weight: 500; gap: 3px; }
-.oS .tab.on { color: var(--p-acc); }
-.oS .lt { display: flex; align-items: flex-end; justify-content: space-between; padding: 6px 20px 0; }
-.oS .lt h1 { font: 700 34px/1.12 var(--p-disp); letter-spacing: .01em; margin: 0; }
-.oS .avatar { width: 34px; height: 34px; border-radius: 99px; background: var(--p-tint); color: var(--p-acc); display: grid; place-items: center; font: 600 14px var(--p-round); margin-bottom: 4px; }
-.oS .gh { font: 600 20px var(--p-disp); margin: 24px 20px 10px; display: flex; justify-content: space-between; align-items: baseline; }
-.oS .gh a { font: 400 15px var(--p-ui); color: var(--p-acc); }
-.oS .hero { margin: 16px 16px 0; background: var(--p-card); border-radius: 22px; padding: 16px; box-shadow: var(--sh); }
-.oS .hero .top { display: flex; gap: 14px; align-items: center; }
-.oS .art { width: 64px; height: 64px; border-radius: 14px; background: var(--p-tint); color: var(--p-acc); display: grid; place-items: center; flex: 0 0 auto; }
-.oS .art.sm { width: 46px; height: 46px; border-radius: 11px; }
-.oS .art.c2 { background: color-mix(in srgb, #2f9e8f 14%, var(--p-card)); color: #2f8a7e; }
-.oS .art.c3 { background: color-mix(in srgb, #d08a2c 16%, var(--p-card)); color: #a8681b; }
-.oS .art.c4 { background: color-mix(in srgb, #3f7fd0 14%, var(--p-card)); color: #3770b8; }
-[data-theme="dark"] .oS .art.c2 { color: #6fd2c4; } [data-theme="dark"] .oS .art.c3 { color: #f0b765; } [data-theme="dark"] .oS .art.c4 { color: #8ab8f0; }
-.oS .hero .t { flex: 1; min-width: 0; }
-.oS .hero small { display: block; font-size: 13px; color: var(--p-acc); font-weight: 600; }
-.oS .hero b { display: block; font: 600 17px/1.28 var(--p-ui); margin-top: 2px; }
-.oS .hero .bar { height: 6px; border-radius: 99px; background: var(--p-fill); margin: 16px 0 8px; overflow: hidden; }
-.oS .hero .bar i { display: block; height: 100%; width: 41%; background: var(--p-acc); border-radius: 99px; }
-.oS .hero .meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--p-ink3); font-variant-numeric: tabular-nums; }
-.oS .resume { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 11px; border-radius: 99px; background: var(--p-acc); color: var(--p-on); font: 600 14px var(--p-ui); }
-.oS .add { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 16px; }
-.oS .add div { background: var(--p-card); border-radius: 18px; padding: 14px 4px 11px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--p-ink); box-shadow: var(--sh); text-align: center; }
-.oS .add .ic { width: 40px; height: 40px; border-radius: 99px; background: var(--p-tint); color: var(--p-acc); display: grid; place-items: center; }
-.oS .more { display: flex; gap: 8px; padding: 10px 16px 0; }
-.oS .more span { font-size: 13px; color: var(--p-ink2); background: var(--p-fill); padding: 6px 11px; border-radius: 99px; }
-.oS .group { margin: 0 16px; background: var(--p-card); border-radius: 14px; overflow: hidden; box-shadow: var(--sh); }
-.oS .gr { display: flex; align-items: center; gap: 12px; padding: 10px 14px; position: relative; }
-.oS .gr + .gr::before { content: ""; position: absolute; top: 0; right: 0; left: 72px; height: .5px; background: var(--p-sep); }
-.oS .gr.ic + .gr.ic::before { left: 54px; }
-.oS .gr .t { flex: 1; min-width: 0; }
-.oS .gr b { display: block; font: 500 15.5px/1.3 var(--p-ui); }
-.oS .gr small { display: block; font-size: 13px; color: var(--p-ink3); margin-top: 2px; font-variant-numeric: tabular-nums; }
-.oS .gr .chev { color: var(--p-ink3); opacity: .6; }
-.oS .gr .fi { width: 30px; height: 30px; border-radius: 8px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; flex: 0 0 auto; }
-.oS .gr .n { font-size: 15px; color: var(--p-ink3); font-variant-numeric: tabular-nums; }
-.oS .mp { position: absolute; left: 10px; right: 10px; bottom: 92px; height: 60px; border-radius: 18px; background: var(--p-bar); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 6px 24px rgba(0,0,0,.12), 0 0 0 .5px var(--p-sep); display: flex; align-items: center; gap: 12px; padding: 0 12px 0 8px; z-index: 5; }
-.oS .mp .t { flex: 1; min-width: 0; }
-.oS .mp b { display: block; font: 600 14.5px var(--p-ui); }
-.oS .mp small { display: block; font-size: 12.5px; color: var(--p-ink3); font-variant-numeric: tabular-nums; }
-.oS .mp .ring { width: 34px; height: 34px; border-radius: 99px; display: grid; place-items: center; color: var(--p-ink); background: conic-gradient(var(--p-acc) 41%, var(--p-fill) 0); position: relative; }
-.oS .mp .ring::before { content: ""; position: absolute; inset: 2.5px; border-radius: 99px; background: var(--p-card); }
-.oS .mp .ring svg { position: relative; }
-.oS .nav { display: flex; align-items: center; justify-content: space-between; padding: 2px 16px 8px; height: 44px; color: var(--p-acc); font-size: 17px; }
-.oS .nav .t { font: 600 15px var(--p-ui); color: var(--p-ink); position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
-.oS .nav .back { display: flex; align-items: center; gap: 2px; }
-.oS .nav .r { display: flex; gap: 18px; }
-.oS .rd { padding: 4px 22px 0; font: 19px/1.58 var(--p-serif); }
-.oS .sh { font: 600 15px var(--p-ui); margin: 6px 0 10px; display: flex; gap: 8px; align-items: baseline; }
-.oS .sh .n { color: var(--p-acc); font-variant-numeric: tabular-nums; }
-.oS .rd p { margin: 0 0 14px; }
-.oS .s.cur { background: var(--p-wash); border-radius: 6px; padding: 1px 2px; margin: 0 -2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.oS .w.on { color: var(--p-acc); font-weight: 600; }
-.oS .eq { font-family: var(--p-serif); }
-.oS .cite { font: 500 .6em var(--p-ui); color: var(--p-skip); background: var(--p-fill); border-radius: 6px; padding: 1px 6px; vertical-align: .2em; white-space: nowrap; text-decoration: line-through; }
-.oS .deq { text-align: center; margin: -4px 0 14px; position: relative; font-size: 1.02em; }
-.oS .deq .en { position: absolute; right: 0; top: .3em; font: 13px var(--p-ui); color: var(--p-ink3); }
-.oS .cblock { background: var(--p-card); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; box-shadow: var(--sh); }
-.oS .cblock .h { display: flex; justify-content: space-between; align-items: center; font: 600 13px var(--p-ui); margin-bottom: 6px; }
-.oS .cblock .h span { font-weight: 500; color: var(--p-ink3); font-size: 12px; display: flex; gap: 4px; align-items: center; }
-.oS pre { margin: 0; font: 12px/1.6 ui-monospace, "SF Mono", Menlo, monospace; color: var(--p-ink2); white-space: pre; }
-.oS .fig { stroke: var(--p-ink3); }
-.oS .fig .lnp { stroke: var(--p-acc); }
-.oS .cap { font: 13.5px/1.45 var(--p-ui); color: var(--p-ink2); margin-top: 6px; }
-.oS .cap b { color: var(--p-ink); }
-.oS .sheet { position: absolute; inset: 0; background: var(--p-bg); display: flex; flex-direction: column; }
-.oS .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--p-ink3); opacity: .45; margin: 6px auto 10px; }
-.oS .bigart { width: 190px; height: 190px; margin: 8px auto 0; border-radius: 26px; background: var(--p-tint); color: var(--p-acc); display: flex; flex-direction: column; justify-content: flex-end; padding: 22px; box-shadow: 0 16px 40px rgba(91,71,201,.18); }
-[data-theme="dark"] .oS .bigart { box-shadow: none; }
-.oS .bigart small { font: 600 12px var(--p-ui); opacity: .8; }
-.oS .bigart strong { font: 600 22px/1.15 var(--p-serif); margin-top: 6px; color: var(--p-ink); }
-.oS .np { display: flex; align-items: center; gap: 10px; padding: 22px 24px 0; }
-.oS .np .t { flex: 1; min-width: 0; }
-.oS .np b { display: block; font: 600 19px var(--p-ui); }
-.oS .np small { font-size: 15px; color: var(--p-ink3); }
-.oS .np .dots { width: 30px; height: 30px; border-radius: 99px; background: var(--p-fill); display: grid; place-items: center; color: var(--p-ink2); }
-.oS .scrub { margin: 18px 24px 0; }
-.oS .scrub .tr { height: 6px; border-radius: 99px; background: var(--p-fill); overflow: hidden; }
-.oS .scrub .tr i { display: block; height: 100%; width: 41%; background: var(--p-ink2); border-radius: 99px; }
-.oS .scrub .tm { display: flex; justify-content: space-between; font: 500 12px var(--p-ui); color: var(--p-ink3); margin-top: 6px; font-variant-numeric: tabular-nums; }
-.oS .tp { display: flex; align-items: center; justify-content: center; gap: 38px; margin-top: 16px; color: var(--p-ink); }
-.oS .tp .big { width: 44px; height: 44px; }
-.oS .caps { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
-.oS .caps span { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 99px; background: var(--p-fill); font: 600 14px var(--p-ui); color: var(--p-ink); font-variant-numeric: tabular-nums; }
-.oS .nowc { margin: 18px 16px 0; background: var(--p-card); border-radius: 16px; padding: 12px 14px; font: 15.5px/1.45 var(--p-serif); box-shadow: var(--sh); }
-.oS .nowc small { display: block; font: 600 12px var(--p-ui); color: var(--p-acc); margin-bottom: 4px; }
-.oS .caps span.on { background: var(--p-tint); color: var(--p-acc); }
-.oS .segc { display: flex; margin: 14px 16px 0; padding: 2px; border-radius: 9px; background: var(--p-fill); }
-.oS .segc span { flex: 1; text-align: center; padding: 6px 0; font: 600 13px var(--p-ui); color: var(--p-ink); border-radius: 7px; }
-.oS .segc span.on { background: var(--p-card); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-.oS .search { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 9px; border-radius: 10px; background: var(--p-fill); margin: 10px 16px 0; color: var(--p-ink3); font-size: 16px; }
-
-/* =========================================================
    J. Journal
    ========================================================= */
 .oJ { --p-ui: "Public Sans", system-ui, sans-serif; --p-serif: "EB Garamond", Garamond, Georgia, serif; }
@@ -485,112 +385,196 @@ h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -.025em; margin: 0 0 18px;
 .oJ .lead + .sub { padding: 0 0 8px 36px; font: italic 13.5px var(--p-serif); color: var(--p-ink3); border-bottom: 1px solid var(--p-line); margin-top: -1px; }
 
 /* =========================================================
-   N. Night lab
+   P. Press: modern academic press, sidenotes
    ========================================================= */
-.oN { --p-ui: "Manrope", system-ui, sans-serif; --p-read: "Spectral", Georgia, serif; }
-[data-theme="dark"] .oN { --p-bg: #0f1217; --p-card: #161a21; --p-ink: #c3c9d2; --p-readc: #a9b0bb; --p-ink2: #8b93a0; --p-ink3: #808896; --p-line: #20252e; --p-acc: #e0a58c; --p-on: #1a120e; --p-wash: #2a2226; --p-dim: #454c58; --p-skip: #5c6370; }
-[data-theme="light"] .oN { --p-bg: #eceef1; --p-card: #f6f7f9; --p-ink: #2a2f37; --p-readc: #3a4049; --p-ink2: #545b66; --p-ink3: #636a75; --p-line: #dcdfe4; --p-acc: #8c4f36; --p-on: #fff; --p-wash: #efdfd6; --p-dim: #a3a9b2; --p-skip: #858b94; }
-.oN .tabs { height: 80px; }
-.oN .tab { font: 500 10.5px var(--p-ui); }
-.oN .tab.on { color: var(--p-acc); }
-.oN .hd { display: flex; align-items: center; justify-content: space-between; padding: 8px 22px 0; font: 500 13px var(--p-ui); color: var(--p-ink3); }
-.oN .hd .moon { display: flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 99px; background: var(--p-card); color: var(--p-ink2); }
-.oN .focus { margin: 22px 16px 0; background: var(--p-card); border-radius: 24px; padding: 20px 20px 18px; }
-.oN .focus small { font: 600 12px var(--p-ui); color: var(--p-acc); letter-spacing: .02em; }
-.oN .focus p { font: 300 21px/1.45 var(--p-read); color: var(--p-readc); margin: 10px 0 16px; }
-.oN .focus .row { display: flex; align-items: center; gap: 14px; }
-.oN .focus .t { flex: 1; min-width: 0; }
-.oN .focus b { display: block; font: 600 14px var(--p-ui); color: var(--p-ink); }
-.oN .focus .t span { font: 500 12.5px var(--p-ui); color: var(--p-ink3); font-variant-numeric: tabular-nums; }
-.oN .bigplay { width: 54px; height: 54px; border-radius: 99px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; flex: 0 0 auto; }
-.oN .lbl { font: 600 12.5px var(--p-ui); color: var(--p-ink3); margin: 26px 22px 12px; display: flex; justify-content: space-between; }
-.oN .lbl a { color: var(--p-acc); }
-.oN .adds { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 12px; }
-.oN .adds div { display: flex; flex-direction: column; align-items: center; gap: 8px; font: 500 12px var(--p-ui); color: var(--p-ink2); }
-.oN .adds .ic { width: 52px; height: 52px; border-radius: 99px; border: 1px solid var(--p-line); display: grid; place-items: center; color: var(--p-ink); background: var(--p-card); }
-.oN .q { margin: 0 22px; }
-.oN .q .it { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--p-line); }
-.oN .q .it:first-child { border-top: 0; }
-.oN .q .t { flex: 1; min-width: 0; }
-.oN .q b { display: block; font: 500 15px/1.3 var(--p-ui); color: var(--p-ink); }
-.oN .q small { display: block; font: 500 12.5px var(--p-ui); color: var(--p-ink3); margin-top: 2px; font-variant-numeric: tabular-nums; }
-.oN .q .d { font: 500 13px var(--p-ui); color: var(--p-ink2); font-variant-numeric: tabular-nums; }
-.oN .mp { display: flex; align-items: center; gap: 12px; margin: 0 12px 4px; padding: 10px 10px 10px 16px; border-radius: 18px; background: var(--p-card); }
-.oN .mp .t { flex: 1; min-width: 0; }
-.oN .mp b { display: block; font: 600 14px var(--p-ui); color: var(--p-ink); }
-.oN .mp small { display: block; font: 500 12px var(--p-ui); color: var(--p-ink3); font-variant-numeric: tabular-nums; }
-.oN .mp .pp { width: 40px; height: 40px; border-radius: 99px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; }
-.oN .mp .zz { display: flex; align-items: center; gap: 4px; font: 600 12px var(--p-ui); color: var(--p-ink2); }
-.oN .rbar { display: flex; align-items: center; justify-content: space-between; padding: 4px 18px 0; color: var(--p-ink2); }
-.oN .rbar .t { font: 600 12.5px var(--p-ui); color: var(--p-ink3); }
-.oN .tele { padding: 30px 30px 0; font: 300 19px/1.6 var(--p-read); color: var(--p-dim); }
-.oN .tele .sec { font: 600 12px var(--p-ui); color: var(--p-ink3); margin-bottom: 18px; letter-spacing: .02em; }
-.oN .tele .sec b { color: var(--p-acc); }
-.oN .tele p { margin: 0 0 18px; }
-.oN .tele .cur { font: 400 24px/1.45 var(--p-read); color: var(--p-ink); }
-.oN .tele .near { color: var(--p-ink2); }
-.oN .w.on { box-shadow: inset 0 -2px 0 var(--p-acc); }
-.oN .eq { font-family: var(--p-read); }
-.oN .cite { font: 500 .62em var(--p-ui); color: var(--p-skip); text-decoration: line-through; white-space: nowrap; }
-.oN .deq { text-align: center; color: var(--p-ink2); margin-bottom: 4px; }
-.oN .readas { text-align: center; font: 500 12px var(--p-ui); color: var(--p-ink3); margin-bottom: 18px; }
-.oN .rdock { padding: 12px 22px 32px; }
-.oN .line { height: 3px; background: var(--p-line); border-radius: 2px; overflow: hidden; }
-.oN .line i { display: block; height: 100%; width: 41%; background: var(--p-acc); }
-.oN .ctrl { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; color: var(--p-ink2); }
-.oN .ctrl .pl { width: 64px; height: 64px; border-radius: 99px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; }
-.oN .ctrl .lab { font: 600 13px var(--p-ui); width: 54px; color: var(--p-ink2); font-variant-numeric: tabular-nums; }
-.oN .ctrl .lab:last-child { text-align: right; }
-.oN .fp { padding: 0 24px; display: flex; flex-direction: column; height: 100%; }
-.oN .fp .remain { text-align: center; margin-top: 34px; }
-.oN .fp .remain b { display: block; font: 300 72px/1 var(--p-ui); letter-spacing: -.03em; color: var(--p-ink); font-variant-numeric: tabular-nums; }
-.oN .fp .remain small { font: 500 13px var(--p-ui); color: var(--p-ink3); }
-.oN .fp .ti { text-align: center; font: 600 15px/1.35 var(--p-ui); color: var(--p-ink); margin-top: 26px; }
-.oN .fp .se { text-align: center; font: 500 13px var(--p-ui); color: var(--p-ink3); margin-top: 4px; }
-.oN .fp .now { font: 300 18px/1.5 var(--p-read); color: var(--p-readc); text-align: center; margin-top: 22px; }
-.oN .fp .grow { flex: 1; }
-.oN .fp .ctrl { justify-content: center; gap: 40px; }
-.oN .fp .ctrl .pl { width: 76px; height: 76px; }
-.oN .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 26px 0 44px; }
-.oN .chips div { background: var(--p-card); border-radius: 16px; padding: 11px 12px; }
-.oN .chips small { display: block; font: 600 11px var(--p-ui); color: var(--p-ink3); }
-.oN .chips b { display: block; font: 600 15px var(--p-ui); color: var(--p-ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
-.oN .chips div.on b { color: var(--p-acc); }
-.oN .h1 { font: 600 26px var(--p-ui); color: var(--p-ink); margin: 14px 22px 0; letter-spacing: -.01em; }
-.oN .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px 16px 0; }
-.oN .cards div { background: var(--p-card); border-radius: 20px; padding: 16px; min-height: 120px; display: flex; flex-direction: column; justify-content: space-between; }
-.oN .cards svg { color: var(--p-ink3); }
-.oN .cards div.on svg { color: var(--p-acc); }
-.oN .cards b { display: block; font: 600 14.5px/1.3 var(--p-ui); color: var(--p-ink); }
-.oN .cards small { font: 500 12px var(--p-ui); color: var(--p-ink3); font-variant-numeric: tabular-nums; }
+.oP { --p-ui: "Alegreya Sans", system-ui, sans-serif; --p-serif: "Alegreya", Georgia, serif; }
+[data-theme="light"] .oP { --p-bg: #f6f6f3; --p-ink: #1d1b1f; --p-ink2: #57535b; --p-ink3: #6e6a73; --p-rule: #e2e0e4; --p-acc: #5e3a63; --p-on: #ffffff; --p-wash: #ece4ee; --p-skip: #8a8690; }
+[data-theme="dark"] .oP { --p-bg: #141316; --p-ink: #e6e3e8; --p-ink2: #a7a2ab; --p-ink3: #8a858f; --p-rule: #2a282d; --p-acc: #c9a6cf; --p-on: #1d1320; --p-wash: #2a2230; --p-skip: #6c6870; }
+.oP .scr { font-feature-settings: "onum" 1; }
+.oP .tabs { border-top: 1px solid var(--p-rule); }
+.oP .tab { font: 500 11px var(--p-ui); letter-spacing: .02em; }
+.oP .tab.on { color: var(--p-acc); }
+.oP .hd { padding: 14px 28px 0; }
+.oP .hd small { font: 500 12px var(--p-ui); color: var(--p-ink3); letter-spacing: .08em; text-transform: uppercase; }
+.oP .hd b { display: block; font: 500 34px/1.1 var(--p-serif); margin-top: 6px; }
+.oP .hd > i { display: block; font: italic 15px var(--p-serif); color: var(--p-ink2); margin-top: 4px; }
+.oP .sl { font: 500 11.5px var(--p-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink3); margin: 28px 28px 8px; display: flex; justify-content: space-between; }
+.oP .sl a { color: var(--p-acc); letter-spacing: .02em; text-transform: none; font-size: 13px; }
+.oP .adds { margin: 0 28px; }
+.oP .adds div { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--p-rule); }
+.oP .adds svg { color: var(--p-acc); align-self: center; }
+.oP .adds b { font: 400 17px var(--p-serif); }
+.oP .adds small { margin-left: auto; font: italic 14px var(--p-serif); color: var(--p-ink3); }
+.oP .ent { margin: 0 28px; padding: 12px 0; border-bottom: 1px solid var(--p-rule); }
+.oP .ent b { display: block; font: 500 18px/1.25 var(--p-serif); }
+.oP .ent > i { display: block; font: italic 14px var(--p-serif); color: var(--p-ink2); margin-top: 2px; }
+.oP .ent .pr { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 500 12px var(--p-ui); color: var(--p-ink3); }
+.oP .ent .pr span:first-child { flex: 1; height: 1px; background: var(--p-rule); position: relative; }
+.oP .ent .pr span:first-child i { position: absolute; left: 0; top: -.5px; height: 2px; background: var(--p-acc); margin: 0; }
+.oP .ent.on .pr { color: var(--p-acc); }
+.oP .mp { display: flex; align-items: center; gap: 14px; padding: 10px 18px 10px 28px; border-top: 1px solid var(--p-rule); }
+.oP .mp .t { flex: 1; min-width: 0; }
+.oP .mp b { display: block; font: 500 16px var(--p-serif); }
+.oP .mp small { display: block; font: italic 13px var(--p-serif); color: var(--p-acc); }
+.oP .mp .pp { width: 38px; height: 38px; border-radius: 99px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; }
+.oP .rbar { display: flex; align-items: center; gap: 10px; padding: 4px 18px 6px; }
+.oP .rbar .t { flex: 1; text-align: center; font: italic 14px var(--p-serif); color: var(--p-ink2); }
+.oP .rd { padding: 8px 18px 0 26px; }
+.oP .pr2 { display: grid; grid-template-columns: minmax(0, 1fr) 82px; gap: 16px; margin-bottom: 14px; }
+.oP .pr2.wide { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.oP .pr2.wide .nt { padding: 0; }
+.oP .tx { font: 18px/1.55 var(--p-serif); color: var(--p-ink2); }
+.oP .tx .s.cur { color: var(--p-ink); text-decoration: underline; text-decoration-color: var(--p-acc); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.oP .w.on { color: var(--p-acc); }
+.oP .eq { font-family: var(--p-serif); }
+.oP .ref { font: 600 .62em var(--p-ui); color: var(--p-skip); vertical-align: .45em; }
+.oP .nt { font: 12.5px/1.4 var(--p-ui); color: var(--p-ink3); padding-top: 4px; }
+.oP .nt p { margin: 0 0 10px; }
+.oP .nt .now { color: var(--p-acc); font-weight: 600; }
+.oP .nt s { color: var(--p-skip); }
+.oP .h2 { font: 500 13px var(--p-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink); margin: 0 0 10px; }
+.oP .h2 span { color: var(--p-acc); margin-right: 8px; }
+.oP .deq { text-align: center; font-size: 19px; color: var(--p-ink); padding: 2px 0; }
+.oP pre { margin: 0; font: 11.5px/1.6 ui-monospace, Menlo, monospace; color: var(--p-ink2); white-space: pre; overflow: hidden; }
+.oP .fig { stroke: var(--p-ink3); }
+.oP .fig .lnp { stroke: var(--p-acc); }
+.oP .rdock { padding: 8px 28px 32px; border-top: 1px solid var(--p-rule); }
+.oP .line { height: 1px; background: var(--p-rule); position: relative; }
+.oP .line i { position: absolute; left: 0; top: -1px; height: 3px; width: 41%; background: var(--p-acc); }
+.oP .meta { display: flex; justify-content: space-between; font: italic 14px var(--p-serif); color: var(--p-ink2); margin-top: 8px; }
+.oP .ctrl { display: flex; align-items: center; justify-content: center; gap: 34px; margin-top: 10px; color: var(--p-ink); }
+.oP .ctrl .lab { font: 500 13px var(--p-ui); color: var(--p-ink2); width: 40px; }
+.oP .ctrl .pl { width: 58px; height: 58px; border-radius: 99px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; }
+.oP .col { text-align: center; padding: 18px 30px 0; }
+.oP .col small { font: 500 11.5px var(--p-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--p-ink3); }
+.oP .col b { display: block; font: 500 26px/1.15 var(--p-serif); margin-top: 10px; }
+.oP .col > i { display: block; font: italic 15px var(--p-serif); color: var(--p-ink2); margin-top: 6px; }
+.oP .col hr { width: 36px; border: 0; border-top: 1px solid var(--p-acc); margin: 18px auto; }
+.oP .col p { font: italic 18px/1.5 var(--p-serif); color: var(--p-ink); margin: 0; }
+.oP .toc { margin: 22px 28px 0; }
+.oP .toc div { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--p-rule); font: 16px var(--p-serif); color: var(--p-ink2); align-items: baseline; }
+.oP .toc div span:first-child { font: 500 13px var(--p-ui); color: var(--p-ink3); }
+.oP .toc div span:last-child { font: 500 13px var(--p-ui); color: var(--p-ink3); }
+.oP .toc div.d { color: var(--p-ink3); }
+.oP .toc div.on { color: var(--p-ink); }
+.oP .toc div.on span { color: var(--p-acc) !important; }
+.oP .opts { display: flex; justify-content: center; gap: 22px; margin-top: 18px; font: 500 13px var(--p-ui); color: var(--p-ink2); }
+.oP .opts b { color: var(--p-ink); font-weight: 600; }
+.oP .coll { margin: 0 28px; padding: 14px 0; border-bottom: 1px solid var(--p-rule); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; }
+.oP .coll b { display: block; font: 500 19px/1.2 var(--p-serif); }
+.oP .coll div > i { display: block; font: italic 14px var(--p-serif); color: var(--p-ink2); margin-top: 3px; }
+.oP .coll span { font: 400 26px var(--p-serif); color: var(--p-acc); }
 
+/* =========================================================
+   L. Lab notebook: labelled cells, data-forward
+   ========================================================= */
+.oL { --p-ui: "IBM Plex Sans", system-ui, sans-serif; --p-serif: "IBM Plex Serif", Georgia, serif; --p-mono: "IBM Plex Mono", ui-monospace, monospace; }
+[data-theme="light"] .oL { --p-bg: #eef1f5; --p-card: #ffffff; --p-ink: #151a22; --p-ink2: #46505e; --p-ink3: #5f6977; --p-rule: #dfe4ea; --p-acc: #4146a0; --p-on: #ffffff; --p-wash: #e7e8f7; --p-skip: #8590a0; }
+[data-theme="dark"] .oL { --p-bg: #0f1319; --p-card: #171c24; --p-ink: #e3e8ef; --p-ink2: #a3adbb; --p-ink3: #848e9c; --p-rule: #262d38; --p-acc: #a5a9f2; --p-on: #12142e; --p-wash: #23264a; --p-skip: #5f6978; }
+.oL .scr { font-variant-numeric: tabular-nums; }
+.oL .tabs { background: var(--p-card); border-top: 1px solid var(--p-rule); }
+.oL .tab { font: 500 10px var(--p-mono); text-transform: uppercase; letter-spacing: .04em; }
+.oL .tab.on { color: var(--p-acc); }
+.oL .hd { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px 0; }
+.oL .hd b { font: 600 22px var(--p-ui); letter-spacing: -.01em; }
+.oL .hd span { font: 500 11px var(--p-mono); color: var(--p-ink3); border: 1px solid var(--p-rule); background: var(--p-card); border-radius: 4px; padding: 3px 6px; }
+.oL .card { background: var(--p-card); border: 1px solid var(--p-rule); border-radius: 8px; margin: 12px 16px 0; overflow: hidden; }
+.oL .ch { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--p-rule); font: 500 11px var(--p-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--p-ink3); }
+.oL .ch a { color: var(--p-acc); text-transform: none; letter-spacing: 0; font-family: var(--p-ui); font-size: 12.5px; }
+.oL .stats { display: grid; grid-template-columns: repeat(3, 1fr); }
+.oL .stats div { padding: 10px 12px; }
+.oL .stats div + div { border-left: 1px solid var(--p-rule); }
+.oL .stats small { display: block; font: 500 10.5px var(--p-mono); color: var(--p-ink3); text-transform: uppercase; letter-spacing: .04em; }
+.oL .stats b { display: block; font: 600 20px var(--p-ui); margin-top: 2px; }
+.oL .stats b em { font-style: normal; font-size: 13px; color: var(--p-ink3); font-weight: 500; margin-left: 1px; }
+.oL .src { display: grid; grid-template-columns: 1fr 1fr; }
+.oL .src div { display: flex; align-items: center; gap: 10px; padding: 11px 12px; font: 500 14px var(--p-ui); }
+.oL .src div:nth-child(even) { border-left: 1px solid var(--p-rule); }
+.oL .src div:nth-child(n+3) { border-top: 1px solid var(--p-rule); }
+.oL .src svg { color: var(--p-acc); }
+.oL .src small { margin-left: auto; font: 10.5px var(--p-mono); color: var(--p-ink3); }
+.oL .tr { display: grid; grid-template-columns: minmax(0, 1fr) 58px; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--p-rule); align-items: center; }
+.oL .tr:first-of-type { border-top: 0; }
+.oL .tr b { display: block; font: 500 14px/1.3 var(--p-ui); }
+.oL .tr small { display: block; font: 11px var(--p-mono); color: var(--p-ink3); margin-top: 2px; }
+.oL .tr .v { font: 500 13px var(--p-mono); text-align: right; color: var(--p-ink2); }
+.oL .tr.on { background: var(--p-wash); }
+.oL .tr.on small, .oL .tr.on .v { color: var(--p-acc); }
+.oL .mp { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 12px 8px 16px; background: var(--p-card); border-top: 1px solid var(--p-rule); }
+.oL .mp b { display: block; font: 500 14px var(--p-ui); }
+.oL .mp small { display: block; font: 11px var(--p-mono); color: var(--p-acc); }
+.oL .mp .pp { width: 38px; height: 38px; border-radius: 7px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; }
+.oL .rbar { display: flex; align-items: center; gap: 10px; padding: 4px 14px 8px; }
+.oL .rbar .t { flex: 1; min-width: 0; text-align: center; font: 500 13px var(--p-ui); }
+.oL .rbar .t small { display: block; font: 10.5px var(--p-mono); color: var(--p-ink3); }
+.oL .cells { margin: 0 12px; background: var(--p-card); border: 1px solid var(--p-rule); border-radius: 8px; overflow: hidden; }
+.oL .cell { display: grid; grid-template-columns: 46px minmax(0, 1fr); border-top: 1px solid var(--p-rule); }
+.oL .cell:first-child { border-top: 0; }
+.oL .cell > .lb { font: 500 10.5px var(--p-mono); color: var(--p-ink3); padding: 10px 0 0 10px; border-right: 1px solid var(--p-rule); }
+.oL .cell > .ct { padding: 8px 12px 9px; font: 15.5px/1.5 var(--p-serif); }
+.oL .cell.cur { box-shadow: inset 0 0 0 1.5px var(--p-acc); border-radius: 8px; position: relative; z-index: 1; background: var(--p-wash); }
+.oL .cell.cur > .lb { color: var(--p-acc); font-weight: 600; border-right-color: transparent; }
+.oL .cell.head > .ct { font: 600 13px var(--p-ui); padding: 9px 12px; }
+.oL .cell.head > .ct span { color: var(--p-acc); margin-right: 8px; font-family: var(--p-mono); }
+.oL .w.on { box-shadow: inset 0 -2px 0 var(--p-acc); }
+.oL .eq { font-family: var(--p-serif); }
+.oL .cite { font: .66em var(--p-mono); color: var(--p-skip); text-decoration: line-through; white-space: nowrap; }
+.oL .deq { text-align: center; }
+.oL .say { font: 10.5px var(--p-mono); color: var(--p-ink3); margin-top: 3px; }
+.oL pre { margin: 0; font: 11.5px/1.6 var(--p-mono); color: var(--p-ink2); white-space: pre; overflow: hidden; }
+.oL .fig { stroke: var(--p-ink3); }
+.oL .fig .lnp { stroke: var(--p-acc); }
+.oL .rdock { background: var(--p-card); border-top: 1px solid var(--p-rule); padding: 0 0 30px; }
+.oL .read3 { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--p-rule); }
+.oL .read3 div { padding: 7px 14px; }
+.oL .read3 div + div { border-left: 1px solid var(--p-rule); }
+.oL .read3 small { display: block; font: 10px var(--p-mono); color: var(--p-ink3); text-transform: uppercase; letter-spacing: .04em; }
+.oL .read3 b { font: 500 15px var(--p-mono); }
+.oL .ctrl { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 0; color: var(--p-ink); }
+.oL .ctrl .sq { width: 44px; height: 44px; border-radius: 7px; border: 1px solid var(--p-rule); display: grid; place-items: center; }
+.oL .ctrl .spd { font: 500 13px var(--p-mono); width: 54px; height: 44px; border-radius: 7px; border: 1px solid var(--p-rule); display: grid; place-items: center; }
+.oL .ctrl .pl { width: 64px; height: 50px; border-radius: 8px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; }
+.oL .kvt div { display: grid; grid-template-columns: 96px minmax(0, 1fr); padding: 8px 12px; border-top: 1px solid var(--p-rule); font-size: 14px; }
+.oL .kvt div:first-child { border-top: 0; }
+.oL .kvt span { font: 10.5px/1.9 var(--p-mono); color: var(--p-ink3); text-transform: uppercase; letter-spacing: .04em; }
+.oL .kvt b { font: 500 14px var(--p-ui); }
+.oL .kvt b.m { font-family: var(--p-mono); font-size: 13.5px; }
+.oL .bars { padding: 10px 12px 8px; }
+.oL .bars .r { display: grid; grid-template-columns: 62px minmax(0, 1fr) 38px; gap: 8px; align-items: center; font: 10.5px var(--p-mono); color: var(--p-ink3); padding: 2px 0; }
+.oL .bars .r i { display: block; height: 7px; border-radius: 2px; background: var(--p-rule); position: relative; overflow: hidden; }
+.oL .bars .r i u { position: absolute; left: 0; top: 0; bottom: 0; background: var(--p-ink3); }
+.oL .bars .r.on { color: var(--p-acc); }
+.oL .bars .r.on i u { background: var(--p-acc); }
+.oL .bars .r span:last-child { text-align: right; }
+.oL .ftbl .fr { display: grid; grid-template-columns: 22px minmax(0, 1fr) 40px 56px; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--p-rule); align-items: center; font: 500 14px var(--p-ui); }
+.oL .ftbl .fr.h { font: 500 10.5px var(--p-mono); color: var(--p-ink3); text-transform: uppercase; letter-spacing: .04em; border-top: 0; padding: 7px 12px; }
+.oL .ftbl .fr svg { color: var(--p-acc); }
+.oL .ftbl .fr span:nth-child(3), .oL .ftbl .fr span:nth-child(4) { font: 13px var(--p-mono); text-align: right; color: var(--p-ink2); }
+.oL .ftbl .fr.h span { font: inherit !important; color: inherit !important; }
 </style>
 </head>
 <body>
 <header class="pgtop">
   <div class="wrap">
     <b>Reader style options</b>
-    <nav><a href="#oE">Editor calm</a><a href="#oR">Reading room</a><a href="#oS">Pocket</a><a href="#oJ">Journal</a><a href="#oN">Night lab</a><a href="#pick">Pick</a></nav>
+    <nav><a href="#oE">Editor calm</a><a href="#oR">Reading room</a><a href="#oJ">Journal</a><a href="#oP">Press</a><a href="#oL">Lab notebook</a><a href="#pick">Pick</a></nav>
     <div class="seg" role="group" aria-label="Theme"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div>
   </div>
 </header>
 <main class="wrap">
   <section class="intro">
-    <p class="kicker">Style comparison, round two</p>
+    <p class="kicker">Style comparison, round three</p>
     <h1>Five looks for the same reader</h1>
-    <p class="intro-lead">Each option shows the same four screens with the same content: home, the reading view with the sentence being read highlighted, the full player and the library. The first two are the directions already built. The other three are new. The switch at the top changes every phone between light and dark.</p>
+    <p class="intro-lead">Each option shows the same four screens with the same content: home, the reading view with the sentence being read highlighted, the full player and the library. The first three were kept from the last round, with Editor calm moved from amber to teal. The last two are new. The switch at the top changes every phone between light and dark.</p>
     <p class="small">The paper, its authors, results, citation and algorithm are made up for this page, as are the library titles and the voice name. Contrast ratios are WCAG 2.x against each option's background unless noted. The full demos for the first two are <a href="index.html">index.html</a> and <a href="reading-room.html">reading-room.html</a>.</p>
   </section>
   <div id="opts"></div>
   <section class="verdict" id="pick">
     <p class="kicker">Recommendation</p>
-    <h2>Pocket for the product, with Journal's reading view as an option</h2>
-    <p>Pocket looks finished on day one. It follows the platform people already use, so a researcher picks it up without learning anything, and grouped cards, a floating player and a soft violet make it feel polished rather than austere. The reader still treats a paper with care: New York for text, a tinted band for the sentence, and quiet cards for code.</p>
-    <p>What it lacks is identity; any well-made iOS app looks like this. Two ways to add it without losing the polish:</p>
-    <ol>
-      <li>Offer Journal's typeset reading view (Garamond, justified text, booktabs algorithm) as a reading theme inside Pocket. That gives the app its scholarly character where people spend their time.</li>
-      <li>Borrow Night lab's focus reader for the dark theme and the sleep timer, since listening in bed is a real use.</li>
-    </ol>
+    <h2>Journal, with Press's sidenotes</h2>
+    <p>For a technical audience I'd build on Journal. Its reader looks like the paper people will cite, the small capitals and rules give structure without boxes, and the deep ink blue is calm in both themes.</p>
+    <p>Press has the best idea in this round: sidenotes. Moving citations, equation notes and figure captions into the margin keeps them visible while the voice skips them, and the sentence being read stays unbroken. I'd bring that margin column into Journal's reader on wider phones and tablets, folding notes under the paragraph on narrow screens.</p>
+    <p>Editor calm in teal is the right choice if the audience is mostly engineers and the numbered lines matter more than the typography. Lab notebook is the most structured, and works better as a mode for equations and algorithms than as the whole app.</p>
   </section>
 </main>
 
@@ -767,45 +751,6 @@ const OR = {
     </div>${mpR()}${tabsR("Library")}`
 };
 
-/* ---------- S. Pocket ---------- */
-const tabsS = on => tabs(on, ["Listen", "Browse", "Add", "Library", "Settings"], ["speaker", "compass", "plus", "library", "sliders"]);
-const mpS = () => `<div class="mp"><span class="art sm">${ic("doc")}</span><div class="t"><b class="ell">${C.short}</b><small>§2.1 Routing · 18:04 left</small></div><span class="ring">${ic("pause", "ico-s")}</span>${ic("next")}</div>`;
-const OS = {
-  home: () => `<div class="body"><div class="lt"><h1>Listen</h1><span class="avatar">KA</span></div>
-      <div class="hero"><div class="top"><span class="art">${ic("doc", "ico-l")}</span><div class="t"><small>Continue · §2.1 Routing</small><b class="cl2">${C.title}</b></div></div>
-        <div class="bar"><i></i></div><div class="meta"><span>12:31 of 30:35 · 1.6×</span><span class="resume">${ic("play", "ico-s")}Resume</span></div></div>
-      <div class="gh">Add</div>
-      <div class="add">${[["upload", "File"], ["scan", "Scan"], ["link", "Link"], ["mail", "Email"]].map(([i, l]) => `<div><span class="ic">${ic(i)}</span>${l}</div>`).join("")}</div>
-      <div class="more"><span>Paste text</span><span>Zotero</span><span>Google Drive</span><span>Dropbox</span></div>
-      <div class="gh">Up next<a>See all</a></div>
-      <div class="group">${C.docs.slice(1, 3).map((d, i) => `<div class="gr"><span class="art sm ${["c2", "c3"][i]}">${ic("doc")}</span><div class="t"><b class="ell">${d[0]}</b><small>${d[1]} · ${d[3]} min</small></div>${ic("chevR", "ico-s chev")}</div>`).join("")}</div>
-    </div>${mpS()}${tabsS("Listen")}`,
-  reader: () => `<div class="nav"><span class="back">${ic("chevL")}Library</span><span class="t">§2.1 Routing</span><span class="r">${ic("list")}${ic("type")}</span></div>
-    <div class="body"><div class="rd">
-      <div class="sh"><span class="n">2.1</span>Routing</div>
-      <p>${S0} <span class="s cur">${s1()}</span> ${S2('<span class="cite">Arora &amp; Lin, 2023</span>')}</p>
-      <div class="deq">${EQ}<span class="en">(1)</span></div>
-      <p>${S3}</p>
-      <div class="cblock"><div class="h">Algorithm 1<span>${ic("speaker", "ico-s")}Announced</span></div><pre>${CODE()}</pre></div>
-      ${FIG(76)}<div class="cap"><b>Figure 2.</b> ${CAP}</div>
-    </div></div>${mpS().replace('class="mp"', 'class="mp" style="bottom:34px"')}<div style="height:104px;flex:0 0 auto"></div>`,
-  player: () => `<div class="sheet" style="top:50px"><div class="grabber"></div>
-      <div class="bigart"><small>Thesis: related work</small><strong>Routed sparse attention</strong></div>
-      <div class="np"><div class="t"><b class="ell">${C.title}</b><small>§2.1 Routing · Adeyemi et al.</small></div><span class="dots">${ic("more", "ico-s")}</span></div>
-      <div class="scrub"><div class="tr"><i></i></div><div class="tm"><span>12:31</span><span>sentence 9 of 23</span><span>−18:04</span></div></div>
-      <div class="tp">${ic("prev", "ico-l")}<span style="width:44px;height:44px;display:grid;place-items:center">${ic("pause", "big")}</span>${ic("next", "ico-l")}</div>
-      <div class="caps"><span class="on">${ic("gauge", "ico-s")}1.6×</span><span>${ic("voice", "ico-s")}Theo</span><span>${ic("moon", "ico-s")}Sleep</span><span>${ic("list", "ico-s")}</span></div>
-      <div class="nowc"><small>Now reading</small>${S1P}</div></div>`,
-  library: () => `<div class="body"><div class="lt" style="padding-top:44px"><h1>Library</h1></div>
-      <div class="search">${ic("search", "ico-s")}Search</div>
-      <div class="segc"><span class="on">Folders</span><span>All files</span><span>Notes</span></div>
-      <div class="gh" style="margin-top:20px">Folders</div>
-      <div class="group">${C.folders.map(f => `<div class="gr ic"><span class="fi">${ic("folderF", "ico-s")}</span><div class="t"><b class="ell">${f[0]}</b><small>${f[2]}</small></div><span class="n">${f[1]}</span>${ic("chevR", "ico-s chev")}</div>`).join("")}</div>
-      <div class="gh">Recent</div>
-      <div class="group"><div class="gr"><span class="art sm">${ic("doc")}</span><div class="t"><b class="ell">${C.title}</b><small>Playing · 18:04 left</small></div>${ic("chevR", "ico-s chev")}</div></div>
-    </div>${mpS()}${tabsS("Library")}`
-};
-
 /* ---------- J. Journal ---------- */
 const tabsJ = on => tabs(on, ["Library", "Discover", "Add", "Folders", "Settings"], ["home", "compass", "plus", "folder", "sliders"]);
 const mpJ = () => `<div class="mp"><div class="t"><small class="sc">now reading · §2.1 · 18 min left</small><b class="ell">${C.title}</b></div>${ic("prev", "ico-s")}<span class="pp">${ic("pause", "ico-s")}</span></div>`;
@@ -843,54 +788,85 @@ const OJ = {
     </div>${mpJ()}${tabsJ("Folders")}`
 };
 
-/* ---------- N. Night lab ---------- */
-const tabsN = on => tabs(on, ["Tonight", "Browse", "Add", "Shelves", "Settings"], ["moon", "compass", "plus", "library", "sliders"]);
-const mpN = () => `<div class="mp"><div class="t"><b class="ell">${C.short}</b><small>§2.1 · 18:04 left</small></div><span class="zz">${ic("moon", "ico-s")}30 min</span><span class="pp">${ic("pause", "ico-s")}</span></div>`;
-const ON = {
-  home: () => `<div class="body"><div class="hd"><span>Tonight</span><span class="moon">${ic("moon", "ico-s")}Sleep in 30 min</span></div>
-      <div class="focus"><small>Resume · §2.1 Routing</small><p>Given queries <span class="eq"><i>Q</i></span> and keys <span class="eq"><i>K</i></span>, the router keeps the top <span class="eq"><i>k</i></span> blocks for every query.</p>
-        <div class="row"><div class="t"><b class="ell">${C.title}</b><span>18:04 left at 1.6×</span></div><span class="bigplay">${ic("play")}</span></div></div>
-      <div class="lbl">Add</div>
-      <div class="adds">${[["upload", "File"], ["scan", "Scan"], ["link", "Link"], ["mail", "Email"]].map(([i, l]) => `<div><span class="ic">${ic(i)}</span>${l}</div>`).join("")}</div>
-      <div class="lbl">Queue<a>Edit</a></div>
-      <div class="q">${C.docs.slice(1, 3).map(d => `<div class="it"><div class="t"><b class="ell">${d[0]}</b><small>${d[1]}</small></div><span class="d">${d[3]} min</span></div>`).join("")}</div>
-    </div>${mpN()}${tabsN("Tonight")}`,
-  reader: () => `<div class="rbar">${ic("chevD")}<span class="t">Focus · §2.1 Routing</span>${ic("type")}</div>
-    <div class="body"><div class="tele">
-      <div class="sec"><b>2.1</b> Routing · sentence 9 of 23</div>
-      <p>Sparse patterns such as sliding windows reduce the cost, but they fix in advance which tokens a query can see.</p>
-      <p class="near">${S0}</p>
-      <p class="cur">${s1()}</p>
-      <p class="near">${S2('<span class="cite">[Arora &amp; Lin, 2023]</span>')}</p>
-      <div class="deq">${EQ}</div><div class="readas">read as: softmax of Q K transpose over root d, times V</div>
-      <p>${S3}</p>
+/* ---------- P. Press ---------- */
+const tabsP = on => tabs(on, ["Reading", "Browse", "Add", "Collections", "Settings"], ["home", "compass", "plus", "library", "sliders"]);
+const mpP = () => `<div class="mp"><div class="t"><b class="ell">${C.short}</b><small>§2.1 Routing, 18 minutes left</small></div>${ic("prev", "ico-s")}<span class="pp">${ic("pause", "ico-s")}</span></div>`;
+const OP = {
+  home: () => `<div class="body"><div class="hd"><small>readaloud</small><b>Reading</b><i>Four papers in progress</i></div>
+      <div class="sl">Add a paper</div>
+      <div class="adds">${[["upload", "Upload a file", "pdf, word, epub"], ["scan", "Scan pages", "with the camera"], ["link", "Paste a link", "arXiv, DOI or URL"], ["mail", "Forward an email", "newsletters"]].map(([i, b, s]) => `<div>${ic(i, "ico-s")}<b>${b}</b><small>${s}</small></div>`).join("")}</div>
+      <div class="sl">Continue<a>All papers</a></div>
+      ${C.docs.slice(0, 2).map((d, i) => `<div class="ent ${i === 0 ? "on" : ""}"><b class="cl2">${d[0]}</b><i>${d[1]}</i><div class="pr"><span>${i === 0 ? '<i style="width:41%"></i>' : ""}</span><span>${i === 0 ? "now · §2.1 · 18 min left" : d[3] + " min"}</span></div></div>`).join("")}
+    </div>${mpP()}${tabsP("Reading")}`,
+  reader: () => `<div class="rbar">${ic("chevD")}<span class="t">Adeyemi, Moreau and Tan</span>${ic("list")}</div>
+    <div class="body"><div class="rd">
+      <div class="h2"><span>2.1</span>Routing</div>
+      <div class="pr2"><div class="tx">${S0} <span class="s cur">${s1()}</span> Attention is then computed as usual within the kept blocks:<span class="ref">1</span></div>
+        <div class="nt"><p class="now">s9, now reading</p><p><s>1. Arora and Lin, 2023</s><br>skipped</p></div></div>
+      <div class="pr2"><div class="deq">${EQ}</div><div class="nt"><p>(1) read in words</p></div></div>
+      <div class="pr2"><div class="tx">${S3}</div><div class="nt"></div></div>
+      <div class="pr2 wide"><pre>${CODE()}</pre><div class="nt"><p>Algorithm 1 is announced, not read.</p></div></div>
+      <div class="pr2"><div>${FIG(66)}</div><div class="nt"><p><b style="color:var(--p-ink2)">Fig. 2</b> Recall at 10 against document length.</p></div></div>
     </div></div>
-    <div class="rdock"><div class="line"><i></i></div>
-      <div class="ctrl"><span class="lab">1.6×</span>${ic("back15")}<span class="pl">${ic("pause")}</span>${ic("fwd15")}<span class="lab">${ic("moon", "ico-s")}</span></div></div>`,
-  player: () => `<div class="rbar">${ic("chevD")}<span class="t">Now playing</span>${ic("dots")}</div>
-    <div class="body"><div class="fp"><div class="remain"><b>18:04</b><small>left in this paper</small></div>
-      <div class="ti">${C.title}</div><div class="se">§2.1 Routing · sentence 9 of 23</div>
-      <div class="now">${S1P}</div>
-      <div class="grow"></div>
-      <div class="line"><i></i></div>
-      <div class="ctrl">${ic("prev", "ico-l")}<span class="pl">${ic("pause", "ico-l")}</span>${ic("next", "ico-l")}</div>
-      <div class="chips"><div><small>Speed</small><b>1.6×</b></div><div><small>Voice</small><b>Theo</b></div><div class="on"><small>Sleep</small><b>30 min</b></div></div></div></div>`,
-  library: () => `<div class="body"><div class="hd"><span></span><span class="moon">${ic("search", "ico-s")}Search</span></div><div class="h1">Shelves</div>
-      <div class="cards">${C.folders.map((f, i) => `<div class="${i === 0 ? "on" : ""}">${ic("folder")}<span><b class="cl2">${f[0]}</b><small>${f[1]} papers · ${f[2]}</small></span></div>`).join("")}</div>
-      <div class="lbl">Recently added</div>
-      <div class="q"><div class="it"><div class="t"><b class="ell">${C.docs[1][0]}</b><small>${C.docs[1][1]}</small></div><span class="d">31 min</span></div></div>
-    </div>${mpN()}${tabsN("Shelves")}`
+    <div class="rdock"><div class="line"><i></i></div><div class="meta"><span>§2.1 Routing</span><span>12:31 of 30:35</span></div>
+      <div class="ctrl"><span class="lab">1.6×</span>${ic("prev")}<span class="pl">${ic("pause")}</span>${ic("next")}<span class="lab" style="text-align:right">${ic("note", "ico-s")}</span></div></div>`,
+  player: () => `<div class="rbar">${ic("chevD")}<span class="t"></span>${ic("dots")}</div>
+    <div class="body"><div class="col"><small>Now reading</small><b>${C.title}</b><i>${C.authors}</i><hr><p>${S1P}</p></div>
+      <div class="toc"><div class="d"><span>1</span>Introduction<span>done</span></div><div class="on"><span>2</span>Method, now reading<span>3:10 left</span></div><div><span>3</span>Experiments<span>2:40</span></div><div><span>4</span>Results<span>4:05</span></div><div><span>5</span>Discussion<span>1:50</span></div></div>
+      <div class="ctrl" style="margin-top:34px">${ic("prevsec")}${ic("prev")}<span class="pl">${ic("pause")}</span>${ic("next")}${ic("nextsec")}</div>
+      <div class="opts"><span>Speed <b>1.6×</b></span><span>Voice <b>Theo</b></span><span>Sleep <b>off</b></span></div></div>`,
+  library: () => `<div class="body"><div class="hd"><small>readaloud</small><b>Collections</b><i>Thirty-one papers in four collections</i></div>
+      <div style="height:14px"></div>
+      ${C.folders.map(f => `<div class="coll"><div><b>${f[0]}</b><i>${f[2]} of listening</i></div><span>${f[1]}</span></div>`).join("")}
+    </div>${mpP()}${tabsP("Collections")}`
+};
+
+/* ---------- L. Lab notebook ---------- */
+const tabsL = on => tabs(on, ["Desk", "Search", "Add", "Library", "Prefs"], ["home", "search", "plus", "library", "sliders"]);
+const mpL = () => `<div class="mp"><div style="min-width:0"><b class="ell">${C.short}</b><small>§2.1 · s9/23 · −18:04</small></div>${ic("prev", "ico-s")}<span class="pp">${ic("pause", "ico-s")}</span></div>`;
+const OL = {
+  home: () => `<div class="body"><div class="hd"><b>Desk</b><span>4 active</span></div>
+      <div class="card"><div class="stats"><div><small>Active</small><b>4</b></div><div><small>Queued</small><b>1<em>h</em> 45<em>m</em></b></div><div><small>Rate</small><b>1.6<em>×</em></b></div></div></div>
+      <div class="card"><div class="ch">New entry</div><div class="src">${[["upload", "Upload", "pdf"], ["scan", "Scan", "cam"], ["link", "Link", "doi"], ["mail", "Email", "fwd"]].map(([i, b, s]) => `<div>${ic(i, "ico-s")}${b}<small>${s}</small></div>`).join("")}</div></div>
+      <div class="card"><div class="ch">Active<a>All</a></div>${C.docs.slice(0, 3).map((d, i) => `<div class="tr ${i === 0 ? "on" : ""}"><div style="min-width:0"><b class="ell">${d[0]}</b><small>${i === 0 ? "playing · " : ""}${d[2]}</small></div><span class="v">${i === 0 ? "18:04" : d[3] + ":00"}</span></div>`).join("")}</div>
+    </div>${mpL()}${tabsL("Desk")}`,
+  reader: () => `<div class="rbar">${ic("chevD")}<div class="t"><span class="ell" style="display:block">${C.short}</span><small>page 3 · §2.1</small></div>${ic("list")}</div>
+    <div class="body"><div class="cells">
+      <div class="cell head"><span class="lb">§</span><div class="ct"><span>2.1</span>Routing</div></div>
+      <div class="cell"><span class="lb">S8</span><div class="ct">${S0}</div></div>
+      <div class="cell cur"><span class="lb">S9</span><div class="ct">${s1()}</div></div>
+      <div class="cell"><span class="lb">S10</span><div class="ct">${S2('<span class="cite">[Arora &amp; Lin, 2023]</span>')}</div></div>
+      <div class="cell"><span class="lb">EQ 1</span><div class="ct"><div class="deq">${EQ}</div><div class="say">read as: softmax of Q K transpose over root d, times V</div></div></div>
+      <div class="cell"><span class="lb">S11</span><div class="ct">${S3}</div></div>
+      <div class="cell"><span class="lb">ALG 1</span><div class="ct"><pre>${CODE()}</pre><div class="say">announced, not read</div></div></div>
+    </div></div>
+    <div class="rdock"><div class="read3"><div><small>Elapsed</small><b>12:31</b></div><div><small>Sentence</small><b>9/23</b></div><div><small>Left</small><b>18:04</b></div></div>
+      <div class="ctrl"><span class="spd">1.60×</span><span class="sq">${ic("prev")}</span><span class="pl">${ic("pause")}</span><span class="sq">${ic("next")}</span><span class="sq">${ic("note", "ico-s")}</span></div></div>`,
+  player: () => `<div class="rbar">${ic("chevD")}<div class="t">Playback</div>${ic("dots")}</div>
+    <div class="body"><div class="card" style="margin-top:4px"><div class="ch">Run</div><div class="kvt">
+        <div><span>Paper</span><b class="cl2">${C.title}</b></div>
+        <div><span>Section</span><b>2.1 Routing</b></div>
+        <div><span>Sentence</span><b class="m">9 / 23</b></div>
+        <div><span>Time</span><b class="m">12:31 / 30:35</b></div>
+        <div><span>Rate</span><b class="m">1.60× · 264 wpm</b></div>
+        <div><span>Voice</span><b class="m">theo · en-GB</b></div></div></div>
+      <div class="card"><div class="ch">Sections</div><div class="bars">${[["Abstract", 100, "0:24"], ["1 Intro", 100, "2:05"], ["2 Method", 45, "6:40"], ["3 Exp", 0, "2:40"], ["4 Results", 0, "4:05"], ["5 Disc", 0, "1:50"]].map(([n, p, t], i) => `<div class="r ${i === 2 ? "on" : ""}"><span>${n}</span><i><u style="width:${p}%"></u></i><span>${t}</span></div>`).join("")}</div></div>
+      <div class="ctrl" style="padding:14px 16px 0">${ic("prevsec")}<span class="sq">${ic("prev")}</span><span class="pl">${ic("pause")}</span><span class="sq">${ic("next")}</span>${ic("nextsec")}</div></div>`,
+  library: () => `<div class="body"><div class="hd"><b>Library</b><span>31 papers</span></div>
+      <div class="card"><div class="ftbl"><div class="fr h"><span></span><span>Folder</span><span>Items</span><span>Time</span></div>${C.folders.map(f => `<div class="fr">${ic("folder", "ico-s")}<span class="ell">${f[0]}</span><span>${f[1]}</span><span>${f[2].replace(" h ", ":").replace(" min", "")}</span></div>`).join("")}</div></div>
+      <div class="card"><div class="ch">Recent</div>${C.docs.slice(0, 2).map((d, i) => `<div class="tr ${i === 0 ? "on" : ""}"><div style="min-width:0"><b class="ell">${d[0]}</b><small>${d[4].toLowerCase()} · ${d[1]}</small></div><span class="v">${i === 0 ? "18:04" : d[3] + ":00"}</span></div>`).join("")}</div>
+    </div>${mpL()}${tabsL("Library")}`
 };
 
 /* ---------- Option metadata ---------- */
 const OPTS = [
-  { id: "oE", n: "Option 1 · kept", tag: "built in index.html", name: "Editor calm", r: OE,
-    idea: "A paper set in STIX Two, opened in a quiet editor. Every sentence is numbered in the margin, the current line gets a full-width amber band, and monospace is kept to labels, times and code. The player shows a page overview with the line marked.",
-    light: [["bg", "#fafaf8", ""], ["ink", "#1b1b1d", "16.5"], ["ink2", "#4d4d55", "8.0"], ["ink3", "#6b6b73", "5.1"], ["accent", "#8f5400", "5.9"], ["wash", "#f5ead6", "ink 14.4"], ["skip", "#7c7c84", "4.0"]],
-    dark: [["bg", "#16171b", ""], ["ink", "#e3e3e6", "14.0"], ["ink2", "#a9a9b2", "7.7"], ["ink3", "#85858f", "4.9"], ["accent", "#e8b45a", "9.5"], ["wash", "#2c2719", "ink 11.6"], ["skip", "#6c6c75", "3.5"]],
+  { id: "oE", n: "Option 1 · kept", tag: "teal here, amber in index.html", name: "Editor calm", r: OE,
+    idea: "A paper set in STIX Two, opened in a quiet editor. Every sentence is numbered in the margin, the current line gets a full-width teal band, and monospace is kept to labels, times and code. The player shows a page overview with the line marked.",
+    light: [["bg", "#fafaf8", ""], ["ink", "#1b1b1d", "16.5"], ["ink2", "#4d4d55", "8.0"], ["ink3", "#6b6b73", "5.1"], ["accent", "#17656c", "6.5"], ["wash", "#e0eeee", "ink 14.4 · acc 5.7"], ["skip", "#7c7c84", "4.0"]],
+    dark: [["bg", "#16171b", ""], ["ink", "#e3e3e6", "14.0"], ["ink2", "#a9a9b2", "7.7"], ["ink3", "#85858f", "4.9"], ["accent", "#6cc4c9", "8.9"], ["wash", "#173032", "ink 10.9 · acc 6.9"], ["skip", "#6c6c75", "3.5"]],
     type: "STIX Two Text for titles and reading, JetBrains Mono for labels, numbers and code, the system sans for controls.",
     good: ["Sentence numbers give every line an address.", "Maths, captions and code all look native.", "The fewest surfaces of the five."],
-    weak: ["Austere: it reads as a tool more than a product people enjoy.", "The amber band warms the page toward Oncesaid's paper.", "Slashes and // labels are a taste that won't suit everyone."] },
+    weak: ["Austere: it reads as a tool more than a product people enjoy.", "Teal sits nearer Reading room's green than amber did; the mono and numbered lines keep them apart.", "Slashes and // labels are a taste that won't suit everyone."] },
   { id: "oR", n: "Option 2 · kept", tag: "built in reading-room.html", name: "Reading room", r: OR,
     idea: "The original direction: a cool stone page, a deep library green, Source Serif for the text you hear and Geist for the controls. Source tiles, tinted first-page covers, a raised mini player card and a thin green rule beside the paragraph being read.",
     light: [["bg", "#f3f4ef", ""], ["ink", "#17201c", "15.1"], ["ink2", "#46534d", "7.3"], ["ink3", "#66726c", "4.5"], ["accent", "#1e5a49", "7.3"], ["wash", "#d7e9dc", "ink 13.2"], ["skip", "#76807b", "3.7"]],
@@ -898,27 +874,27 @@ const OPTS = [
     type: "Source Serif 4 for titles and reading, Geist for the interface, Geist Mono for times and labels.",
     good: ["Warm and comfortable for long sessions.", "Covers make files easy to tell apart.", "Familiar to people who don't read code."],
     weak: ["Green and serif is a common study-app look.", "Many bordered surfaces: tiles, cards, chips.", "Code blocks sit apart from the serif body."] },
-  { id: "oS", n: "Option 3 · new", tag: "", name: "Pocket", r: OS,
-    idea: "A soft, native iOS app. Large titles, grouped inset lists, rounded cards with one gentle violet, a floating blurred mini player and a translucent tab bar. The reader uses New York, Apple's system serif, with a rounded violet band on the sentence and the spoken word in violet.",
-    light: [["bg", "#f2f2f7", ""], ["card", "#ffffff", "ink 17.0"], ["ink", "#1c1c1e", "15.3"], ["ink2", "#48484d", "8.2"], ["ink3", "#6e6e73", "4.5"], ["accent", "#5b47c9", "5.9 · 6.6 on card"], ["wash", "#ebe7fb", "ink 14.1"]],
-    dark: [["bg", "#000000", ""], ["card", "#1c1c1e", "ink 15.3"], ["ink", "#f2f2f7", "18.8"], ["ink2", "#c7c7cc", "12.5"], ["ink3", "#98989f", "7.3"], ["accent", "#a598ff", "8.5 · 6.9 on card"], ["wash", "#2b2645", "ink 12.8"]],
-    type: "SF Pro Text and Display for everything in the interface, New York (ui-serif) for reading, SF Mono for code. No bundled fonts.",
-    good: ["Looks finished and polished without trying.", "Zero learning: it behaves like Apple's own apps.", "Supports Dynamic Type and system materials for free."],
-    weak: ["Little identity of its own; many good iOS apps look like this.", "Android needs a separate Material version to feel equally native.", "Violet is gentle but generic."] },
-  { id: "oJ", n: "Option 4 · new", tag: "", name: "Journal", r: OJ,
+  { id: "oJ", n: "Option 3 · kept", tag: "", name: "Journal", r: OJ,
     idea: "A printed journal. A masthead with a double rule, small capitals for headings, contents-style lists with folios, and a reader set like a journal page: EB Garamond justified with hyphenation, a running head, booktabs rules around the algorithm and a Nature-style \"Fig. 2 |\" caption. One deep ink blue.",
     light: [["bg", "#ffffff", ""], ["ink", "#16181d", "17.8"], ["ink2", "#474b55", "8.7"], ["ink3", "#6a6e78", "5.1"], ["accent", "#1f3d6b", "10.8"], ["wash", "#e6ecf5", "ink 15.0 · acc 9.1"], ["skip", "#7d818a", "3.9"]],
     dark: [["bg", "#111317", ""], ["ink", "#e4e6ea", "14.9"], ["ink2", "#a8adb6", "8.3"], ["ink3", "#868b95", "5.4"], ["accent", "#9fb8e3", "9.2"], ["wash", "#1f2a3b", "ink 11.6 · acc 7.2"], ["skip", "#6b7079", "3.7"]],
     type: "EB Garamond for headings and reading, with true small capitals; Public Sans for controls and metadata.",
     good: ["The most scholarly and distinctive of the five.", "The reader looks like the paper people will cite.", "Rules and small caps give structure without boxes."],
     weak: ["Garamond is small on a phone; it needs a larger default size.", "Justified text can leave rivers on narrow screens.", "Can feel formal or old-fashioned outside academia."] },
-  { id: "oN", n: "Option 5 · new", tag: "dark first", name: "Night lab", r: ON,
-    idea: "Made for listening in bed. Dark is the main theme and light is the variant. A dim slate page, low-contrast text, a warm peach accent with little blue in it, and a focus reader that shows one sentence large with its neighbours fading out. The sleep timer is a first-class control.",
-    light: [["bg", "#eceef1", ""], ["ink", "#2a2f37", "11.6"], ["read", "#3a4049", "9.0"], ["ink3", "#636a75", "4.7"], ["accent", "#8c4f36", "5.5"], ["wash", "#efdfd6", "acc 4.9"], ["skip", "#858b94", "3.0"]],
-    dark: [["bg", "#0f1217", ""], ["ink", "#c3c9d2", "11.3"], ["read", "#a9b0bb", "8.6"], ["ink3", "#808896", "5.3"], ["accent", "#e0a58c", "8.9"], ["card", "#161a21", "ink 10.5"], ["skip", "#5c6370", "3.1"]],
-    type: "Manrope for the interface, Spectral Light for reading text.",
-    good: ["Calmest at night: no bright surfaces, low blue.", "The focus reader is easy to follow half asleep.", "Sleep timer and 15-second skips where a tired hand expects them."],
-    weak: ["Focus mode hides the page structure; a full-text view is still needed.", "Low contrast is a deliberate trade, so daytime readers may want more.", "Light mode feels secondary by design."] }
+  { id: "oP", n: "Option 4 · new", tag: "", name: "Press", r: OP,
+    idea: "A modern academic press. Alegreya with its humanist sans, generous margins, and sidenotes: citations, equation notes, the algorithm note and the Figure 2 caption sit in a margin column beside the text, as in a well-made monograph. The text you aren't hearing is set in a soft grey; the current sentence turns full black with a fine aubergine underline. No cards or boxes anywhere.",
+    light: [["bg", "#f6f6f3", ""], ["ink", "#1d1b1f", "15.8"], ["ink2", "#57535b", "6.9"], ["ink3", "#6e6a73", "4.9"], ["accent", "#5e3a63", "8.6"], ["wash", "#ece4ee", "acc 7.5"], ["skip", "#8a8690", "3.5"]],
+    dark: [["bg", "#141316", ""], ["ink", "#e6e3e8", "14.6"], ["ink2", "#a7a2ab", "7.4"], ["ink3", "#8a858f", "5.1"], ["accent", "#c9a6cf", "8.7"], ["wash", "#2a2230", "acc 7.2"], ["skip", "#6c6870", "3.4"]],
+    type: "Alegreya for headings and reading, with old-style figures; Alegreya Sans for labels, notes and controls. One type family in two styles.",
+    good: ["Sidenotes keep citations and captions visible without breaking the sentence being read.", "Dimming everything except the current sentence marks it without any coloured band.", "The calmest, most bookish surface of the five."],
+    weak: ["The margin column costs width; at large text sizes notes must fold below the paragraph.", "Grey body text at 6.9:1 is softer than some readers want; it needs a full-contrast setting.", "Alegreya's character is strong, and will feel literary rather than technical to some."] },
+  { id: "oL", n: "Option 5 · new", tag: "", name: "Lab notebook", r: OL,
+    idea: "A research notebook. The paper is broken into labelled cells (S8, S9, EQ 1, ALG 1) like a computational notebook, inside one ruled card. The current cell is outlined in indigo. The player is a table of readings with a bar per section, and the library is a sortable table. Cool blue-grey throughout, IBM Plex in three cuts.",
+    light: [["bg", "#eef1f5", ""], ["card", "#ffffff", "ink 17.2"], ["ink", "#151a22", "15.4"], ["ink2", "#46505e", "7.2"], ["ink3", "#5f6977", "4.9"], ["accent", "#4146a0", "7.1 · 8.1 on card"], ["wash", "#e7e8f7", "ink 14.4 · acc 6.6"]],
+    dark: [["bg", "#0f1319", ""], ["card", "#171c24", "ink 13.9"], ["ink", "#e3e8ef", "15.1"], ["ink2", "#a3adbb", "8.2"], ["ink3", "#848e9c", "5.6"], ["accent", "#a5a9f2", "8.5 · 7.8 on card"], ["wash", "#23264a", "ink 11.8 · acc 6.6"]],
+    type: "IBM Plex Serif for the paper, IBM Plex Sans for the interface, IBM Plex Mono for labels and readings. One superfamily, three cuts.",
+    good: ["Every block has a visible label, so equations, algorithms and figures are easy to find and cite.", "Data-forward player suits people who want to see exactly where they are.", "Plex is clear at small sizes and has true tabular figures."],
+    weak: ["Cells and tables add structure that can feel busy in long prose sections.", "Closest to a work tool; less pleasant for casual reading.", "The outlined cell is a weaker marker than a filled band at a glance."] }
 ];
 
 function buildOpts() {
