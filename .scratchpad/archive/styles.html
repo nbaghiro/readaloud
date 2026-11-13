@@ -485,8 +485,8 @@ h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -.025em; margin: 0 0 18px;
   <section class="intro">
     <p class="kicker">Style comparison, round three</p>
     <h1>Five looks for the same reader</h1>
-    <p class="intro-lead">Each option shows the same four screens with the same content: home, the reading view with the sentence being read highlighted, the full player and the library. Editor calm is now teal. Every option links to a full clickable demo in that style, and the switch at the top changes every phone between light and dark.</p>
-    <p class="small">The paper, its authors, results, citation and algorithm are made up for this page, as are the library titles and the voice name. Contrast ratios are WCAG 2.x against each option's background unless noted. Each option opens the full demo in its own style, and the demo has a switcher for moving between the five.</p>
+    <p class="intro-lead">Each option shows the same four screens with the same content: home, the reading view with the sentence being read highlighted, the full player and the library. Editor calm is now teal. The switch at the top changes every phone between light and dark.</p>
+    <p class="small">The paper, its authors, results, citation and algorithm are made up for this page, as are the library titles and the voice name. Contrast ratios are WCAG 2.x against each option's background unless noted. This page is archived. Journal was chosen on 13 November 2026, and its clickable design is at <a href="../index.html">index.html</a>.</p>
   </section>
   <div id="opts"></div>
   <section class="verdict" id="pick">
@@ -778,13 +778,12 @@ const OPTS = [
     weak: ["The margin column costs width; at large text sizes notes must fold below the paragraph.", "Grey body text at 6.9:1 is softer than some readers want; it needs a full-contrast setting.", "Alegreya's character is strong, and will feel literary rather than technical to some."] }
 ];
 
-const DEMO = { oE: "editor", oR: "reading-room", oJ: "journal", oJG: "journal-green", oP: "press" };
 function buildOpts() {
   const sw = rows => rows.map(([n, h, c]) => `<div class="sw"><i style="background:${h}"></i><span>${n} ${h}</span><em>${c}</em></div>`).join("");
   document.getElementById("opts").innerHTML = OPTS.map(o => `
   <section class="opt" id="${o.id}">
     <div class="opt-h">
-      <div><h2><span>${o.n}</span>${o.name}${o.tag ? `<em>${o.tag}</em>` : ""}</h2><p>${o.idea}</p><a class="demo" data-demo="${DEMO[o.id]}" href="index.html?style=${DEMO[o.id]}">Open the full demo ›</a></div>
+      <div><h2><span>${o.n}</span>${o.name}${o.tag ? `<em>${o.tag}</em>` : ""}</h2><p>${o.idea}</p>${o.id === "oJ" ? `<a class="demo" href="../index.html">Open the chosen design ›</a>` : ""}</div>
       <div class="facts">
         <div class="wide"><h3>Palette and contrast</h3><div class="pal"><div class="pal-t" style="background:${o.light[0][1]};color:${o.light[1][1]}"><b>Light</b>${sw(o.light)}</div><div class="pal-t" style="background:${o.dark[0][1]};color:${o.dark[1][1]}"><b>Dark</b>${sw(o.dark)}</div></div></div>
         <div class="wide"><h3>Type</h3><p>${o.type}</p></div>
@@ -804,8 +803,7 @@ function setTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   try { localStorage.setItem("ra-theme", t); } catch (e) {}
   document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
-  document.querySelectorAll("a.demo").forEach(a => a.href = `index.html?style=${a.dataset.demo}&theme=${t}`);
-  document.querySelectorAll('a[href^="index.html"]:not(.demo)').forEach(a => a.href = `index.html?theme=${t}`);
+  document.querySelectorAll("a.demo").forEach(a => a.href = `../index.html?theme=${t}`);
 }
 document.querySelectorAll("[data-theme-set]").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
 buildOpts();

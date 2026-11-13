@@ -1,0 +1,40 @@
+# Decisions
+
+A dated log of product and design decisions. Newest first.
+
+## 13 November 2026: Journal is the design
+
+**Decision.** Journal is the design system: EB Garamond with small capitals, a masthead and
+rules, a justified reading page with a running head, and a deep ink blue accent (`#1f3d6b`
+light, `#9fb8e3` dark).
+
+**Context.** The comparison covered four styles, each with a full clickable demo:
+
+- Editor calm
+- Reading room
+- Journal, plus a green variant of it
+- Press
+
+All four shared the same behaviour and differed in type, reader layout, current-sentence
+marker, library and player.
+
+**Why Journal.**
+
+- It looks like the papers the audience reads and cites.
+- Rules and small capitals give structure without boxes.
+- The ink blue is calm in both themes and stays clear of Listening's colours and of our other
+  apps.
+
+**Not chosen.**
+
+- Editor calm: precise but austere.
+- Reading room: comfortable but generic.
+- Journal, green: green sits close to Reading room.
+- Press: its margin column costs too much width on a phone.
+
+**Consequences.**
+
+- `.scratchpad/index.html` is now a single Journal-only page.
+- The comparison and the earlier demo are in `.scratchpad/archive/`.
+- `.docs/design-system.md` describes Journal.
+- Press's sidenotes stay a candidate for a tablet layout.

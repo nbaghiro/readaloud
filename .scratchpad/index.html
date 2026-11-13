@@ -6,37 +6,21 @@
 <title>Readaloud prototype</title>
 <script>
   (function () {
-    var q = new URLSearchParams(location.search), t = "light", s = "editor";
-    var ok = ["editor", "reading-room", "journal", "journal-green", "press"];
-    try { t = q.get("theme") || localStorage.getItem("ra-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}
-    try { s = q.get("style") || localStorage.getItem("ra-style") || "editor"; } catch (e) {}
-    if (ok.indexOf(s) < 0) s = "editor";
+    var t = "light";
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("ra-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}
     document.documentElement.setAttribute("data-theme", t);
-    document.documentElement.setAttribute("data-style", s);
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Public+Sans:wght@400;500;600&family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500;600&family=Atkinson+Hyperlegible+Next:wght@400;600&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Public+Sans:wght@400;500;600&family=Atkinson+Hyperlegible+Next:wght@400;600&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* ---------- Style fonts and shapes ---------- */
+/* ---------- Fonts and shapes ---------- */
+/* ---------- Palettes ---------- */
 :root { --ease: cubic-bezier(.2, .7, .2, 1); --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
-[data-style="editor"] { --sans: var(--sys); --serif: "STIX Two Text", "Times New Roman", serif; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; --code: "JetBrains Mono", ui-monospace, Menlo, monospace; --r-btn: 10px; --r-chip: 7px; --r-sheet: 18px; --r-play: 14px; --r-card: 10px; --rsize: 18px; --rlh: 1.55; }
-[data-style="reading-room"] { --sans: "Geist", system-ui, sans-serif; --serif: "Source Serif 4", Georgia, serif; --mono: "Geist Mono", ui-monospace, monospace; --code: "Geist Mono", ui-monospace, monospace; --r-btn: 16px; --r-chip: 99px; --r-sheet: 28px; --r-play: 99px; --r-card: 14px; --rsize: 19px; --rlh: 1.6; }
-[data-style="journal"], [data-style="journal-green"] { --sans: "Public Sans", system-ui, sans-serif; --serif: "EB Garamond", Garamond, Georgia, serif; --mono: "Public Sans", system-ui, sans-serif; --code: ui-monospace, "SF Mono", Menlo, monospace; --r-btn: 4px; --r-chip: 3px; --r-sheet: 10px; --r-play: 99px; --r-card: 4px; --rsize: 18.5px; --rlh: 1.5; }
-[data-style="press"] { --sans: "Alegreya Sans", system-ui, sans-serif; --serif: "Alegreya", Georgia, serif; --mono: "Alegreya Sans", system-ui, sans-serif; --code: ui-monospace, "SF Mono", Menlo, monospace; --r-btn: 99px; --r-chip: 99px; --r-sheet: 16px; --r-play: 99px; --r-card: 8px; --rsize: 18px; --rlh: 1.55; }
-
-/* ---------- Palettes: style × theme. The second selector lets a phone force its own theme. ---------- */
-[data-style="editor"][data-theme="light"], [data-style="editor"] [data-theme="light"] { --bg: #fafaf8; --surface: #ffffff; --sunk: #efefeb; --raised: #ffffff; --ink: #1b1b1d; --read: #1b1b1d; --ink2: #4d4d55; --ink3: #6b6b73; --line: #e4e4e0; --line2: #d2d2cc; --rule: #d2d2cc; --accent: #17656c; --accent-hi: #11535a; --on-accent: #ffffff; --soft: #e0eeee; --wash: #e0eeee; --skip: #7c7c84; color-scheme: light; }
-[data-style="editor"][data-theme="dark"], [data-style="editor"] [data-theme="dark"] { --bg: #16171b; --surface: #1c1d22; --sunk: #111215; --raised: #212228; --ink: #e3e3e6; --read: #d6d6da; --ink2: #a9a9b2; --ink3: #85858f; --line: #26272d; --line2: #33343b; --rule: #33343b; --accent: #6cc4c9; --accent-hi: #8ad3d7; --on-accent: #0b1c1d; --soft: #173032; --wash: #173032; --skip: #6c6c75; color-scheme: dark; }
-[data-style="reading-room"][data-theme="light"], [data-style="reading-room"] [data-theme="light"] { --bg: #f3f4ef; --surface: #fbfbf8; --sunk: #e8eae3; --raised: #ffffff; --ink: #17201c; --read: #17201c; --ink2: #46534d; --ink3: #66726c; --line: #d6dad1; --line2: #c4cabf; --rule: #c4cabf; --accent: #1e5a49; --accent-hi: #174a3c; --on-accent: #ffffff; --soft: #e1ede5; --wash: #d7e9dc; --skip: #76807b; --t1b: #cfe2d4; --t1f: #2f6b55; --t2b: #d3dbe6; --t2f: #3b5470; --t3b: #ecdcbc; --t3f: #8a5a12; --t4b: #e2d5e1; --t4f: #6b4565; color-scheme: light; }
-[data-style="reading-room"][data-theme="dark"], [data-style="reading-room"] [data-theme="dark"] { --bg: #0f1513; --surface: #161e1b; --sunk: #0b100e; --raised: #1d2622; --ink: #e6ece8; --read: #d3dbd6; --ink2: #a8b4ae; --ink3: #86928c; --line: #28322e; --line2: #34403b; --rule: #34403b; --accent: #86d1b2; --accent-hi: #a3e0c6; --on-accent: #0b1a14; --soft: #17302a; --wash: #1d3a30; --skip: #66716c; --t1b: #1f3a30; --t1f: #9fd4bd; --t2b: #22303f; --t2f: #a9bfd8; --t3b: #3a2f1a; --t3f: #e0b262; --t4b: #352536; --t4f: #d2b2cd; color-scheme: dark; }
-[data-style="journal"][data-theme="light"], [data-style="journal"] [data-theme="light"] { --bg: #ffffff; --surface: #ffffff; --sunk: #f1f2f4; --raised: #ffffff; --ink: #16181d; --read: #16181d; --ink2: #474b55; --ink3: #6a6e78; --line: #e1e3e8; --line2: #c9ccd3; --rule: #16181d; --accent: #1f3d6b; --accent-hi: #17305a; --on-accent: #ffffff; --soft: #e6ecf5; --wash: #e6ecf5; --skip: #7d818a; color-scheme: light; }
-[data-style="journal"][data-theme="dark"], [data-style="journal"] [data-theme="dark"] { --bg: #111317; --surface: #171a1f; --sunk: #0c0e11; --raised: #1b1e24; --ink: #e4e6ea; --read: #e4e6ea; --ink2: #a8adb6; --ink3: #868b95; --line: #2a2d33; --line2: #3a3e46; --rule: #e4e6ea; --accent: #9fb8e3; --accent-hi: #b7cbec; --on-accent: #111317; --soft: #1f2a3b; --wash: #1f2a3b; --skip: #6b7079; color-scheme: dark; }
-[data-style="journal-green"][data-theme="light"], [data-style="journal-green"] [data-theme="light"] { --bg: #ffffff; --surface: #ffffff; --sunk: #f1f3f0; --raised: #ffffff; --ink: #16181d; --read: #16181d; --ink2: #474b55; --ink3: #6a6e78; --line: #e1e3e8; --line2: #c9ccd3; --rule: #16181d; --accent: #2d5f36; --accent-hi: #234b2b; --on-accent: #ffffff; --soft: #e5efe3; --wash: #e5efe3; --skip: #7d818a; color-scheme: light; }
-[data-style="journal-green"][data-theme="dark"], [data-style="journal-green"] [data-theme="dark"] { --bg: #111512; --surface: #171c18; --sunk: #0c0f0d; --raised: #1b211c; --ink: #e4e7e4; --read: #e4e7e4; --ink2: #a8afa9; --ink3: #868e88; --line: #2a302b; --line2: #3a423b; --rule: #e4e7e4; --accent: #9fd0a4; --accent-hi: #b6dcb9; --on-accent: #111512; --soft: #1f2e22; --wash: #1f2e22; --skip: #6b736d; color-scheme: dark; }
-[data-style="press"][data-theme="light"], [data-style="press"] [data-theme="light"] { --bg: #f6f6f3; --surface: #fbfbf9; --sunk: #ecebe8; --raised: #ffffff; --ink: #1d1b1f; --read: #57535b; --ink2: #57535b; --ink3: #6e6a73; --line: #e2e0e4; --line2: #cfcbd3; --rule: #cfcbd3; --accent: #5e3a63; --accent-hi: #4d2f52; --on-accent: #ffffff; --soft: #ece4ee; --wash: #ece4ee; --skip: #8a8690; color-scheme: light; }
-[data-style="press"][data-theme="dark"], [data-style="press"] [data-theme="dark"] { --bg: #141316; --surface: #1b1a1e; --sunk: #0f0e11; --raised: #211f24; --ink: #e6e3e8; --read: #a7a2ab; --ink2: #a7a2ab; --ink3: #8a858f; --line: #2a282d; --line2: #3a373e; --rule: #3a373e; --accent: #c9a6cf; --accent-hi: #d8bddd; --on-accent: #1d1320; --soft: #2a2230; --wash: #2a2230; --skip: #6c6870; color-scheme: dark; }
+:root { --sans: "Public Sans", system-ui, sans-serif; --serif: "EB Garamond", Garamond, Georgia, serif; --mono: "Public Sans", system-ui, sans-serif; --code: ui-monospace, "SF Mono", Menlo, monospace; --r-btn: 4px; --r-chip: 3px; --r-sheet: 10px; --r-play: 99px; --r-card: 4px; --rsize: 18.5px; --rlh: 1.5; }
+[data-theme="light"] { --bg: #ffffff; --surface: #ffffff; --sunk: #f1f2f4; --raised: #ffffff; --ink: #16181d; --read: #16181d; --ink2: #474b55; --ink3: #6a6e78; --line: #e1e3e8; --line2: #c9ccd3; --rule: #16181d; --accent: #1f3d6b; --accent-hi: #17305a; --on-accent: #ffffff; --soft: #e6ecf5; --wash: #e6ecf5; --skip: #7d818a; color-scheme: light; }
+[data-theme="dark"] { --bg: #111317; --surface: #171a1f; --sunk: #0c0e11; --raised: #1b1e24; --ink: #e4e6ea; --read: #e4e6ea; --ink2: #a8adb6; --ink3: #868b95; --line: #2a2d33; --line2: #3a3e46; --rule: #e4e6ea; --accent: #9fb8e3; --accent-hi: #b7cbec; --on-accent: #111317; --soft: #1f2a3b; --wash: #1f2a3b; --skip: #6b7079; color-scheme: dark; }
 [data-theme="light"] { --scrim: rgba(20, 20, 24, .3); --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06); --bezel: #111113; --pg-line: color-mix(in srgb, var(--ink) 22%, transparent); }
 [data-theme="dark"] { --scrim: rgba(0, 0, 0, .5); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35); --bezel: #050506; --pg-line: color-mix(in srgb, var(--ink) 20%, transparent); }
 
@@ -51,8 +35,6 @@ code { font-family: var(--code); font-size: .9em; }
 .pgbar .wrap { display: flex; align-items: center; gap: 14px; min-height: 58px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
 .wordmark { display: flex; align-items: center; gap: 9px; font: 600 19px/1 var(--serif); white-space: nowrap; }
 .wordmark svg { width: 26px; height: 26px; border-radius: 7px; flex: 0 0 auto; }
-.backlink { font-size: 13.5px; color: var(--ink2); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); white-space: nowrap; }
-.backlink:hover { color: var(--ink); border-color: var(--line2); }
 .bar-r { display: flex; gap: 10px; margin-left: auto; flex-wrap: wrap; }
 .seg { display: inline-flex; background: var(--sunk); border-radius: 9px; padding: 3px; gap: 2px; flex-wrap: wrap; }
 .seg button { padding: 6px 11px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--ink2); white-space: nowrap; }
@@ -124,14 +106,9 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 .store-shot h4 { font: 500 26px/1.12 var(--serif); margin: 34px 24px 8px; text-wrap: balance; }
 .store-shot p { margin: 0 24px; font-size: 13px; opacity: .78; }
 .store-shot .phone { position: absolute; left: 50%; top: 178px; transform: translateX(-50%) scale(.6); transform-origin: top center; pointer-events: none; }
-.dirs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-.dir { text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
-.dir[aria-current="true"] { border-color: var(--accent); background: var(--soft); }
-.dir b { font-size: 15px; }
-.dir span { font-size: 13px; color: var(--ink2); }
-.dir i { display: flex; gap: 4px; }
-.dir i u { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(128,128,128,.25); }
 .foot { padding: 40px 0 64px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink3); }
+.foot a { color: var(--ink2); }
+.screens .shot-frame { height: 517px; }
 
 /* ---------- Phone ---------- */
 .phone { width: 397px; height: 834px; border-radius: 58px; background: var(--bezel); padding: 11px; box-shadow: var(--shadow); position: relative; flex: 0 0 auto; }
@@ -350,177 +327,11 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 .preview { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; margin: 4px 0 0; }
 
 /* =========================================================
-   Editor calm
-   ========================================================= */
-[data-style="editor"] .label { text-transform: none; letter-spacing: 0; }
-[data-style="editor"] .label::before { content: "// "; white-space: pre; }
-[data-style="editor"] .kicker { text-transform: none; letter-spacing: .02em; }
-[data-style="editor"] .kicker::before { content: "// "; color: var(--ink3); }
-[data-style="editor"] .tab { font: 10.5px var(--mono); }
-[data-style="editor"] .jump-group, [data-style="editor"] .tl em { text-transform: none; letter-spacing: 0; }
-.e-cmd { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 10px 22px; font-size: 16px; }
-.e-cmd:active { background: var(--sunk); }
-.e-cmd svg { color: var(--accent); }
-.e-cmd .hint { margin-left: auto; font: 12px var(--mono); color: var(--ink3); }
-.e-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 22px 0; }
-.e-chips button { font-size: 13px; color: var(--ink2); padding: 6px 10px; border-radius: 7px; border: 1px solid var(--line); }
-.e-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 11px 22px; width: 100%; text-align: left; border-top: 1px solid var(--line); }
-.e-rows > .e-row:first-child { border-top: 0; }
-.e-row.on { background: var(--wash); border-top-color: transparent; }
-.e-row.on + .e-row { border-top-color: transparent; }
-.e-row .mk { font: 13px/22px var(--mono); color: var(--ink3); }
-.e-row.on .mk, .e-row.on .rt span { color: var(--accent); }
-.e-row .rt { min-width: 0; text-align: left; }
-.e-row .rt b { display: block; font: 400 17px/1.3 var(--serif); }
-.e-row .rt span { display: block; font: 12px var(--mono); color: var(--ink3); margin-top: 3px; }
-.act { color: var(--ink3); width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; }
-.act.on { color: var(--accent); }
-.e-crumb { font: 12px var(--mono); color: var(--ink3); margin: 6px 22px 0; }
-.e-tn { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 10px 22px; font-size: 15px; }
-.e-tn .car { font: 12px var(--mono); color: var(--accent); width: 12px; transition: transform .2s var(--ease); }
-.e-tn.open .car { transform: rotate(90deg); }
-.e-tn svg { color: var(--ink3); }
-.e-tn .n { margin-left: auto; font: 12px var(--mono); color: var(--ink3); }
-.e-tl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; width: 100%; text-align: left; padding: 7px 22px 7px 64px; position: relative; }
-.e-tl::before { content: ""; position: absolute; left: 33px; top: 0; bottom: 0; width: 1px; background: var(--line2); }
-.e-tl b { font: 400 16px/1.3 var(--serif); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.e-tl.on b { color: var(--accent); }
-.e-tl span { font: 12px/21px var(--mono); color: var(--ink3); }
-.e-mp { display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 22px; border-top: 1px solid var(--line); position: relative; }
-.e-mp .line { position: absolute; left: 0; top: -1px; height: 2px; background: var(--accent); }
-.e-mp .rt { flex: 1; min-width: 0; text-align: left; }
-.e-mp .rt b { display: block; font: 400 16px/1.25 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.e-mp .rt span { display: block; font: 11.5px var(--mono); color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-.e-mp .pp { width: 38px; height: 38px; border-radius: 9px; border: 1.5px solid var(--accent); color: var(--accent); display: grid; place-items: center; }
-.e-reader { padding: 6px 0 40px; }
-.e-reader .head { padding: 0 24px 10px 48px; }
-.e-reader .meta { font: 11.5px var(--mono); color: var(--ink3); }
-.e-reader h1 { font: 500 24px/1.2 var(--serif); margin: 6px 0; color: var(--ink); text-wrap: balance; }
-.e-reader .au { font: 13px var(--sans); color: var(--ink2); }
-.ln { display: grid; grid-template-columns: 40px minmax(0, 1fr); padding: 3px 22px 3px 0; transition: background .25s var(--ease); }
-.ln > .g { font: 11px/1 var(--mono); color: var(--ink3); text-align: right; padding: .55em 10px 0 0; }
-.ln.s.cur { background: var(--wash); }
-.ln.s.cur > .g { color: var(--accent); font-weight: 600; }
-.hl-off .ln.s.cur { background: none; }
-.hl-off .ln.s.cur > .g { color: var(--ink3); font-weight: 400; }
-.ln.gap { height: 10px; padding: 0; }
-.ln .sh { font: 600 13px/1.9 var(--mono); color: var(--ink); display: flex; gap: 10px; }
-.ln .sh .n { color: var(--accent); }
-.ln .sh .off { margin-left: auto; font-weight: 400; color: var(--ink3); }
-.ln .sh.sub { font-weight: 500; color: var(--ink2); }
-[data-style="editor"] .hl-both .w.on { box-shadow: inset 0 -2px 0 var(--accent); }
-.e-ct { font: .62em var(--mono); color: var(--skip); text-decoration: line-through; white-space: nowrap; margin: 0 .1em; }
-.e-deq { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: baseline; font-size: 1.05em; padding: 4px 0; }
-.e-deq .en { justify-self: end; font: 11px var(--mono); color: var(--ink3); }
-.readas { font: 11px/1.4 var(--mono); color: var(--ink3); text-align: center; margin-bottom: 2px; }
-.e-figcap { font-size: .82em; line-height: 1.45; color: var(--ink2); }
-.e-figcap b { color: var(--ink); }
-.e-skipped { font: 12.5px var(--mono); color: var(--ink3); padding: 6px 0; text-align: left; }
-.e-over { display: flex; gap: 16px; align-items: flex-end; padding: 6px 22px 0; }
-.e-fpt { padding: 0 22px; margin-top: 18px; }
-.e-fpt b { display: block; font: 500 20px/1.25 var(--serif); }
-.e-fpt span { font-size: 13px; color: var(--ink3); }
-.e-now { margin: 16px 0 0; padding: 12px 22px; background: var(--wash); font: 17px/1.5 var(--serif); color: var(--read); min-height: 96px; }
-.e-now .lb { display: block; font: 11.5px var(--mono); color: var(--accent); margin-bottom: 6px; }
-.kv { margin: 18px 22px 0; }
-.kv button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink2); }
-.kv button b { font: 500 13.5px var(--mono); color: var(--ink); }
-
-/* =========================================================
-   Reading room
-   ========================================================= */
-[data-style="reading-room"] .scrub .tr { height: 4px; background: var(--sunk); }
-[data-style="reading-room"] .scrub .kn { width: 14px; height: 14px; border-radius: 99px; transform: translateX(-7px); box-shadow: 0 0 0 3px var(--surface); }
-[data-style="reading-room"] .rdock { background: var(--surface); }
-[data-style="reading-room"] .scrub .tk { background: var(--surface); }
-.r-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 20px; }
-.r-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: left; display: flex; flex-direction: column; gap: 20px; min-height: 100px; }
-.r-tile:active { transform: scale(.98); border-color: var(--accent); }
-.r-tile .ti { width: 36px; height: 36px; border-radius: 11px; background: var(--soft); color: var(--accent); display: grid; place-items: center; }
-.r-tile b { display: block; font-size: 15px; font-weight: 600; }
-.r-tile .ts { display: block; font-size: 12px; color: var(--ink3); margin-top: 2px; }
-.r-minis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 20px 0; }
-.r-mini { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; font-weight: 500; color: var(--ink2); }
-.r-mini svg { color: var(--ink); }
-.r-cov { flex: 0 0 auto; width: 38px; height: 50px; border-radius: 6px; background: var(--raised); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; gap: 3px; padding: 0 5px 5px; }
-.r-cov .band { margin: 0 -5px 4px; height: 34%; background: var(--tb); position: relative; }
-.r-cov .band::after { content: "§"; position: absolute; left: 5px; bottom: 1px; font: 600 10px/1 var(--serif); color: var(--tf); }
-.r-cov i:not(.band) { height: 2px; border-radius: 1px; background: var(--line2); }
-.r-cov i:nth-child(3) { width: 80%; } .r-cov i:nth-child(5) { width: 60%; }
-.r-cov.sm { width: 32px; height: 42px; }
-.t1 { --tb: var(--t1b); --tf: var(--t1f); } .t2 { --tb: var(--t2b); --tf: var(--t2f); } .t3 { --tb: var(--t3b); --tf: var(--t3f); } .t4 { --tb: var(--t4b); --tf: var(--t4f); }
-.r-rows { padding: 0 20px; }
-.r-row { display: flex; align-items: center; gap: 13px; padding: 11px 0; border-top: 1px solid var(--line); width: 100%; text-align: left; }
-.r-rows > .r-row:first-child { border-top: 0; }
-.r-row .rt { flex: 1; min-width: 0; text-align: left; }
-.r-row .rt b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.r-row .rt span { display: block; font: 12px var(--mono); color: var(--ink3); margin-top: 3px; }
-.r-row .rt span.on { color: var(--accent); font: 600 12.5px var(--sans); }
-.r-prog { height: 3px; border-radius: 2px; background: var(--sunk); margin-top: 7px; overflow: hidden; }
-.r-prog i { display: block; height: 100%; background: var(--accent); }
-.r-fold { width: 36px; height: 36px; border-radius: 10px; background: var(--tb); color: var(--tf); display: grid; place-items: center; flex: 0 0 auto; }
-.r-chev { color: var(--ink3); transition: transform .2s var(--ease); }
-.r-row.open .r-chev { transform: rotate(90deg); }
-.r-leaf { display: flex; align-items: center; gap: 11px; padding: 7px 0 7px 49px; width: 100%; text-align: left; }
-.r-leaf b { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink2); }
-.r-leaf.on b { color: var(--accent); }
-.r-leaf span { font: 12px var(--mono); color: var(--ink3); }
-.r-mp { margin: 0 10px 6px; background: var(--raised); border: 1px solid var(--line); border-radius: 16px; display: flex; align-items: center; gap: 11px; padding: 9px 8px 9px 10px; position: relative; overflow: hidden; box-shadow: var(--shadow); }
-.r-mp .line { position: absolute; left: 0; top: 0; height: 2px; background: var(--accent); }
-.r-mp .rt { flex: 1; min-width: 0; text-align: left; display: flex; gap: 11px; align-items: center; }
-.r-mp .rt > span:not(.r-cov) { min-width: 0; display: block; }
-.r-mp b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.r-mp small { display: block; font: 12px var(--mono); color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.r-mp .pp { width: 40px; height: 40px; border-radius: 99px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: 0 0 auto; }
-[data-style="reading-room"] .tab-add { width: 54px; height: 40px; border-radius: 14px; margin-top: 0; }
-.r-reader { padding: 6px 26px 40px 32px; }
-.r-reader .meta { font: 12.5px var(--sans); color: var(--ink3); margin-bottom: 4px; }
-.r-reader h1 { font: 600 25px/1.2 var(--serif); margin: 6px 0 8px; color: var(--ink); text-wrap: balance; }
-.r-reader .au { font: 13px var(--sans); color: var(--ink2); margin-bottom: 18px; }
-.r-reader .sh { font: 600 13px var(--sans); display: flex; align-items: baseline; gap: 8px; margin: 24px 0 8px; color: var(--ink); }
-.r-reader .sh .n { font-family: var(--mono); font-weight: 500; color: var(--accent); }
-.r-reader .sh .off { margin-left: auto; font-weight: 500; font-size: 12px; color: var(--ink3); }
-.r-reader .sh.sub { margin-top: 14px; color: var(--ink2); }
-.r-reader p { margin: 0 0 .8em; position: relative; }
-.r-reader p.cur::before { content: ""; position: absolute; left: -16px; top: .3em; bottom: .3em; width: 2px; border-radius: 1px; background: var(--accent); }
-.r-reader .s { border-radius: 4px; transition: background .25s var(--ease); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .06em 0; }
-.r-reader .s.cur { background: var(--wash); }
-.hl-off .r-reader .s.cur { background: none; }
-[data-style="reading-room"] .hl-both .w.on { box-shadow: inset 0 -2px 0 var(--accent); }
-.r-ct { font: .64em var(--sans); color: var(--skip); border: 1px dashed var(--line2); border-radius: 99px; padding: 0 .5em; white-space: nowrap; vertical-align: .18em; margin: 0 .1em; }
-.r-deq { text-align: center; position: relative; margin: 0 0 .8em; padding: 2px 0; border-radius: 6px; }
-.r-deq.cur { background: var(--wash); }
-.r-deq .en { position: absolute; right: 0; top: .35em; font: 12px var(--mono); color: var(--ink3); }
-.r-pre { margin: 0 0 6px; font: 12.5px/1.6 var(--code); color: var(--ink2); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; white-space: pre; overflow: hidden; }
-.r-pre.cur { border-color: var(--accent); background: var(--wash); }
-.r-note { font: 12px var(--sans); color: var(--ink3); margin-bottom: 14px; display: flex; gap: 6px; align-items: center; }
-.r-cap { font: 13.5px/1.5 var(--sans); color: var(--ink2); margin: 4px 0 14px; }
-.r-cap b { color: var(--ink); }
-.r-cap.s.cur { background: var(--wash); }
-.r-skipped { font: 13px var(--sans); color: var(--ink3); background: var(--sunk); border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; margin-bottom: 10px; width: 100%; text-align: left; }
-.r-cover { width: 196px; height: 244px; margin: 2px auto 0; border-radius: 14px; overflow: hidden; background: var(--raised); border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 9px; padding: 0 20px; position: relative; }
-.r-cover .bd { margin: 0 -20px 12px; height: 46%; background: var(--t1b); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; }
-.r-cover small { font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t1f); margin-bottom: 6px; }
-.r-cover strong { font: 600 18px/1.2 var(--serif); color: var(--t1f); }
-.r-cover i { height: 5px; border-radius: 3px; background: var(--line2); }
-.r-cover .pgmini { position: absolute; right: 10px; bottom: 10px; }
-.r-fpt { text-align: center; padding: 0 28px; margin-top: 14px; }
-.r-fpt b { display: block; font: 600 18px/1.25 var(--serif); }
-.r-fpt span { font-size: 13px; color: var(--ink3); }
-.r-now { margin: 14px 20px 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font: 15px/1.5 var(--serif); min-height: 88px; }
-.r-now .lb { display: block; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); margin-bottom: 4px; }
-.r-fprow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 20px 0; }
-.r-fprow button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 0; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink2); font-weight: 500; }
-.r-fprow b { font: 500 14px var(--mono); color: var(--ink); }
-[data-style="reading-room"] .vo { width: 22px; height: 22px; font-size: 11px; background: var(--t2b); color: var(--t2f); }
-[data-style="reading-room"] .opt-sheet .vo { width: 40px; height: 40px; font-size: 15px; }
-
-/* =========================================================
    Journal
    ========================================================= */
-:is([data-style="journal"], [data-style="journal-green"]) .label, :is([data-style="journal"], [data-style="journal-green"]) .kicker, :is([data-style="journal"], [data-style="journal-green"]) .jump-group { font-family: var(--serif); font-size: 13px; text-transform: none; font-variant-caps: all-small-caps; letter-spacing: .07em; }
-:is([data-style="journal"], [data-style="journal-green"]) .tabs { border-top-color: var(--rule); }
-:is([data-style="journal"], [data-style="journal-green"]) .scrub .kn { border-radius: 99px; }
+.label, .kicker, .jump-group { font-family: var(--serif); font-size: 13px; text-transform: none; font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.tabs { border-top-color: var(--rule); }
+.scrub .kn { border-radius: 99px; }
 .sc { font-variant-caps: all-small-caps; letter-spacing: .06em; }
 .j-mast { margin: 4px 22px 0; text-align: center; padding-bottom: 10px; border-bottom: 3px double var(--rule); }
 .j-mast b { display: block; font: 500 30px/1.05 var(--serif); }
@@ -576,7 +387,7 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 .j-reader p + p { text-indent: 1.2em; }
 .j-reader .s.cur { background: var(--wash); box-decoration-break: clone; -webkit-box-decoration-break: clone; box-shadow: inset 0 -1.5px 0 var(--accent); }
 .hl-off .j-reader .s.cur { background: none; box-shadow: none; }
-:is([data-style="journal"], [data-style="journal-green"]) .hl-both .w.on { color: var(--accent); }
+.hl-both .w.on { color: var(--accent); }
 .j-ct { font: 500 .58em var(--sans); color: var(--skip); text-decoration: line-through; vertical-align: .35em; white-space: nowrap; }
 .j-deq { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: baseline; margin: 2px 0 8px; font-size: 1.04em; }
 .j-deq.cur { background: var(--wash); }
@@ -606,95 +417,6 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 .j-tbl span { font: 500 13px var(--serif); color: var(--ink3); font-variant-caps: all-small-caps; letter-spacing: .06em; }
 .j-tbl b { font: 500 15px var(--serif); }
 
-/* =========================================================
-   Press
-   ========================================================= */
-[data-style="press"] .scr, [data-style="press"] .pgbar, [data-style="press"] main { font-feature-settings: "onum" 1; }
-[data-style="press"] .label { letter-spacing: .1em; font-size: 11.5px; }
-[data-style="press"] .tab { font-size: 11px; letter-spacing: .02em; }
-[data-style="press"] .scrub .tr { height: 1px; overflow: visible; }
-[data-style="press"] .scrub .fl { top: -1px; bottom: -1px; }
-[data-style="press"] .scrub .kn { width: 9px; height: 9px; border-radius: 99px; transform: translateX(-4.5px); }
-.p-hd { padding: 12px 28px 0; }
-.p-hd small { font: 500 12px var(--sans); color: var(--ink3); letter-spacing: .08em; text-transform: uppercase; }
-.p-hd b { display: block; font: 500 34px/1.1 var(--serif); margin-top: 6px; }
-.p-hd > i { display: block; font: italic 15px var(--serif); color: var(--ink2); margin-top: 4px; }
-.p-sl { margin: 28px 28px 8px; display: flex; justify-content: space-between; align-items: baseline; }
-.p-adds { margin: 0 28px; }
-.p-adds button { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
-.p-adds svg { color: var(--accent); align-self: center; }
-.p-adds b { font: 400 17px var(--serif); }
-.p-adds small { margin-left: auto; font: italic 14px var(--serif); color: var(--ink3); }
-.p-also { margin: 8px 28px 0; font: italic 14px var(--serif); color: var(--ink2); }
-.p-also button { font: inherit; color: inherit; }
-.p-also button + button::before { content: ",\00a0"; }
-.p-ent { margin: 0 28px; padding: 12px 0; border-bottom: 1px solid var(--line); display: block; width: calc(100% - 56px); text-align: left; }
-.p-ent > b { display: block; font: 500 18px/1.25 var(--serif); }
-.p-ent > i { display: block; font: italic 14px var(--serif); color: var(--ink2); margin-top: 2px; }
-.p-ent .pr { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 500 12px var(--sans); color: var(--ink3); }
-.p-ent .pr span:first-child { flex: 1; height: 1px; background: var(--line); position: relative; }
-.p-ent .pr span:first-child u { position: absolute; left: 0; top: -.5px; height: 2px; background: var(--accent); }
-.p-ent.on .pr { color: var(--accent); }
-.p-mp { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 28px; border-top: 1px solid var(--line); position: relative; }
-.p-mp .rt { flex: 1; min-width: 0; text-align: left; }
-.p-mp b { display: block; font: 500 16px var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.p-mp small { display: block; font: italic 13px var(--serif); color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.p-mp .pp { width: 38px; height: 38px; border-radius: 99px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
-.p-reader { padding: 8px 18px 48px 26px; }
-.p-reader .head { padding: 0 0 12px; margin-bottom: 8px; }
-.p-reader .head small { font: 500 11.5px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); }
-.p-reader .head h1 { font: 500 23px/1.2 var(--serif); margin: 6px 98px 4px 0; color: var(--ink); }
-.p-reader .head .au { font: italic 15px var(--serif); color: var(--ink2); }
-.p-h2 { font: 500 13px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); margin: 18px 0 10px; display: flex; gap: 8px; }
-.p-h2 .n { color: var(--accent); }
-.p-h2 .off { margin-left: auto; margin-right: 98px; letter-spacing: .02em; text-transform: none; color: var(--ink3); font-weight: 400; }
-.p-h2.sub { font-size: 12px; color: var(--ink2); margin-top: 6px; }
-.p-row { display: grid; grid-template-columns: minmax(0, 1fr) 82px; gap: 16px; margin-bottom: 14px; }
-.p-row.wide { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.p-tx { color: var(--read); }
-.p-tx .s { transition: color .25s var(--ease); }
-.p-tx .s.cur { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.hl-off .p-tx .s.cur { text-decoration: none; }
-[data-style="press"] .hl-both .w.on { color: var(--accent); }
-.p-ref { font: 600 .62em var(--sans); color: var(--skip); vertical-align: .45em; }
-.p-nt { font: 12.5px/1.4 var(--sans); color: var(--ink3); padding-top: 4px; }
-.p-nt p { margin: 0 0 10px; }
-.p-nt .now { color: var(--accent); font-weight: 600; }
-.p-nt .now:empty { display: none; }
-.p-nt s { color: var(--skip); }
-.p-deq { text-align: center; font-size: 1.05em; color: var(--ink); padding: 2px 0; }
-.p-deq.s.cur { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
-.p-pre.s.cur { box-shadow: inset 2px 0 0 var(--accent); padding-left: 10px; }
-.p-pre { transition: box-shadow .2s; }
-.p-capm { color: var(--ink2); }
-.p-capm.s.cur { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
-.p-skipped { font: italic 15px var(--serif); color: var(--ink3); margin: 0 0 12px; text-align: left; display: block; }
-.p-col { text-align: center; padding: 6px 30px 0; }
-.p-col small { font: 500 11.5px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); }
-.p-col > b { display: block; font: 500 24px/1.15 var(--serif); margin-top: 10px; }
-.p-col > i { display: block; font: italic 15px var(--serif); color: var(--ink2); margin-top: 6px; }
-.p-col hr { width: 36px; border: 0; border-top: 1px solid var(--accent); margin: 16px auto; }
-.p-col .q { font: italic 18px/1.5 var(--serif); color: var(--ink); margin: 0; min-height: 81px; }
-.p-pgrow { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; font: 12.5px var(--sans); color: var(--ink3); }
-.p-toc { margin: 16px 28px 0; }
-.p-toc button { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--line); font: 16px var(--serif); color: var(--ink2); align-items: baseline; width: 100%; text-align: left; }
-.p-toc button span:first-child, .p-toc button span:last-child { font: 500 13px var(--sans); color: var(--ink3); }
-.p-toc button.d { color: var(--ink3); }
-.p-toc button.off { color: var(--ink3); text-decoration: line-through; text-decoration-color: var(--line2); }
-.p-toc button.on { color: var(--ink); }
-.p-toc button.on span { color: var(--accent) !important; }
-.p-opts { display: flex; justify-content: center; gap: 20px; margin-top: 14px; font: 500 13px var(--sans); color: var(--ink2); }
-.p-opts button b { color: var(--ink); font-weight: 600; }
-.p-coll { margin: 0 28px; padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; width: calc(100% - 56px); text-align: left; }
-.p-coll b { display: block; font: 500 19px/1.2 var(--serif); }
-.p-coll div > i { display: block; font: italic 14px var(--serif); color: var(--ink2); margin-top: 3px; }
-.p-coll > span { font: 400 26px var(--serif); color: var(--accent); }
-.p-coll.open { border-bottom-color: transparent; }
-.p-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin: 0 28px; padding: 5px 0 5px 18px; width: calc(100% - 56px); text-align: left; font: italic 15.5px var(--serif); color: var(--ink2); border-left: 1px solid var(--accent); }
-.p-item b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.p-item.on b { color: var(--accent); }
-.p-item span { font: normal 500 12px var(--sans); color: var(--ink3); }
-.p-item.last { margin-bottom: 10px; }
 
 @media (max-width: 1060px) {
   .stage { grid-template-columns: minmax(0, 1fr); justify-items: center; }
@@ -706,7 +428,6 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 @media (max-width: 560px) {
   .wrap { padding: 0 16px; }
   h1 { font-size: 38px; }
-  .bar-r { margin-left: 0; width: 100%; }
   .stage > .phone { zoom: .82; }
   .pal { grid-template-columns: minmax(0, 1fr); }
   .jump { grid-template-columns: minmax(0, 1fr); }
@@ -721,9 +442,7 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 <header class="pgbar">
   <div class="wrap">
     <div class="wordmark" id="wm"></div>
-    <a class="backlink" id="backlink" href="styles.html">‹ Back to styles</a>
     <div class="bar-r">
-      <div class="seg" role="group" aria-label="Style" id="styleSeg"></div>
       <div class="seg" role="group" aria-label="Theme">
         <button type="button" data-theme-set="light">Light</button>
         <button type="button" data-theme-set="dark">Dark</button>
@@ -735,14 +454,14 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 <main class="wrap">
   <section class="intro">
     <div>
-      <p class="kicker" id="kicker">Product exploration</p>
+      <p class="kicker">Product design · Journal</p>
       <h1>Listen to papers, sentence by sentence</h1>
-      <p class="lead">A mobile app that reads research papers, lecture notes and articles aloud. You add a PDF, a link or photographed pages, choose the sections you want, and listen while the sentence being read is marked in the text. Citations and footnotes are skipped, equations are read in words, and algorithms are announced instead of read line by line.</p>
+      <p class="lead">A mobile app that reads research papers, lecture notes and articles aloud. You add a PDF, a link or photographed pages, choose the sections you want, and listen while the sentence being read is marked on a page set like a journal. Citations and footnotes are skipped, equations are read in words, and algorithms are announced instead of read line by line.</p>
     </div>
     <div class="notes">
-      <p id="styleNote"></p>
-      <p>Nothing here is a working product. The paper, its authors, results, citation and algorithm, the library titles, the voices and the discovery content are sample text written for this demo. Playback is simulated at about 165 words a minute times the chosen speed, or read by your browser's own voice if you turn that on.</p>
-      <p>Prices on the paywall are placeholders. Compare all five styles side by side at <a href="styles.html" id="stylesLink">styles.html</a>.</p>
+      <p>This is the chosen design, Journal: EB Garamond with small capitals, a masthead and fine rules, a justified reading page with a running head, and one deep ink blue.</p>
+      <p>Nothing here is a working product. The paper, its authors, results, citation and algorithm, the library titles, the voices and the discovery content are sample text written for this page. Playback is simulated at about 165 words a minute times the chosen speed, or read by your browser's own voice if you turn that on.</p>
+      <p>Prices on the paywall are placeholders.</p>
     </div>
   </section>
 
@@ -752,7 +471,7 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
       <div class="stage-side">
         <p class="kicker">Prototype</p>
         <h2>Try it</h2>
-        <p style="color:var(--ink2);margin:0">Everything inside the phone responds to taps. The buttons below jump to a screen. The style switch at the top keeps the screen you're on, so you can compare the same screen across styles.</p>
+        <p style="color:var(--ink2);margin:0">Everything inside the phone responds to taps. The buttons below jump to a screen, and every screen is also shown below the prototype.</p>
         <div class="jump" id="jump"></div>
         <h3>Things to try</h3>
         <ul class="tries">
@@ -769,16 +488,16 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 
   <section class="sec" id="screens">
     <div class="sec-head">
-      <div><p class="kicker">Screens</p><h2>Every screen in one place</h2></div>
-      <p>The same screens as the prototype, frozen at a useful moment, in the current style. Click one to open it in the phone above.</p>
+      <div><p class="kicker">All screens</p><h2>Every screen at once</h2></div>
+      <p>Each screen frozen at a useful moment, in the current theme. Click one to open it in the phone above.</p>
     </div>
     <div class="screens" id="grid"></div>
   </section>
 
   <section class="sec" id="system">
     <div class="sec-head">
-      <div><p class="kicker">Design system</p><h2 id="sysTitle"></h2></div>
-      <p id="sysLead"></p>
+      <div><p class="kicker">Design system</p><h2>Journal</h2></div>
+      <p>A printed journal on a phone: a masthead with a double rule, small capitals for headings, contents-style lists with folios, and a reader set like a journal page. The full write-up is in <code>.docs/design-system.md</code>.</p>
     </div>
     <div class="sys" id="sys"></div>
   </section>
@@ -786,22 +505,14 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
   <section class="sec" id="store">
     <div class="sec-head">
       <div><p class="kicker">Icon and store</p><h2>How it would look on the App Store</h2></div>
-      <p>The icon is three lines of text with the middle one drawn as a sound wave, coloured with the current style's accent. Store screenshots use real screens with one plain sentence each.</p>
+      <p>The icon is three lines of text with the middle one drawn as a sound wave, in ink blue. Store screenshots use real screens with one plain sentence each.</p>
     </div>
     <div class="appicons" id="appicons"></div>
     <div style="height:36px"></div>
     <div class="store" id="storeshots"></div>
   </section>
-
-  <section class="sec" id="directions">
-    <div class="sec-head">
-      <div><p class="kicker">Styles</p><h2>Five styles, one app</h2></div>
-      <p>Each style changes type, the reading view, the current-sentence marker, the library and the player. The behaviour is the same in all five.</p>
-    </div>
-    <div class="dirs" id="dirs"></div>
-  </section>
 </main>
-<footer class="foot"><div class="wrap">Sample text throughout: the paper "Routed sparse attention for long-document retrieval", its authors, figure, citations, algorithm and results are made up for this demo, as are every library and discovery title and every voice name. Fonts load from Google Fonts; without a connection the page falls back to system fonts.</div></footer>
+<footer class="foot"><div class="wrap">Sample text throughout: the paper "Routed sparse attention for long-document retrieval", its authors, figure, citations, algorithm and results are made up for this page, as are every library and discovery title and every voice name. Fonts load from Google Fonts; without a connection the page falls back to system fonts. <a href="archive/styles.html">Earlier explorations</a></div></footer>
 
 <script>
 "use strict";
@@ -966,8 +677,8 @@ const VOICES = [
   { id: "lin", name: "Lin", code: "en-AU", desc: "Australian English · soft" }
 ];
 const FONTS = [
-  { id: "default", name: "Style default", note: "The reading face of this style", css: "var(--serif)" },
-  { id: "sans", name: "Sans", note: "This style's interface face", css: "var(--sans)" },
+  { id: "default", name: "EB Garamond", note: "Default. The journal face", css: "var(--serif)" },
+  { id: "sans", name: "Public Sans", note: "The interface face, for those who prefer a sans", css: "var(--sans)" },
   { id: "atkinson", name: "Atkinson Hyperlegible", note: "Distinct letter shapes for low vision", css: "'Atkinson Hyperlegible Next', system-ui, sans-serif" },
   { id: "lexend", name: "Lexend", note: "Wide spacing, can help some readers", css: "'Lexend', system-ui, sans-serif" },
   { id: "dyslexic", name: "OpenDyslexic", note: "Downloads when chosen · not loaded in this demo", css: "'OpenDyslexic', 'Comic Sans MS', system-ui, sans-serif" }
@@ -983,8 +694,6 @@ const BASE = () => ({
   open: ["thesis"], toast: null, follow: true, liked: ["p1"], url: "https://example.org/papers/routed-attention.pdf", mode: "link", saved: 0
 });
 let S = BASE();
-const STYLE_IDS = ["editor", "reading-room", "journal", "journal-green", "press"];
-const curStyle = () => document.documentElement.getAttribute("data-style");
 const theme = () => document.documentElement.getAttribute("data-theme");
 
 const wpm = st => 165 * st.speed;
@@ -1068,202 +777,21 @@ function walk(st, h) {
 const fnList = () => PAPER.footnotes.map((f, i) => `<div><span class="fnm">${i + 1}</span> ${esc(f)}</div>`).join("");
 const refList = () => `<ol class="refs">${PAPER.refs.map(r => `<li>${esc(r)}</li>`).join("")}</ol>`;
 
-/* ---------- Styles ---------- */
-const BASESIZE = { editor: 18, "reading-room": 19, journal: 18.5, "journal-green": 18.5, press: 18 };
-const BASELH = { editor: 1.55, "reading-room": 1.6, journal: 1.5, "journal-green": 1.5, press: 1.55 };
-const rsize = st => BASESIZE[curStyle()] + st.sizeD;
-function readerVars(st) { const f = FONTS.find(x => x.id === st.font); return `--rfont:${f.css};--rs:${rsize(st)}px;--rl:${(BASELH[curStyle()] + st.lh).toFixed(2)}`; }
+/* ---------- Journal ---------- */
+const BASESIZE = 18.5, BASELH = 1.5;
+const rsize = st => BASESIZE + st.sizeD;
+function readerVars(st) { const f = FONTS.find(x => x.id === st.font); return `--rfont:${f.css};--rs:${rsize(st)}px;--rl:${(BASELH + st.lh).toFixed(2)}`; }
 const readerBody = (st, inner) => `<div class="body reader hl-${st.hl}" data-reader style="${readerVars(st)}">${inner}</div>`;
 const followChip = st => !st.follow && st.playing ? `<button class="chip follow on" data-act="follow">${ic("chevD", "ico-s")}Back to the current sentence</button>` : "";
-const stdDock = (st, mid) => `<div class="rdock"><button class="grab" data-go="player" aria-label="Open player">${ic("chevU", "ico-s")}</button>${scrubber(st, mid)}
-  <div class="ctrl"><button class="speed-chip" data-sheet="speed">${st.speed.toFixed(2)}×</button>
-    <button class="ibtn" data-act="prev" aria-label="Previous sentence">${ic("prev")}</button>${playBtn(st)}
-    <button class="ibtn" data-act="next" aria-label="Next sentence">${ic("next")}</button>
-    <button class="ibtn" data-act="save" aria-label="Save this sentence to notes">${ic("note")}</button></div></div>`;
 const tabBar = (cur, labels) => {
   const ids = ["home", "discover", "add", "library", "settings"], icons = ["home", "compass", "plus", "library", "sliders"];
   return `<nav class="tabs">${ids.map((id, i) => id === "add" ? `<button class="tab" data-sheet="add" aria-label="Add"><span class="tab-add">${ic("plus")}</span></button>` : `<button class="tab ${cur === id ? "on" : ""}" data-tab="${id}">${ic(icons[i])}<span>${labels[i]}</span></button>`).join("")}</nav>`;
 };
 const docTime = (d, st) => { const p = docProg(d, st), m = docMin(d, st); return { p, m, left: m * (1 - p) }; };
 
-const STY = {};
-
-/* ===== Editor calm ===== */
-STY.editor = {
-  name: "Editor calm", short: "Editor", anchor: "oE",
-  desc: "A paper set in STIX Two, opened in a quiet editor. Every sentence is numbered in the margin, the line being read gets a full-width teal band, and monospace is kept to labels, times and code.",
-  type: "STIX Two Text for titles and reading, JetBrains Mono for labels, numbers and code, the system sans for controls.",
-  light: [["bg", "#fafaf8", ""], ["ink", "#1b1b1d", "16.5"], ["ink2", "#4d4d55", "8.0"], ["ink3", "#6b6b73", "5.1"], ["accent", "#17656c", "6.5"], ["wash", "#e0eeee", "ink 14.4 · acc 5.7"], ["skip", "#7c7c84", "4.0"]],
-  dark: [["bg", "#16171b", ""], ["ink", "#e3e3e6", "14.0"], ["ink2", "#a9a9b2", "7.7"], ["ink3", "#85858f", "4.9"], ["accent", "#6cc4c9", "8.9"], ["wash", "#173032", "ink 10.9 · acc 6.9"], ["skip", "#6c6c75", "3.5"]],
-  swatch: ["#fafaf8", "#1b1b1d", "#17656c", "#e0eeee"],
-  tabs: ["home", "discover", "", "library", "settings"],
-  mini(st) {
-    return `<div class="e-mp"><i class="line" data-bind="mpline" style="width:${pct(st)}%"></i>
-      <button class="rt" data-go="reader"><b>${esc(PAPER.short)}</b><span data-bind="mpmeta">${st.playing ? "▸ " : "‖ "}${secTag(secOf(st))} · s${st.si + 1} · ${leftStr(st)} left</span></button>
-      <button class="ibtn" data-act="prev" aria-label="Previous sentence" style="color:var(--ink2)">${ic("prev", "ico-s")}</button>
-      <button class="pp" data-act="toggle" aria-label="${st.playing ? "Pause" : "Play"}">${ic(st.playing ? "pause" : "play", "ico-s")}</button></div>`;
-  },
-  row(d, st, noAct) {
-    const isP = d.id === "p1", { p, m, left } = docTime(d, st);
-    const meta = isP ? `${st.playing ? "playing" : "paused"} · ${secTag(secOf(st))} · ${fmt(left)} left` : p >= 1 ? `finished · ${Math.round(m)} min · ${d.src.toLowerCase()}` : p > 0 ? `${Math.round(left)} min left · ${d.src.toLowerCase()}` : `${Math.round(m)} min · ${d.src.toLowerCase()}`;
-    return `<div class="e-row ${isP ? "on" : ""}"><span class="mk">${isP ? (st.playing ? "▸" : "‖") : p >= 1 ? "✓" : "·"}</span>
-      <button class="rt" ${isP ? 'data-go="reader"' : ""}><b>${esc(d.title)}</b><span>${meta}</span></button>
-      ${noAct ? "<span></span>" : `<button class="act ${st.liked.includes(d.id) ? "on" : ""}" data-like="${d.id}" aria-label="Save">${ic("heart", "ico-s")}</button>`}</div>`;
-  },
-  home(st) {
-    return `<div class="topbar" style="padding-left:22px"><div class="wordmark" style="font-size:19px">${MARK("var(--ink)", "var(--bg)", "var(--accent)", 24, 22)}<span>readaloud</span></div>
-      <span style="flex:1"></span><button class="ibtn" aria-label="Search">${ic("search")}</button><button class="ibtn" data-sheet="account" aria-label="Account">${ic("user")}</button></div>
-      <div class="body"><div class="sect-h" style="margin-top:10px"><span class="label">add</span></div>
-      <button class="e-cmd" data-go="link" data-mode="file">${ic("upload")}Upload a file<span class="hint">pdf docx epub</span></button>
-      <button class="e-cmd" data-go="scan">${ic("scan")}Scan pages<span class="hint">camera</span></button>
-      <button class="e-cmd" data-go="link" data-mode="link">${ic("link")}Paste a link<span class="hint">arxiv doi url</span></button>
-      <button class="e-cmd" data-sheet="email">${ic("mail")}Forward an email<span class="hint">inbox</span></button>
-      <div class="e-chips"><button data-sheet="paste">Paste text</button><button data-go="link" data-mode="file">Zotero</button><button data-go="link" data-mode="file">Google Drive</button><button data-go="link" data-mode="file">Dropbox</button><button data-sheet="add">More</button></div>
-      <div class="sect-h"><span class="label">continue</span><a data-tab="library">See all</a></div>
-      <div class="e-rows">${DOCS.slice(0, 4).map(d => this.row(d, st)).join("")}</div><div style="height:16px"></div></div>`;
-  },
-  library(st) {
-    return `<div class="topbar"><span class="tt"></span><button class="ibtn" aria-label="Sort">${ic("sort")}</button><button class="ibtn" data-toast="New folder created" aria-label="New folder">${ic("plus")}</button></div>
-      <div class="body"><div class="e-crumb">~/library</div><div class="big-title">Library</div>
-      <div class="search">${ic("search", "ico-s")}<span>Search titles and text</span></div>
-      <div class="sect-h"><span class="label">folders</span><a data-toast="New folder created">New folder</a></div>
-      ${FOLDERS.map(f => {
-        const items = DOCS.filter(d => d.folder === f.id), open = st.open.includes(f.id), tot = Math.round(items.reduce((a, d) => a + docMin(d, st), 0));
-        return `<button class="e-tn ${open ? "open" : ""}" data-folder="${f.id}"><span class="car">▸</span>${ic("folder", "ico-s")}<span>${f.slug}/</span><span class="n">${items.length} · ${tot} min</span></button>` +
-          (open ? items.map(d => `<button class="e-tl ${d.id === "p1" ? "on" : ""}" ${d.id === "p1" ? 'data-go="reader"' : ""}><b>${esc(d.title)}</b><span>${d.id === "p1" ? (st.playing ? "▸ " : "") + "s" + (st.si + 1) : Math.round(docMin(d, st)) + "m"}</span></button>`).join("") : "");
-      }).join("")}
-      <div class="sect-h"><span class="label">recent</span></div>
-      <div class="e-rows">${DOCS.map(d => this.row(d, st, true)).join("")}</div><div style="height:16px"></div></div>`;
-  },
-  line(x, st) {
-    const cur = x.i === st.si, cls = `ln s${cur ? " cur" : ""}`;
-    if (x.kind === "text") return `<div class="${cls}" data-s="${x.i}"><span class="g">${x.i + 1}</span><div>${sentInner(x, st, { cite: t => ` <span class="e-ct" title="Skipped">[${esc(t)}]</span>`, fn: n => `<span class="fnm">${n}</span>` })}</div></div>`;
-    if (x.kind === "eq") return `<div class="${cls}" data-s="${x.i}"><span class="g">${x.i + 1}</span><div><div class="e-deq"><span></span><span class="eq">${x.html}</span><span class="en">${x.num}</span></div><div class="readas">read as: ${esc(x.text)}</div></div></div>`;
-    return `<div class="${cls}" data-s="${x.i}"><span class="g">${x.i + 1}</span><div><div class="code"><b style="color:var(--ink)">${x.title}</b>\n${x.html}</div><div class="skiptag">announced: "${esc(x.text)}"</div></div></div>`;
-  },
-  reader(st) {
-    const inner = `<div class="e-reader">` + walk(st, {
-      head: () => `<div class="head"><div class="meta">${PAPER.venue.toLowerCase()}</div><h1>${esc(PAPER.title)}</h1><div class="au">${PAPER.authors}</div></div>`,
-      sec: (sec, on, d) => `<div class="ln"><span class="g"></span><div class="sh"><span class="n">${sec.n ? "§" + sec.n : "§"}</span>${sec.label}<span class="off">${on ? d : "skipped"}</span></div></div>`,
-      skipped: sec => `<div class="ln"><span class="g"></span><button class="e-skipped" data-secon="${sec.id}">${sec.label} is skipped. Tap to include it.</button></div><div class="ln gap"></div>`,
-      sub: b => `<div class="ln gap"></div><div class="ln"><span class="g"></span><div class="sh sub"><span class="n">${b.h}</span>${b.t}</div></div>`,
-      para: xs => xs.map(x => this.line(x, st)).join("") + `<div class="ln gap"></div>`,
-      eq: x => this.line(x, st), code: x => this.line(x, st) + `<div class="ln gap"></div>`,
-      cap: (x, sk) => `<div class="${sk ? "ln" : "ln s" + (x.i === st.si ? " cur" : "")}" ${sk ? "" : `data-s="${x.i}"`}><span class="g">${sk ? "–" : x.i + 1}</span><div>${FIG()}<div class="e-figcap"><b>${x.label}</b> ${esc(x.cap)}</div>${sk ? '<div class="skiptag">caption skipped · change in settings</div>' : ""}</div></div><div class="ln gap"></div>`,
-      tail: () => `<div class="ln"><span class="g"></span><div class="fns">${fnList()}<div class="skiptag" style="margin-top:6px">footnotes are skipped while listening</div></div></div><div class="ln gap"></div><div class="ln"><span class="g"></span><div class="sh"><span class="n">§</span>References<span class="off">${st.skip.refs ? "skipped" : "read aloud"}</span></div></div><div class="ln"><span class="g"></span>${refList()}</div>`
-    }) + `</div>`;
-    return `<div class="topbar"><button class="ibtn" data-back aria-label="Back">${ic("chevD")}</button>
-      <span class="tt"><b>${esc(PAPER.short)}</b><small>thesis-related-work/</small></span>
-      <button class="ibtn" data-sheet="sections" aria-label="Sections">${ic("list")}</button><button class="ibtn" data-sheet="display" aria-label="Text and display">${ic("type")}</button></div>
-      <div style="border-top:1px solid var(--line)"></div>${readerBody(st, inner)}${followChip(st)}${stdDock(st, `${secTag(secOf(st))} · s${st.si + 1}`)}`;
-  },
-  player(st) {
-    const v = voice(st), s = SENT[st.si];
-    return `<div class="topbar"><button class="ibtn" data-back aria-label="Close">${ic("chevD")}</button><span class="tt"><small>now playing</small></span><button class="ibtn" aria-label="More">${ic("dots")}</button></div>
-      <div class="body"><div class="e-over">${overview(st, 150, 194)}
-        <div class="pinfo"><div>page <b data-bind="pg">${pageOf(st)}</b> of ${PAPER.pages}</div><div><b data-bind="sec3">${secTag(secOf(st))}</b></div><div>sentence <b data-bind="sn">${st.si + 1}</b> of ${SENT.length}</div><div>${v.name.toLowerCase()} · ${v.code}</div></div></div>
-      <div class="e-fpt"><b>${esc(PAPER.title)}</b><span>${PAPER.authors}</span></div>
-      <div class="e-now"><span class="lb" data-bind="sec2">s${st.si + 1} · ${secTag(secOf(st))}</span><span data-bind="now">${nowHTML(s)}</span></div>
-      <div class="pad" style="margin-top:14px">${scrubber(st)}</div>${transport5(st)}
-      <div class="kv"><button data-sheet="speed">Speed<b>${st.speed.toFixed(2)}×</b></button><button data-sheet="voice">Voice<b>${v.name.toLowerCase()} · ${v.code}</b></button>
-        <button data-toast="Sleep timer set for 30 minutes">Sleep timer<b>off</b></button><button data-sheet="sections">Sections<b>${Object.values(st.sec).filter(Boolean).length} of ${PAPER.sections.length}</b></button></div>
-      <div style="height:40px"></div></div>`;
-  },
-  sample(st) {
-    return `<div class="e-reader hl-both" style="padding:0">
-      <div class="ln s"><span class="g">13</span><div>Each query attends only to the blocks a router selects.</div></div>
-      <div class="ln s cur"><span class="g">14</span><div>Given queries <span class="eq"><i>Q</i></span> and keys <span class="eq"><i>K</i></span>, the router <span class="w on">keeps</span> the top <span class="eq"><i>k</i></span> blocks <span class="e-ct">[Arora &amp; Lin, 2023]</span></div></div></div>`;
-  }
-};
-
-/* ===== Reading room ===== */
-const rCov = (t, sm) => `<span class="r-cov ${t}${sm ? " sm" : ""}"><i class="band"></i><i></i><i></i><i></i><i></i></span>`;
-STY["reading-room"] = {
-  name: "Reading room", short: "Reading room", anchor: "oR",
-  desc: "A cool stone page, a deep library green, Source Serif for the text you hear and Geist for the controls. Source tiles, tinted first-page covers, a raised mini player card and a thin green rule beside the paragraph being read.",
-  type: "Source Serif 4 for titles and reading, Geist for the interface, Geist Mono for times and labels.",
-  light: [["bg", "#f3f4ef", ""], ["ink", "#17201c", "15.1"], ["ink2", "#46534d", "7.3"], ["ink3", "#66726c", "4.5"], ["accent", "#1e5a49", "7.3"], ["wash", "#d7e9dc", "ink 13.2"], ["skip", "#76807b", "3.7"]],
-  dark: [["bg", "#0f1513", ""], ["read", "#d3dbd6", "13.1"], ["ink2", "#a8b4ae", "8.6"], ["ink3", "#86928c", "5.7"], ["accent", "#86d1b2", "10.4"], ["wash", "#1d3a30", "ink 10.3"], ["skip", "#66716c", "3.6"]],
-  swatch: ["#f3f4ef", "#17201c", "#1e5a49", "#d7e9dc"],
-  tabs: ["Home", "Discover", "", "Library", "Settings"],
-  mini(st) {
-    return `<div class="r-mp"><i class="line" data-bind="mpline" style="width:${pct(st)}%"></i>
-      <button class="rt" data-go="reader">${rCov("t1")}<span><b>${esc(PAPER.short)}</b><small data-bind="mpmeta">${secTag(secOf(st))} · ${leftStr(st)} left</small></span></button>
-      <button class="ibtn" data-act="prev" aria-label="Previous sentence" style="color:var(--ink2)">${ic("prev", "ico-s")}</button>
-      <button class="pp" data-act="toggle" aria-label="${st.playing ? "Pause" : "Play"}">${ic(st.playing ? "pause" : "play", "ico-s")}</button></div>`;
-  },
-  row(d, st, noAct) {
-    const isP = d.id === "p1", { p, m, left } = docTime(d, st);
-    const meta = isP ? `<span class="on">${st.playing ? "Playing" : "Paused"} · ${fmt(left)} left</span>` : p >= 1 ? `<span>Finished · ${Math.round(m)} min</span>` : p > 0 ? `<span>${Math.round(left)} min left · ${d.src}</span>` : `<span>${Math.round(m)} min · ${d.src}</span>`;
-    return `<div class="r-row">${rCov(d.tint)}<button class="rt" ${isP ? 'data-go="reader"' : ""}><b>${esc(d.title)}</b>${meta}${p > 0 && p < 1 ? `<div class="r-prog"><i style="width:${p * 100}%"></i></div>` : ""}</button>
-      ${noAct ? "" : `<button class="act ${st.liked.includes(d.id) ? "on" : ""}" data-like="${d.id}" aria-label="Save">${ic("heart", "ico-s")}</button>`}<button class="act" aria-label="More">${ic("dots", "ico-s")}</button></div>`;
-  },
-  home(st) {
-    return `<div class="topbar" style="padding-left:20px"><div class="wordmark" style="font-size:18px">${MARK("var(--accent)", "var(--bg)", "var(--bg)", 26, 22)}<span>readaloud</span></div>
-      <span style="flex:1"></span><button class="ibtn" aria-label="Search">${ic("search")}</button><button class="ibtn" data-sheet="account" aria-label="Account">${ic("user")}</button></div>
-      <div class="body"><div class="sect-h" style="margin:6px 20px 10px"><span class="label">Add something to listen to</span></div>
-      <div class="r-tiles">
-        <button class="r-tile" data-go="link" data-mode="file"><span class="ti">${ic("upload")}</span><span><b>Upload a file</b><span class="ts">PDF, Word, EPUB</span></span></button>
-        <button class="r-tile" data-go="scan"><span class="ti">${ic("scan")}</span><span><b>Scan pages</b><span class="ts">Use your camera</span></span></button>
-        <button class="r-tile" data-go="link" data-mode="link"><span class="ti">${ic("link")}</span><span><b>Paste a link</b><span class="ts">arXiv, DOI or web</span></span></button>
-        <button class="r-tile" data-sheet="email"><span class="ti">${ic("mail")}</span><span><b>Forward an email</b><span class="ts">Newsletters</span></span></button></div>
-      <div class="r-minis"><button class="r-mini" data-sheet="paste">${ic("paste")}Paste text</button><button class="r-mini" data-go="link" data-mode="file">${ic("drive")}Drive</button><button class="r-mini" data-go="link" data-mode="file">${ic("box")}Dropbox</button><button class="r-mini" data-sheet="add">${ic("more")}More</button></div>
-      <div class="sect-h" style="margin:24px 20px 6px"><span class="label">Continue listening</span><a data-tab="library">See all</a></div>
-      <div class="r-rows">${DOCS.slice(0, 4).map(d => this.row(d, st)).join("")}</div><div style="height:16px"></div></div>`;
-  },
-  library(st) {
-    return `<div class="topbar"><span class="tt"></span><button class="ibtn" aria-label="Search">${ic("search")}</button><button class="ibtn" data-toast="New folder created" aria-label="New folder">${ic("plus")}</button></div>
-      <div class="body"><div class="big-title" style="margin:2px 20px 0">Library</div>
-      <div class="search" style="margin:12px 20px 0">${ic("search", "ico-s")}<span>Search titles and text</span></div>
-      <div class="sect-h" style="margin:24px 20px 6px"><span class="label">Folders</span><a data-toast="New folder created">New folder</a></div>
-      <div class="r-rows">${FOLDERS.map(f => {
-        const items = DOCS.filter(d => d.folder === f.id), open = st.open.includes(f.id), tot = Math.round(items.reduce((a, d) => a + docMin(d, st), 0));
-        return `<button class="r-row ${open ? "open" : ""}" data-folder="${f.id}"><span class="r-fold ${f.tint}">${ic("folder", "ico-s")}</span><span class="rt"><b>${f.name}</b><span>${items.length} ${items.length === 1 ? "item" : "items"} · ${tot} min</span></span><span class="r-chev">${ic("chevR", "ico-s")}</span></button>` +
-          (open ? items.map(d => `<button class="r-leaf ${d.id === "p1" ? "on" : ""}" ${d.id === "p1" ? 'data-go="reader"' : ""}>${rCov(d.tint, true)}<b>${esc(d.title)}</b><span>${Math.round(docMin(d, st))} min</span></button>`).join("") : "");
-      }).join("")}</div>
-      <div class="sect-h" style="margin:24px 20px 6px"><span class="label">All files</span><span class="sub">Recent first</span></div>
-      <div class="r-rows">${DOCS.map(d => this.row(d, st)).join("")}</div><div style="height:16px"></div></div>`;
-  },
-  reader(st) {
-    const f = { cite: t => ` <span class="r-ct" title="Skipped">${esc(t)}</span>`, fn: n => `<span class="fnm">${n}</span>` };
-    const sc = x => `s${x.i === st.si ? " cur" : ""}`;
-    const inner = `<div class="r-reader">` + walk(st, {
-      head: () => `<div class="meta">${PAPER.venue}</div><h1>${esc(PAPER.title)}</h1><div class="au">${PAPER.authors}</div>`,
-      sec: (sec, on, d) => `<div class="sh"><span class="n">${sec.n ? "§" + sec.n : "§"}</span>${sec.label}<span class="off">${on ? d : "Skipped"}</span></div>`,
-      skipped: sec => `<button class="r-skipped" data-secon="${sec.id}">${ic("skip", "ico-s")}<span>${sec.label} is skipped. Tap to listen to it.</span></button>`,
-      sub: b => `<div class="sh sub"><span class="n">${b.h}</span>${b.t}</div>`,
-      para: xs => `<p class="${xs.some(x => x.i === st.si) ? "cur" : ""}">${xs.map(x => `<span class="${sc(x)}" data-s="${x.i}">${sentInner(x, st, f)}</span>`).join(" ")}</p>`,
-      eq: x => `<div class="r-deq ${sc(x)}" data-s="${x.i}"><span class="eq">${x.html}</span><span class="en">${x.num}</span></div>`,
-      code: x => `<pre class="r-pre ${sc(x)}" data-s="${x.i}">${x.html}</pre><div class="r-note">${ic("skip", "ico-s")}Algorithm 1 is announced, not read.</div>`,
-      cap: (x, sk) => `${FIG(80)}<div class="r-cap ${sk ? "" : sc(x)}" ${sk ? "" : `data-s="${x.i}"`}><b>${x.label}</b> ${esc(x.cap)}${sk ? `<div class="skiptag" style="font-family:var(--sans)">Caption skipped. Change this in Settings.</div>` : ""}</div>`,
-      tail: () => `<div class="fns" style="border-top:1px solid var(--line);padding-top:10px;margin-top:18px">${fnList()}<div style="margin-top:6px">Footnotes are skipped while listening.</div></div><div class="sh"><span class="n">§</span>References<span class="off">${st.skip.refs ? "Skipped" : "Read aloud"}</span></div>${refList()}`
-    }) + `</div>`;
-    return `<div class="topbar"><button class="ibtn" data-back aria-label="Back">${ic("chevD")}</button>
-      <span class="tt"><b style="font:600 13.5px var(--sans)">${esc(PAPER.short)}</b><small style="font-family:var(--sans)">Thesis: related work</small></span>
-      <button class="ibtn" data-sheet="sections" aria-label="Sections">${ic("list")}</button><button class="ibtn" data-sheet="display" aria-label="Text and display">${ic("type")}</button></div>
-      ${readerBody(st, inner)}${followChip(st)}${stdDock(st)}`;
-  },
-  player(st) {
-    const v = voice(st), s = SENT[st.si];
-    return `<div class="topbar"><button class="ibtn" data-back aria-label="Close">${ic("chevD")}</button><span class="tt"><span class="label">Now playing</span></span><button class="ibtn" aria-label="More">${ic("dots")}</button></div>
-      <div class="body"><div class="r-cover"><div class="bd"><small>Thesis: related work</small><strong>Routed sparse attention</strong></div><i></i><i style="width:80%"></i><i></i><i style="width:64%"></i><span class="pgmini">${overview(st, 44, 57)}</span></div>
-      <div class="r-fpt"><b>${esc(PAPER.title)}</b><span>${PAPER.authors} · page <span data-bind="pg">${pageOf(st)}</span> of ${PAPER.pages}</span></div>
-      <div class="r-now"><span class="lb" data-bind="sec2">${secTag(secOf(st))}</span><span data-bind="now">${nowHTML(s)}</span></div>
-      <div style="padding:12px 20px 0">${scrubber(st)}</div>${transport5(st)}
-      <div class="r-fprow"><button data-sheet="speed"><b>${st.speed.toFixed(2).replace(/0$/, "")}×</b>Speed</button><button data-sheet="voice"><span class="vo">${v.name[0]}</span>${v.name}</button><button data-toast="Sleep timer set for 30 minutes">${ic("moon", "ico-s")}Sleep</button><button data-sheet="sections">${ic("list", "ico-s")}Sections</button></div>
-      <div style="height:40px"></div></div>`;
-  },
-  sample() {
-    return `<div class="r-reader hl-both" style="padding:0 0 0 16px"><p class="cur" style="margin:0"><span class="s">Each query attends only to the blocks a router selects.</span> <span class="s cur">Given queries <span class="eq"><i>Q</i></span> and keys <span class="eq"><i>K</i></span>, the router <span class="w on">keeps</span> the top <span class="eq"><i>k</i></span> blocks</span> <span class="r-ct">Arora &amp; Lin, 2023</span></p></div>`;
-  },
-  onSent(root) { root.querySelectorAll(".r-reader p.cur").forEach(e => e.classList.remove("cur")); const se = root.querySelector(".r-reader .s.cur"); const p = se && se.closest("p"); if (p) p.classList.add("cur"); }
-};
-
 /* ===== Journal ===== */
 const roman = ["I", "II", "III", "IV", "V"];
-STY.journal = {
-  name: "Journal", short: "Journal", anchor: "oJ",
-  desc: "A printed journal. A masthead with a double rule, small capitals for headings, contents-style lists with folios, and a reader set like a journal page: EB Garamond justified, a running head, rules around the algorithm and a \"Fig. 2 |\" caption. One deep ink blue.",
+const J = {
   type: "EB Garamond for headings and reading, with small capitals; Public Sans for controls and metadata.",
   light: [["bg", "#ffffff", ""], ["ink", "#16181d", "17.8"], ["ink2", "#474b55", "8.7"], ["ink3", "#6a6e78", "5.1"], ["accent", "#1f3d6b", "10.8"], ["wash", "#e6ecf5", "ink 15.0 · acc 9.1"], ["skip", "#7d818a", "3.9"]],
   dark: [["bg", "#111317", ""], ["ink", "#e4e6ea", "14.9"], ["ink2", "#a8adb6", "8.3"], ["ink3", "#868b95", "5.4"], ["accent", "#9fb8e3", "9.2"], ["wash", "#1f2a3b", "ink 11.6 · acc 7.2"], ["skip", "#6b7079", "3.7"]],
@@ -1345,120 +873,13 @@ STY.journal = {
   }
 };
 
-/* ===== Journal, green: Journal's layouts and type with a scholarly green ===== */
-STY["journal-green"] = Object.assign({}, STY.journal, {
-  name: "Journal, green", short: "Journal, green", anchor: "oJG",
-  desc: "The Journal style with a bottle-green accent instead of deep ink blue: the same masthead, small capitals, justified page, rules and layouts. In dark it becomes a soft sage on a green-tinted black.",
-  light: [["bg", "#ffffff", ""], ["ink", "#16181d", "17.8"], ["ink2", "#474b55", "8.7"], ["ink3", "#6a6e78", "5.1"], ["accent", "#2d5f36", "7.5"], ["wash", "#e5efe3", "ink 15.0 · acc 6.4"], ["skip", "#7d818a", "3.9"]],
-  dark: [["bg", "#111512", ""], ["ink", "#e4e7e4", "14.8"], ["ink2", "#a8afa9", "8.2"], ["ink3", "#868e88", "5.5"], ["accent", "#9fd0a4", "10.6"], ["wash", "#1f2e22", "ink 11.5 · acc 8.2"], ["skip", "#6b736d", "3.8"]],
-  swatch: ["#ffffff", "#16181d", "#2d5f36", "#e5efe3"]
-});
-
-/* ===== Press ===== */
-STY.press = {
-  name: "Press", short: "Press", anchor: "oP",
-  desc: "A modern academic press. Alegreya with its humanist sans, generous margins and sidenotes: citations, footnotes, equation notes and the Figure 2 caption sit in a margin column beside the text. Text you aren't hearing is a soft grey; the sentence being read turns full black with a fine aubergine underline.",
-  type: "Alegreya for headings and reading, with old-style figures; Alegreya Sans for labels, notes and controls.",
-  light: [["bg", "#f6f6f3", ""], ["ink", "#1d1b1f", "15.8"], ["ink2", "#57535b", "6.9"], ["ink3", "#6e6a73", "4.9"], ["accent", "#5e3a63", "8.6"], ["wash", "#ece4ee", "acc 7.5"], ["skip", "#8a8690", "3.5"]],
-  dark: [["bg", "#141316", ""], ["ink", "#e6e3e8", "14.6"], ["ink2", "#a7a2ab", "7.4"], ["ink3", "#8a858f", "5.1"], ["accent", "#c9a6cf", "8.7"], ["wash", "#2a2230", "acc 7.2"], ["skip", "#6c6870", "3.4"]],
-  swatch: ["#f6f6f3", "#1d1b1f", "#5e3a63", "#ece4ee"],
-  tabs: ["Reading", "Browse", "", "Collections", "Settings"],
-  mini(st) {
-    return `<div class="p-mp"><button class="rt" data-go="reader"><b>${esc(PAPER.short)}</b><small data-bind="mpmeta">${secTag(secOf(st))}, ${leftStr(st)} left</small></button>
-      <button class="ibtn" data-act="prev" aria-label="Previous sentence" style="color:var(--ink2)">${ic("prev", "ico-s")}</button>
-      <button class="pp" data-act="toggle" aria-label="${st.playing ? "Pause" : "Play"}">${ic(st.playing ? "pause" : "play", "ico-s")}</button></div>`;
-  },
-  row(d, st) {
-    const isP = d.id === "p1", { p, m, left } = docTime(d, st);
-    const label = isP ? `${st.playing ? "now" : "paused"} · ${secTag(secOf(st))} · ${fmt(left)} left` : p >= 1 ? "finished" : p > 0 ? `${Math.round(left)} min left` : `${Math.round(m)} min`;
-    return `<button class="p-ent ${isP ? "on" : ""}" ${isP ? 'data-go="reader"' : ""}><b>${esc(d.title)}</b><i>${d.by}</i><span class="pr"><span>${p > 0 && p < 1 ? `<u style="width:${p * 100}%"></u>` : ""}</span><span>${label}</span></span></button>`;
-  },
-  home(st) {
-    return `<div class="body"><div class="p-hd"><small>readaloud</small><b>Reading</b><i>Four papers in progress</i></div>
-      <div class="p-sl"><span class="label">Add a paper</span></div>
-      <div class="p-adds">
-        <button data-go="link" data-mode="file">${ic("upload", "ico-s")}<b>Upload a file</b><small>pdf, word, epub</small></button>
-        <button data-go="scan">${ic("scan", "ico-s")}<b>Scan pages</b><small>with the camera</small></button>
-        <button data-go="link" data-mode="link">${ic("link", "ico-s")}<b>Paste a link</b><small>arXiv, DOI or URL</small></button>
-        <button data-sheet="email">${ic("mail", "ico-s")}<b>Forward an email</b><small>newsletters</small></button></div>
-      <div class="p-also">Or <button data-sheet="paste">paste text</button><button data-go="link" data-mode="file">Zotero</button><button data-sheet="add">more</button></div>
-      <div class="p-sl"><span class="label">Continue</span><a class="link" data-tab="library">All papers</a></div>
-      ${DOCS.slice(0, 3).map(d => this.row(d, st)).join("")}<div style="height:16px"></div></div>`;
-  },
-  library(st) {
-    return `<div class="body"><div class="p-hd"><small>readaloud</small><b>Collections</b><i>Thirty-one papers in four collections</i></div><div style="height:14px"></div>
-      ${FOLDERS.map(f => {
-        const items = DOCS.filter(d => d.folder === f.id), open = st.open.includes(f.id), tot = Math.round(items.reduce((a, d) => a + docMin(d, st), 0));
-        return `<button class="p-coll ${open ? "open" : ""}" data-folder="${f.id}"><div><b>${f.name}</b><i>${tot} minutes of listening</i></div><span>${items.length}</span></button>` +
-          (open ? items.map((d, i) => `<button class="p-item ${d.id === "p1" ? "on" : ""} ${i === items.length - 1 ? "last" : ""}" ${d.id === "p1" ? 'data-go="reader"' : ""}><b>${esc(d.title)}</b><span>${Math.round(docMin(d, st))} min</span></button>`).join("") : "");
-      }).join("")}
-      <div class="p-sl"><span class="label">Recently added</span></div>${DOCS.slice(1, 3).map(d => this.row(d, st)).join("")}<div style="height:16px"></div></div>`;
-  },
-  reader(st) {
-    const sc = x => `s${x.i === st.si ? " cur" : ""}`;
-    let refN = 0;
-    const nowNote = has => `<p class="now">${has ? `s${st.si + 1}, now reading` : ""}</p>`;
-    const inner = `<div class="p-reader">` + walk(st, {
-      head: () => `<div class="head"><small>Adeyemi, Moreau and Tan</small><h1>${esc(PAPER.title)}</h1><div class="au">Sample preprint, 2026</div></div>`,
-      sec: (sec, on, d) => `<div class="p-h2"><span class="n">${sec.n || ""}</span>${sec.label}<span class="off">${on ? d : "skipped"}</span></div>`,
-      skipped: sec => `<button class="p-skipped" data-secon="${sec.id}">${sec.label} is skipped. Tap to include it.</button>`,
-      sub: b => `<div class="p-h2 sub"><span class="n">${b.h}</span>${b.t}</div>`,
-      para: xs => {
-        const notes = [];
-        const f = { cite: t => { refN++; notes.push(`<p><s>${refN}. ${esc(t)}</s><br>skipped</p>`); return `<span class="p-ref">${refN}</span>`; },
-          fn: n => { notes.push(`<p>Note ${n}. ${esc(PAPER.footnotes[n - 1])}</p>`); return `<span class="p-ref">†</span>`; } };
-        const body = xs.map(x => `<span class="${sc(x)}" data-s="${x.i}">${sentInner(x, st, f)}</span>`).join(" ");
-        return `<div class="p-row"><div class="p-tx">${body}</div><div class="p-nt">${nowNote(xs.some(x => x.i === st.si))}${notes.join("")}</div></div>`;
-      },
-      eq: x => `<div class="p-row"><div class="p-deq ${sc(x)}" data-s="${x.i}"><span class="eq">${x.html}</span></div><div class="p-nt">${nowNote(x.i === st.si)}<p>${x.num} read in words</p></div></div>`,
-      code: x => `<div class="p-row wide"><div class="code p-pre ${sc(x)}" data-s="${x.i}">${x.html}</div><div class="p-nt" style="padding:0">${nowNote(x.i === st.si)}<p>Algorithm 1 is announced, not read.</p></div></div>`,
-      cap: (x, sk) => `<div class="p-row"><div>${FIG(70)}</div><div class="p-nt">${nowNote(x.i === st.si)}<p><span class="p-capm ${sk ? "" : sc(x)}" ${sk ? "" : `data-s="${x.i}"`}><b style="color:var(--ink2)">Fig. 2</b> ${esc(x.cap)}</span>${sk ? "<br><i>caption not read</i>" : ""}</p></div></div>`,
-      tail: () => `<div class="p-h2"><span class="n"></span>References<span class="off">${st.skip.refs ? "skipped" : "read aloud"}</span></div>${refList()}`
-    }) + `</div>`;
-    return `<div class="topbar"><button class="ibtn" data-back aria-label="Back">${ic("chevD")}</button><span class="tt"><b style="font:italic 14px var(--serif);color:var(--ink2)">Thesis: related work</b></span><button class="ibtn" data-sheet="sections" aria-label="Sections">${ic("list")}</button><button class="ibtn" data-sheet="display" aria-label="Text and display">${ic("type")}</button></div>
-      ${readerBody(st, inner)}${followChip(st)}${this.dock(st)}`;
-  },
-  dock(st) {
-    return `<div class="rdock" style="padding:8px 28px 30px"><button class="grab" data-go="player" aria-label="Open player">${ic("chevU", "ico-s")}</button>${scrubber(st)}
-      <div class="ctrl" style="justify-content:center;gap:30px;margin-top:6px"><button class="speed-chip" data-sheet="speed" style="border:0;min-width:40px;font-family:var(--sans)">${st.speed.toFixed(1)}×</button>
-      <button class="ibtn" data-act="prev" aria-label="Previous sentence">${ic("prev")}</button>${playBtn(st)}
-      <button class="ibtn" data-act="next" aria-label="Next sentence">${ic("next")}</button><button class="ibtn" data-act="save" aria-label="Save this sentence to notes">${ic("note", "ico-s")}</button></div></div>`;
-  },
-  player(st) {
-    const v = voice(st), s = SENT[st.si], cur = SENT[st.si].sec;
-    let seen = false;
-    const toc = PAPER.sections.filter(x => x.n).map(x => {
-      if (x.id === cur) seen = true;
-      const cls = !st.sec[x.id] ? "off" : x.id === cur ? "on" : !seen ? "d" : "";
-      const right = !st.sec[x.id] ? "skipped" : x.id === cur ? fmt(durMin(st, secLeft(st, x.id))) + " left" : !seen ? "done" : fmt(durMin(st, secWords(st, x.id)));
-      return `<button class="${cls}" data-jump="${firstOf(x.id)}"><span>${x.n}</span>${x.label}<span>${right}</span></button>`;
-    }).join("");
-    return `<div class="topbar"><button class="ibtn" data-back aria-label="Close">${ic("chevD")}</button><span class="tt"></span><button class="ibtn" aria-label="More">${ic("dots")}</button></div>
-      <div class="body"><div class="p-col"><small>Now reading</small><b>${esc(PAPER.title)}</b><i>${PAPER.authors}</i><hr><p class="q" data-bind="now">${nowHTML(s)}</p></div>
-      <div class="p-pgrow">${overview(st, 40, 52)}<span>page <span data-bind="pg">${pageOf(st)}</span> of ${PAPER.pages}, sentence <span data-bind="sn">${st.si + 1}</span></span></div>
-      <div class="p-toc">${toc}</div>
-      <div class="pad" style="margin-top:14px;padding:0 28px">${scrubber(st)}</div>${transport5(st)}
-      <div class="p-opts"><button data-sheet="speed">Speed <b>${st.speed.toFixed(1)}×</b></button><button data-sheet="voice">Voice <b>${v.name}</b></button><button data-toast="Sleep timer set for 30 minutes">Sleep <b>off</b></button></div>
-      <div style="height:40px"></div></div>`;
-  },
-  sample() {
-    return `<div class="p-reader hl-both" style="padding:0"><div class="p-row" style="margin:0"><div class="p-tx">Each query attends only to the blocks a router selects. <span class="s cur">Given queries <span class="eq"><i>Q</i></span> and keys <span class="eq"><i>K</i></span>, the router <span class="w on">keeps</span> the top <span class="eq"><i>k</i></span> blocks.</span><span class="p-ref">1</span></div><div class="p-nt"><p class="now">s9, now reading</p><p><s>1. Arora and Lin, 2023</s><br>skipped</p></div></div></div>`;
-  },
-  onSent(root, st) {
-    root.querySelectorAll(".p-nt .now").forEach(e => e.textContent = "");
-    const se = root.querySelector(".p-reader .s.cur"), row = se && se.closest(".p-row"), n = row && row.querySelector(".now");
-    if (n) n.textContent = `s${st.si + 1}, now reading`;
-  }
-};
-const sty = () => STY[curStyle()] || STY.editor;
-
 /* ---------- Screens ---------- */
-const dock = (st, tab) => `<div class="dock">${sty().mini(st)}${tabBar(tab, sty().tabs)}</div>`;
+const dock = (st, tab) => `<div class="dock">${J.mini(st)}${tabBar(tab, J.tabs)}</div>`;
 const SCREENS = {};
-SCREENS.home = st => sty().home(st) + dock(st, "home");
-SCREENS.library = st => sty().library(st) + dock(st, "library");
-SCREENS.reader = st => sty().reader(st);
-SCREENS.player = st => sty().player(st);
+SCREENS.home = st => J.home(st) + dock(st, "home");
+SCREENS.library = st => J.library(st) + dock(st, "library");
+SCREENS.reader = st => J.reader(st);
+SCREENS.player = st => J.player(st);
 
 SCREENS.discover = st => {
   const card = (title, m, src, i) => `<button class="dcard">${page(132, 171, { fig: i === 1 })}<b>${title}</b><span>${m} min · ${src}</span></button>`;
@@ -1474,7 +895,7 @@ SCREENS.discover = st => {
 
 SCREENS.settings = st => `<div class="topbar"></div><div class="body"><div class="big-title">Settings</div>
   <div class="sect-h"><span class="label">Reading font</span></div>
-  <div class="group"><div class="preview reader" style="${readerVars(st)}">${sty().sample(st)}</div>
+  <div class="group"><div class="preview reader" style="${readerVars(st)}">${J.sample(st)}</div>
     ${FONTS.map(x => `<button class="fontrow" data-font="${x.id}"><span class="rt"><b style="font-family:${x.css}">${x.name}</b><span>${x.note}</span></span><span class="radio ${st.font === x.id ? "on" : ""}">${st.font === x.id ? ic("check", "ico-s") : ""}</span></button>`).join("")}</div>
   <div class="sect-h"><span class="label">Text</span></div>
   <div class="group">
@@ -1485,7 +906,6 @@ SCREENS.settings = st => `<div class="topbar"></div><div class="body"><div class
   <div class="sect-h"><span class="label">Appearance</span></div>
   <div class="group">
     <div class="opt-row"><span class="rt"><b>Theme</b><span>Dark is easier at night</span></span><span class="seg"><button data-theme-set="light" aria-pressed="${theme() === "light"}">Light</button><button data-theme-set="dark" aria-pressed="${theme() === "dark"}">Dark</button></span></div>
-    <div class="opt-row" style="flex-wrap:wrap"><span class="rt" style="flex-basis:100%"><b>Style</b><span>Changes type, the reading view and the player</span></span><span class="seg">${STYLE_IDS.map(id => `<button data-style-set="${id}" aria-pressed="${curStyle() === id}">${STY[id].short}</button>`).join("")}</span></div>
   </div>
   <div class="sect-h"><span class="label">Skip while reading</span></div>
   <div class="group">${skipRows(st)}</div>
@@ -1558,7 +978,7 @@ SCREENS.onboard = st => {
   let body = "";
   if (st.onb === 0) body = `<div class="body"><div class="ob-h">Listen to the papers you need to read</div>
     <p class="ob-p">Add a PDF, a link or photos of printed pages. A natural voice reads it while the sentence it's on stays marked in the text.</p>
-    <div class="demo-card reader" style="--rs:17px">${sty().sample(st)}</div>
+    <div class="demo-card reader" style="--rs:17px">${J.sample(st)}</div>
     <p class="ob-p" style="font-size:13px;margin-top:12px;color:var(--ink3)">The citation is skipped. Equations are read in words.</p></div>
     ${foot("Continue", `<button class="btn ghost">I already have an account</button>`)}`;
   if (st.onb === 1) body = `<div class="body"><div class="ob-h">What will you listen to?</div><p class="ob-p">This sets what's skipped by default. Choose as many as you like.</p>
@@ -1625,11 +1045,11 @@ function draw(keepScroll = true) {
   const rd = live.querySelector("[data-reader]"), y = rd ? rd.scrollTop : 0;
   const sh = live.querySelector(".sheet"), sy = sh ? sh.scrollTop : 0;
   const bd = live.querySelector(".body:not([data-reader])"), by = bd ? bd.scrollTop : 0;
-  const prev = live.dataset.screen + live.dataset.style;
+  const prev = live.dataset.screen;
   live.innerHTML = render(S);
-  live.dataset.screen = S.screen; live.dataset.style = curStyle();
+  live.dataset.screen = S.screen;
   lastSec = SENT[S.si].sec;
-  if (keepScroll && prev === S.screen + curStyle()) {
+  if (keepScroll && prev === S.screen) {
     const r2 = live.querySelector("[data-reader]"); if (r2) r2.scrollTop = y;
     const s2 = live.querySelector(".sheet"); if (s2) s2.scrollTop = sy;
     const b2 = live.querySelector(".body:not([data-reader])"); if (b2) b2.scrollTop = by;
@@ -1677,7 +1097,6 @@ function update(sentChanged) {
     root.querySelectorAll(".s.cur").forEach(e => e.classList.remove("cur"));
     const se = root.querySelector(`.s[data-s="${S.si}"]`);
     if (se) se.classList.add("cur");
-    if (sty().onSent) sty().onSent(root, S);
     if (S.follow) scrollToCur();
   }
   const w = root.querySelector(`.s[data-s="${S.si}"] .w[data-k="${S.wi}"]`); if (w) w.classList.add("on");
@@ -1692,16 +1111,9 @@ function update(sentChanged) {
   set("pg", e => e.textContent = pageOf(S));
   set("band", e => e.style.top = bandTop(S) + "%");
   set("sec3", e => e.textContent = secTag(sec));
-  if (curStyle() === "editor") {
-    set("sec", e => e.textContent = `${secTag(sec)} · s${S.si + 1}`);
-    set("sec2", e => e.textContent = `s${S.si + 1} · ${secTag(sec)}`);
-    set("mpmeta", e => e.textContent = `${S.playing ? "▸ " : "‖ "}${secTag(sec)} · s${S.si + 1} · ${leftStr(S)} left`);
-  } else {
-    set("sec", e => e.textContent = secTag(sec));
-    set("sec2", e => e.textContent = secTag(sec));
-    const m = { "reading-room": `${secTag(sec)} · ${leftStr(S)} left`, journal: `now reading · ${secTag(sec)} · ${leftStr(S)} left`, "journal-green": `now reading · ${secTag(sec)} · ${leftStr(S)} left`, press: `${secTag(sec)}, ${leftStr(S)} left` }[curStyle()];
-    set("mpmeta", e => e.textContent = m);
-  }
+  set("sec", e => e.textContent = secTag(sec));
+  set("sec2", e => e.textContent = secTag(sec));
+  set("mpmeta", e => e.textContent = `now reading · ${secTag(sec)} · ${leftStr(S)} left`);
   if (sentChanged) set("now", e => e.innerHTML = nowHTML(s));
 }
 /* Optional browser voice */
@@ -1740,7 +1152,6 @@ live.addEventListener("click", e => {
   if (d.lh) { S.lh = +d.lh; draw(); return; }
   if (d.hl) { S.hl = d.hl; draw(); return; }
   if (d.themeSet) { setTheme(d.themeSet); return; }
-  if (d.styleSet) { setStyle(d.styleSet); return; }
   if (d.skip) { S.skip[d.skip] = !S.skip[d.skip]; ensureActive(); draw(); return; }
   if (d.sec) { S.sec[d.sec] = !S.sec[d.sec]; if (!Object.values(S.sec).some(Boolean)) S.sec[d.sec] = true; ensureActive(); draw(); return; }
   if (d.secon) { S.sec[d.secon] = true; draw(); return; }
@@ -1778,47 +1189,28 @@ live.addEventListener("input", e => {
 });
 live.addEventListener("change", e => { if (e.target.dataset.range) draw(); });
 
-/* ---------- Theme, style and URL ---------- */
-function syncURL() {
-  const q = new URLSearchParams(location.search);
-  q.set("style", curStyle()); q.set("theme", theme());
-  try { history.replaceState(null, "", location.pathname + "?" + q.toString() + location.hash); } catch (e) {}
-  try { localStorage.setItem("ra-theme", theme()); localStorage.setItem("ra-style", curStyle()); } catch (e) {}
-  const back = `styles.html?theme=${theme()}#${sty().anchor}`;
-  document.getElementById("backlink").href = back;
-  document.getElementById("stylesLink").href = `styles.html?theme=${theme()}`;
-  document.querySelectorAll(".pgbar [data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === theme())));
-  document.querySelectorAll(".pgbar [data-style-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.styleSet === curStyle())));
+/* ---------- Theme ---------- */
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem("ra-theme", t); } catch (e) {}
+  document.querySelectorAll(".pgbar [data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
+  draw(); buildGrid(); buildSys(); buildStore();
 }
-function refreshPage() { syncURL(); buildMark(); draw(); buildGrid(); buildSys(); buildStore(); buildDirs(); }
-function setTheme(t) { document.documentElement.setAttribute("data-theme", t); refreshPage(); }
-function setStyle(s) {
-  if (!STY[s]) return;
-  document.documentElement.setAttribute("data-style", s);
-  live.dataset.style = "";
-  refreshPage();
-  if (S.screen === "reader") scrollToCur(false);
-}
-document.getElementById("styleSeg").innerHTML = STYLE_IDS.map(id => `<button type="button" data-style-set="${id}">${STY[id].short}</button>`).join("");
-document.querySelector(".pgbar").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.themeSet) setTheme(b.dataset.themeSet);
-  if (b.dataset.styleSet) setStyle(b.dataset.styleSet);
-});
+document.querySelector(".pgbar").addEventListener("click", e => { const b = e.target.closest("[data-theme-set]"); if (b) setTheme(b.dataset.themeSet); });
 
 /* ---------- Jump list ---------- */
 const JUMPS = [
   ["First run"], ["onboard0", "Welcome", "What the app does"], ["onboard2", "Choose a voice", "Onboarding step 3"], ["paywall", "Paywall", "Trial and plans"],
-  ["Everyday"], ["home", "Home", "Add and continue"], ["reader", "Reader", "Sentence marker"], ["player", "Player", "Page overview"], ["speed", "Speed", "0.5× to 4×"], ["voice", "Voice", "Six sample voices"], ["sections", "Sections", "Jump or skip"],
+  ["Everyday"], ["home", "Home", "Add and continue"], ["reader", "Reader", "The typeset page"], ["player", "Player", "Page overview"], ["speed", "Speed", "0.5× to 4×"], ["voice", "Voice", "Six sample voices"], ["sections", "Sections", "Jump or skip"],
   ["Adding"], ["scan", "Scan pages", "Camera with edges"], ["link-link", "Paste a link", "Or pick a file"], ["proc", "Processing", "Named steps"], ["pick", "Choose sections", "And what to skip"],
-  ["Elsewhere"], ["library", "Library", "Folder tree"], ["discover", "Discover", "Open-access reading"], ["settings", "Settings", "Fonts, style, skipping"]
+  ["Elsewhere"], ["library", "Library", "Folder tree"], ["discover", "Discover", "Open-access reading"], ["settings", "Settings", "Fonts and skipping"]
 ];
 function snapshot(k) {
   const m = {
-    onboard0: { screen: "onboard", onb: 0 }, onboard1: { screen: "onboard", onb: 1 }, onboard2: { screen: "onboard", onb: 2 }, paywall: { screen: "paywall" },
-    home: { screen: "home" }, add: { screen: "home", sheet: "add" }, reader: { screen: "reader" }, player: { screen: "player" },
-    speed: { screen: "player", sheet: "speed" }, voice: { screen: "player", sheet: "voice" }, sections: { screen: "reader", sheet: "sections" },
-    scan: { screen: "scan" }, "link-link": { screen: "link", mode: "link" }, proc: { screen: "processing", proc: 62, procSrc: "scan" }, pick: { screen: "processing", proc: 100 },
+    onboard0: { screen: "onboard", onb: 0 }, onboard1: { screen: "onboard", onb: 1 }, onboard2: { screen: "onboard", onb: 2 }, onboard3: { screen: "onboard", onb: 3 }, paywall: { screen: "paywall" },
+    home: { screen: "home" }, add: { screen: "home", sheet: "add" }, email: { screen: "home", sheet: "email" }, reader: { screen: "reader" }, player: { screen: "player" },
+    speed: { screen: "player", sheet: "speed" }, voice: { screen: "player", sheet: "voice" }, sections: { screen: "reader", sheet: "sections" }, display: { screen: "reader", sheet: "display" },
+    scan: { screen: "scan" }, "link-link": { screen: "link", mode: "link" }, "link-file": { screen: "link", mode: "file" }, proc: { screen: "processing", proc: 62, procSrc: "scan" }, pick: { screen: "processing", proc: 100 },
     library: { screen: "library" }, folder: { screen: "library", open: ["thesis", "systems"] }, discover: { screen: "discover" }, settings: { screen: "settings" }
   };
   return m[k] || { screen: k };
@@ -1834,33 +1226,37 @@ const jumpEl = document.getElementById("jump");
 jumpEl.innerHTML = JUMPS.map(j => j.length === 1 ? `<div class="jump-group">${j[0]}</div>` : `<button type="button" data-j="${j[0]}"><b>${j[1]}</b><span>${j[2]}</span></button>`).join("");
 jumpEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) openJump(b.dataset.j); });
 
-/* ---------- Grid ---------- */
+/* ---------- Overview grid ---------- */
 const GRID = [
   ["onboard0", "Welcome", "The sentence marker and a skipped citation, before anything is asked."],
   ["onboard1", "What you read", "Sets default skipping. Multi-select."],
-  ["onboard2", "Choose a voice", "Initials and locale, no stock portraits."],
+  ["onboard2", "Choose a voice", "Initials and accent, no stock portraits."],
+  ["onboard3", "What to skip", "Defaults for citations, notes, references."],
   ["paywall", "Paywall", "A dated trial timeline and a free path. Prices are placeholders."],
-  ["home", "Home", "Sources, then continue listening."],
+  ["home", "Home", "Masthead, sources, then the reading list."],
   ["add", "Add sheet", "The centre button lists every source."],
+  ["email", "Forward an email", "A private address for newsletters."],
   ["scan", "Scan pages", "Detected page edges, page count and Done."],
   ["link-link", "Paste a link", "arXiv, DOI or URL, file sources and recent downloads."],
+  ["link-file", "Upload a file", "Files, cloud drives and Zotero."],
   ["proc", "Processing", "Named steps with timings."],
   ["pick", "Choose what to hear", "Sections with times, and what to skip."],
-  ["reader", "Reader", "This style's reading view and sentence marker."],
+  ["reader", "Reader", "Justified page, running head, banded sentence."],
   ["sections", "Sections in the reader", "Jump to a section or switch it off mid-listen."],
-  ["player", "Player", "Page overview, the sentence being read, transport."],
+  ["display", "Text and display", "Reading font, size and theme."],
+  ["player", "Player", "Page overview, the sentence being read, section strip."],
   ["speed", "Speed", "0.5× to 4× in 0.05 steps, with words per minute."],
   ["voice", "Voice", "Six sample voices across accents."],
-  ["library", "Library", "Folders as an expandable tree."],
-  ["folder", "Folders open", "Two folders expanded."],
+  ["library", "Library", "Folders with Roman numerals and leaders."],
+  ["folder", "Folders open", "Two folders expanded to show their papers."],
   ["discover", "Discover", "Open-access papers by category. Planned, content is sample."],
-  ["settings", "Settings", "Reading font, style, skipping, maths and code."]
+  ["settings", "Settings", "Reading font, skipping, maths and code."]
 ];
 function buildGrid() {
   const g = document.getElementById("grid");
   g.innerHTML = GRID.map(([k, t, d]) => {
     const st = Object.assign(BASE(), { sizeD: S.sizeD, font: S.font }, snapshot(k));
-    if (k === "reader" || k === "sections" || k === "player") st.playing = true;
+    if (k === "reader" || k === "sections" || k === "player" || k === "display") st.playing = true;
     return `<figure class="shot" data-k="${k}"><div class="shot-frame"><div class="phone">${render(st)}</div></div><figcaption><b>${t}</b><span>${d}</span></figcaption></figure>`;
   }).join("");
   g.querySelectorAll(".shot [data-reader]").forEach(rd => centerCur(rd, .62));
@@ -1872,60 +1268,54 @@ document.getElementById("grid").addEventListener("click", e => {
 });
 
 /* ---------- Design system cards ---------- */
+const PAL_LIGHT = [["bg", "#ffffff", ""], ["ink", "#16181d", "17.8"], ["ink2", "#474b55", "8.7"], ["ink3", "#6a6e78", "5.1"], ["accent", "#1f3d6b", "10.8 · white on it 10.8"], ["wash", "#e6ecf5", "ink 15.0 · acc 9.1"], ["rule", "#16181d", "heavy rules"], ["skip", "#7d818a", "3.9"]];
+const PAL_DARK = [["bg", "#111317", ""], ["ink", "#e4e6ea", "14.9"], ["ink2", "#a8adb6", "8.3"], ["ink3", "#868b95", "5.4"], ["accent", "#9fb8e3", "9.2 · bg on it 9.2"], ["wash", "#1f2a3b", "ink 11.6 · acc 7.2"], ["rule", "#e4e6ea", "heavy rules"], ["skip", "#6b7079", "3.7"]];
 function buildSys() {
-  const s = sty();
-  document.getElementById("sysTitle").textContent = s.name;
-  document.getElementById("sysLead").textContent = s.desc;
-  document.getElementById("kicker").textContent = `Product exploration · ${s.name}`;
-  document.getElementById("styleNote").textContent = `This is the ${s.name} style. Switch styles at the top; the phone keeps the screen you're on.`;
   const pal = (name, rows) => `<div class="pal-col" style="background:${rows[0][1]};color:${rows[1][1]}"><h3>${name}</h3>${rows.map(([n, h, u]) => `<div class="sw"><i style="background:${h}"></i><span><b>${n}</b> <code>${h}</code></span><em>${u}</em></div>`).join("")}</div>`;
   const icons = ["home", "compass", "library", "sliders", "upload", "scan", "link", "mail", "paste", "play", "pause", "prev", "next", "list", "type", "voice", "moon", "note", "folder", "search", "check", "sigma", "code", "flag"];
   const st = BASE();
   document.getElementById("sys").innerHTML = `
-  <div class="card span2"><h3>Palette and contrast</h3><p>WCAG 2.x ratios against the page background unless noted. Text, secondary text and labels pass AA at 4.5:1 or better (dark labels in Editor calm sit at 4.9). Skipped citations are quieter on purpose, because they aren't read aloud.</p>
-    <div class="pal">${pal("Light", s.light)}${pal("Dark", s.dark)}</div></div>
-  <div class="card"><h3>Type</h3><p>${s.type}</p>
-    <div class="type-row"><small>Display</small><span style="font:500 30px/1.1 var(--serif)">Choose what to hear</span></div>
-    <div class="type-row"><small>Reading</small><span style="font:${BASESIZE[curStyle()]}px/1.5 var(--serif)">Given queries <span class="eq"><i>Q</i></span> and keys <span class="eq"><i>K</i></span>, the router keeps the top <span class="eq"><i>k</i></span> blocks.</span></div>
+  <div class="card span2"><h3>Palette and contrast</h3><p>WCAG 2.x ratios against the page background unless noted. Text, secondary text and labels pass AA at 4.5:1 or better in both themes. Skipped citations are quieter on purpose, because they aren't read aloud. The accent is the only colour; everything else is ink and rules.</p>
+    <div class="pal">${pal("Light", PAL_LIGHT)}${pal("Dark", PAL_DARK)}</div></div>
+  <div class="card"><h3>Type</h3><p>${J.type}</p>
+    <div class="type-row"><small>Masthead</small><span style="font:500 30px/1.05 var(--serif)">readaloud</span></div>
+    <div class="type-row"><small>Display</small><span style="font:500 26px/1.12 var(--serif)">Routed sparse attention</span></div>
+    <div class="type-row"><small>Reading, 18.5/1.5</small><span style="font:18.5px/1.5 var(--serif)">Given queries <span class="eq"><i>Q</i></span> and keys <span class="eq"><i>K</i></span>, the router keeps the top <span class="eq"><i>k</i></span> blocks.</span></div>
+    <div class="type-row"><small>Small capitals</small><span class="label">Continue · Folders · Speed</span></div>
     <div class="type-row"><small>Control</small><span style="font:500 15px var(--sans)">Start listening</span></div>
-    <div class="type-row"><small>Label</small><span class="label">Continue listening</span></div>
-    <div class="type-row"><small>Data</small><span class="mono" style="font-size:13px">§2.1 · 1.60× · −18:04</span></div>
+    <div class="type-row"><small>Caption</small><span style="font:13px/1.45 var(--sans);color:var(--ink2)"><b style="color:var(--ink)">Fig. 2 |</b> Recall at 10 against document length.</span></div>
     <div class="type-row"><small>Code</small><span class="code">keep = topk(scores, k=8)</span></div></div>
-  <div class="card"><h3>Reading view</h3><p>How this style marks the sentence being read and treats a skipped citation.</p>
-    <div class="reader" style="${readerVars(st)};border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0">${s.sample(st)}</div>
-    <h3 style="margin-top:18px">Rows</h3>
-    <div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;padding:${curStyle() === "editor" ? "0" : "0 0"}">${s.row(DOCS[0], st, true, 0)}${s.row(DOCS[4], st, true, 1)}</div></div>
+  <div class="card"><h3>Reading view</h3><p>The sentence being read gets a pale wash and a fine ink-blue underline; the spoken word turns ink blue. Skipped citations stay in place, small and struck through.</p>
+    <div class="reader" style="${readerVars(st)};border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0">${J.sample(st)}</div>
+    <h3 style="margin-top:18px">Contents rows</h3>
+    <div class="j-toc" style="margin:0">${J.row(DOCS[0], st, true, 0)}${J.row(DOCS[4], st, true, 1)}</div></div>
   <div class="card"><h3>Components</h3><p>Built from the same tokens as the screens above.</p>
     <div class="comp-row" style="margin-bottom:14px"><button class="btn" style="width:auto">Start listening · 4 min</button><button class="btn sec2" style="width:auto">Not now</button></div>
-    <div class="comp-row"><span class="chip on">${ic("check", "ico-s")}Research papers</span><span class="chip">Books</span><span class="speed-chip">1.60×</span><span class="vo">T</span>${tg(true)}${tg(false)}<button class="play" style="width:48px;height:48px">${ic("play")}</button></div></div>
-  <div class="card"><h3>Icons</h3><p>24 px grid, 1.7 px stroke, round caps and joins. Transport glyphs are filled. The set is shared by all five styles.</p>
+    <div class="comp-row" style="margin-bottom:14px"><span class="chip on">${ic("check", "ico-s")}Research papers</span><span class="chip">Books</span><span class="speed-chip">1.60×</span><span class="vo">T</span>${tg(true)}${tg(false)}<button class="play" style="width:48px;height:48px">${ic("play")}</button></div>
+    <div style="margin-top:6px">${J.secBar(st)}</div></div>
+  <div class="card"><h3>Icons</h3><p>24 px grid, 1.7 px stroke, round caps and joins. Transport glyphs are filled.</p>
     <div class="icons">${icons.map(n => `<div>${ic(n)}<span>${n}</span></div>`).join("")}</div></div>
-  <div class="card span2"><h3>Motion</h3><p>Motion only confirms what changed. The sentence marker fades in over 250 ms, the word marker follows each word, the band on the page overview slides to the new line, and sheets rise 40 px over 320 ms. With Reduce Motion on, everything changes instantly.</p></div>`;
+  <div class="card span2"><h3>Motion</h3><p>Motion only confirms what changed. The sentence wash fades in over 250 ms, the word colour follows each word, the band on the page overview slides to the new line, and sheets rise 40 px over 320 ms. With Reduce Motion on, everything changes instantly.</p></div>`;
 }
 function buildMark() { document.getElementById("wm").innerHTML = MARK("var(--accent)", "var(--on-accent)", "var(--on-accent)", 26, 22) + "<span>readaloud</span>"; }
 function buildStore() {
-  const cs = getComputedStyle(document.documentElement);
-  const acc = cs.getPropertyValue("--accent").trim(), bg = cs.getPropertyValue("--bg").trim(), ink = cs.getPropertyValue("--ink").trim(), onA = cs.getPropertyValue("--on-accent").trim();
   document.getElementById("appicons").innerHTML = [
-    ["Default", MARK(acc, onA, onA, 120)], ["On the page colour", MARK(bg, ink, acc, 120)], ["Tinted", MARK("#1d1d20", "#8a8a90", "#e6e6e8", 120)], ["Small, 60 px", MARK(acc, onA, onA, 60)]
+    ["Default", MARK("#1f3d6b", "#ffffff", "#ffffff", 120)], ["Light", MARK("#ffffff", "#16181d", "#1f3d6b", 120)], ["Dark", MARK("#111317", "#e4e6ea", "#9fb8e3", 120)], ["Tinted", MARK("#1d1d20", "#8a8a90", "#e6e6e8", 120)], ["Small, 60 px", MARK("#1f3d6b", "#ffffff", "#ffffff", 60)]
   ].map(([l, s]) => `<figure>${s}<span>${l}</span></figure>`).join("");
   const stp = Object.assign(BASE(), { playing: true });
   const shot = (cls, h, p, st, th) => `<div class="store-shot ${cls}"><h4>${h}</h4><p>${p}</p><div class="phone" data-theme="${th || theme()}">${render(st)}</div></div>`;
   document.getElementById("storeshots").innerHTML =
     shot("", "Listen to the papers you need to read", "PDFs, arXiv links, email and scanned pages.", Object.assign({}, stp, { screen: "home" })) +
-    shot("ink", "Follow the sentence being read", "Tap any sentence to jump there.", Object.assign({}, stp, { screen: "reader" })) +
+    shot("ink", "A page set like the journal", "Follow the sentence being read.", Object.assign({}, stp, { screen: "reader" })) +
     shot("", "Equations read in words, code announced", "Citations and references are skipped.", Object.assign({}, stp, { screen: "processing", proc: 100 })) +
     shot("ink", "Comfortable at night", "A dark theme for long sessions.", Object.assign({}, stp, { screen: "player" }), "dark") +
     shot("", "Your papers, in folders", "Grouped the way you work.", Object.assign({}, stp, { screen: "library", open: ["thesis"] }));
   document.querySelectorAll(".store-shot .phone [data-reader]").forEach(rd => centerCur(rd, .6));
 }
-function buildDirs() {
-  document.getElementById("dirs").innerHTML = STYLE_IDS.map(id => `<button class="dir" data-style-pick="${id}" aria-current="${curStyle() === id}"><i>${STY[id].swatch.map(c => `<u style="background:${c}"></u>`).join("")}</i><b>${STY[id].name}</b><span>${STY[id].type}</span></button>`).join("");
-}
-document.getElementById("dirs").addEventListener("click", e => { const b = e.target.closest("[data-style-pick]"); if (b) { setStyle(b.dataset.stylePick); document.getElementById("prototype").scrollIntoView({ behavior: "smooth" }); } });
 
 /* ---------- Init ---------- */
-refreshPage();
+buildMark();
+setTheme(theme());
 document.getElementById("deviceVoice").addEventListener("change", () => { if (S.playing) { pause(); play(); } });
 </script>
 </body>
