@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reader style options</title>
+<script>
+  (function () {
+    var t = "light";
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("ra-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Hanken+Grotesk:wght@400;500;600;700&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ---------- Page ---------- */
+:root { --sans: "Geist", system-ui, -apple-system, sans-serif; --mono: "Geist Mono", ui-monospace, Menlo, monospace; }
+[data-theme="light"] { --bg: #f4f4f2; --surface: #ffffff; --ink: #1a1c1b; --ink2: #4f5452; --ink3: #6c716e; --line: #dcdedb; color-scheme: light; }
+[data-theme="dark"] { --bg: #111212; --surface: #191b1a; --ink: #e6e8e7; --ink2: #a9aeab; --ink3: #878c89; --line: #2a2d2b; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 18px; height: 56px; }
+.top b { font-weight: 600; }
+.top nav { display: flex; gap: 2px; margin-left: auto; }
+.top nav a { color: var(--ink2); text-decoration: none; font-size: 13.5px; padding: 6px 10px; border-radius: 99px; }
+.top nav a:hover { color: var(--ink); background: var(--surface); }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 3px; }
+.seg button { padding: 5px 12px; border-radius: 99px; font-size: 13px; font-weight: 500; color: var(--ink2); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.intro { padding: 64px 0 24px; max-width: 760px; }
+.kicker { font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); margin: 0 0 16px; }
+h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -.025em; margin: 0 0 18px; }
+.lead { font-size: 17px; color: var(--ink2); margin: 0 0 14px; }
+.small { font-size: 13.5px; color: var(--ink3); margin: 0; }
+.opt { padding: 56px 0 40px; border-top: 1px solid var(--line); margin-top: 32px; }
+.opt-h { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 48px; margin-bottom: 36px; }
+.opt-h h2 { font: 600 30px/1.15 var(--sans); letter-spacing: -.02em; margin: 0 0 12px; }
+.opt-h h2 span { font: 500 13px var(--mono); color: var(--ink3); display: block; margin-bottom: 10px; letter-spacing: .04em; }
+.opt-h p { color: var(--ink2); margin: 0 0 12px; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; font-size: 13.5px; }
+.facts h3 { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); margin: 0 0 9px; }
+.facts p, .facts ul { margin: 0; color: var(--ink2); }
+.facts ul { padding-left: 16px; }
+.facts li { margin-bottom: 4px; }
+.facts .wide { grid-column: 1 / -1; }
+.pal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pal-t { border-radius: 10px; padding: 10px 12px; border: 1px solid var(--line); }
+.pal-t b { display: block; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; opacity: .75; }
+.sw { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: center; font: 11.5px/1.9 var(--mono); }
+.sw i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
+.sw em { font-style: normal; opacity: .8; }
+.phones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.phones figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.phones > figure > figcaption { margin-top: 12px; font-size: 13px; color: var(--ink3); text-align: center; }
+.phones > figure > figcaption b { color: var(--ink); font-weight: 600; display: block; font-size: 13.5px; }
+.verdict { padding: 48px 0 72px; border-top: 1px solid var(--line); margin-top: 32px; }
+.verdict h2 { font: 600 28px/1.2 var(--sans); letter-spacing: -.02em; margin: 0 0 14px; }
+.verdict p { color: var(--ink2); max-width: 760px; margin: 0 0 12px; }
+@media (max-width: 1100px) { .phones { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; } .opt-h { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+@media (max-width: 560px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 32px; }
+  .top nav { display: none; }
+  .phones { display: flex; overflow-x: auto; gap: 14px; padding-bottom: 12px; scroll-snap-type: x mandatory; }
+  .phones figure { flex: 0 0 auto; scroll-snap-align: start; }
+  .facts, .pal { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Phone shell ---------- */
+.phone { zoom: .62; width: 397px; height: 834px; border-radius: 58px; padding: 11px; background: #0c0d0d; position: relative; flex: 0 0 auto; }
+@media (max-width: 1100px) { .phone { zoom: .7; } }
+@media (max-width: 560px) { .phone { zoom: .66; } }
+.scr { width: 375px; height: 812px; border-radius: 47px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: var(--p-bg); color: var(--p-ink); font-family: var(--p-ui); font-size: 15px; line-height: 1.4; }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 120px; height: 35px; border-radius: 20px; background: #000; z-index: 9; }
+.status { height: 50px; flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0 34px; font: 600 15px/1 -apple-system, "SF Pro Text", system-ui, sans-serif; }
+.status svg { height: 12px; }
+.status span:last-child { display: flex; gap: 6px; }
+.homebar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: var(--p-ink); opacity: .85; z-index: 9; }
+.body { flex: 1; overflow: hidden; position: relative; }
+.ico { width: 22px; height: 22px; flex: 0 0 auto; }
+.ico-s { width: 18px; height: 18px; flex: 0 0 auto; }
+.tabs { flex: 0 0 auto; display: flex; justify-content: space-around; height: 82px; padding-top: 9px; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; width: 62px; color: var(--p-ink3); }
+.tab.on { color: var(--p-ink); }
+.eq { font-family: var(--p-math); font-style: normal; white-space: nowrap; }
+.eq i { font-style: italic; }
+.eq sub, .eq sup { font-size: .68em; line-height: 0; }
+
+/* ---------- 1. Reading room, refined ---------- */
+.s1 { --p-ui: "Geist", system-ui, sans-serif; --p-read: "Source Serif 4", Georgia, serif; --p-num: "Geist Mono", ui-monospace, monospace; --p-math: "Source Serif 4", Georgia, serif; }
+[data-theme="light"] .s1 { --p-bg: #f7f7f4; --p-ink: #18201c; --p-ink2: #4a5650; --p-ink3: #68736d; --p-rule: #e2e5de; --p-acc: #1e5a49; --p-on: #ffffff; --p-wash: #dfece2; --p-skip: #76807b; }
+[data-theme="dark"] .s1 { --p-bg: #101513; --p-ink: #e4eae6; --p-readc: #d0d8d3; --p-ink2: #a6b2ac; --p-ink3: #86928c; --p-rule: #222b27; --p-acc: #86d1b2; --p-on: #0b1a14; --p-wash: #1c362d; --p-skip: #67726d; }
+.s1 .tabs { border-top: 1px solid var(--p-rule); }
+.s1 .tab.on { color: var(--p-acc); }
+.s1 .h1 { font: 600 30px/1.1 var(--p-read); letter-spacing: -.015em; margin: 8px 24px 22px; }
+.s1 .lbl { font: 500 11px var(--p-num); letter-spacing: .07em; text-transform: uppercase; color: var(--p-ink3); margin: 0 24px 10px; }
+.s1 .src { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; margin: 0 24px 16px; }
+.s1 .src div { display: flex; gap: 12px; align-items: flex-start; }
+.s1 .src svg { color: var(--p-acc); margin-top: 1px; }
+.s1 .src b { display: block; font-weight: 500; font-size: 15px; }
+.s1 .src span { display: block; font-size: 12px; color: var(--p-ink3); }
+.s1 .more { display: flex; gap: 16px; margin: 0 24px 34px; font-size: 13px; color: var(--p-ink2); }
+.s1 .row { display: flex; gap: 14px; align-items: center; padding: 14px 24px; }
+.s1 .row + .row { border-top: 1px solid var(--p-rule); margin: 0 24px; padding: 14px 0; }
+.s1 .row .mark { width: 4px; height: 34px; border-radius: 2px; background: var(--p-rule); flex: 0 0 auto; }
+.s1 .row.on .mark { background: var(--p-acc); }
+.s1 .row b { display: block; font-weight: 500; font-size: 15px; line-height: 1.3; }
+.s1 .row span { font: 12px var(--p-num); color: var(--p-ink3); }
+.s1 .row.on span { color: var(--p-acc); }
+.s1 .mp { display: flex; align-items: center; gap: 12px; padding: 10px 24px; border-top: 1px solid var(--p-rule); }
+.s1 .mp b { display: block; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s1 .mp span { font: 12px var(--p-num); color: var(--p-ink3); }
+.s1 .mp .t { flex: 1; min-width: 0; }
+.s1 .pp { width: 38px; height: 38px; border-radius: 99px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; }
+.s1 .bar { display: flex; align-items: center; gap: 10px; padding: 4px 18px 10px; }
+.s1 .bar .t { flex: 1; text-align: center; font-size: 13px; color: var(--p-ink3); }
+.s1 .rd { padding: 4px 28px 0 34px; font: 19px/1.62 var(--p-read); color: var(--p-readc, var(--p-ink)); }
+.s1 .rd .sec { font: 600 14px var(--p-ui); color: var(--p-ink); margin: 6px 0 10px; display: flex; gap: 10px; }
+.s1 .rd .sec .n { font-family: var(--p-num); font-weight: 500; color: var(--p-acc); }
+.s1 .rd p { margin: 0 0 16px; position: relative; }
+.s1 .rd p.cur::before { content: ""; position: absolute; left: -16px; top: 6px; bottom: 6px; width: 2px; background: var(--p-acc); border-radius: 1px; }
+.s1 .rd .s.cur { background: var(--p-wash); border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.s1 .rd .w.on { box-shadow: inset 0 -2px 0 var(--p-acc); }
+.s1 .rd .cite { font: 11.5px var(--p-ui); color: var(--p-skip); border: 1px dashed var(--p-skip); border-radius: 99px; padding: 0 7px; vertical-align: 2px; white-space: nowrap; }
+.s1 .rd pre { font: 13px/1.6 var(--p-num); color: var(--p-ink2); margin: 0 0 6px; padding: 0 0 0 14px; border-left: 2px solid var(--p-rule); white-space: pre; overflow: hidden; }
+.s1 .rd .say { font: 12px var(--p-ui); color: var(--p-ink3); margin: 0 0 18px; }
+.s1 .rd figure { margin: 0 0 14px; }
+.s1 .rd figcaption { font: 13.5px/1.5 var(--p-ui); color: var(--p-ink2); margin-top: 6px; }
+.s1 .rd figcaption b { font-weight: 600; color: var(--p-ink); }
+.s1 .fig { stroke: var(--p-ink3); }
+.s1 .fig .ln { stroke: var(--p-acc); }
+.s1 .rdock { padding: 8px 24px 32px; border-top: 1px solid var(--p-rule); }
+.s1 .scrub { position: relative; height: 3px; background: var(--p-rule); border-radius: 2px; margin: 6px 0 6px; }
+.s1 .scrub i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--p-acc); border-radius: 2px; }
+.s1 .scrub u { position: absolute; top: -2px; width: 2px; height: 7px; background: var(--p-bg); }
+.s1 .times { display: flex; justify-content: space-between; font: 11.5px var(--p-num); color: var(--p-ink3); }
+.s1 .ctrl { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.s1 .ctrl .pl { width: 58px; height: 58px; border-radius: 99px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; }
+.s1 .chip { font: 500 13.5px var(--p-num); color: var(--p-ink); }
+.s1 .fp { padding: 0 28px; display: flex; flex-direction: column; height: 100%; }
+.s1 .fp .sect { font: 500 12px var(--p-num); color: var(--p-acc); margin-top: 18px; }
+.s1 .fp .ti { font: 600 24px/1.2 var(--p-read); margin: 10px 0 6px; letter-spacing: -.01em; }
+.s1 .fp .au { font-size: 13px; color: var(--p-ink3); }
+.s1 .fp .now { font: 19px/1.55 var(--p-read); color: var(--p-readc, var(--p-ink)); margin: 34px 0 0; padding-left: 16px; border-left: 2px solid var(--p-acc); }
+.s1 .fp .grow { flex: 1; }
+.s1 .fp .ctrl { margin: 18px 0 0; justify-content: center; gap: 40px; }
+.s1 .fp .ctrl .pl { width: 72px; height: 72px; }
+.s1 .fp .opts { display: flex; justify-content: space-between; margin: 30px 0 46px; font-size: 13px; color: var(--p-ink2); }
+.s1 .fp .opts b { display: block; font: 500 15px var(--p-num); color: var(--p-ink); margin-bottom: 2px; }
+.s1 .fold { display: flex; gap: 14px; align-items: center; padding: 15px 0; margin: 0 24px; border-top: 1px solid var(--p-rule); }
+.s1 .fold:first-of-type { border-top: 0; }
+.s1 .fold svg { color: var(--p-acc); }
+.s1 .fold .t { flex: 1; }
+.s1 .fold b { display: block; font-weight: 500; }
+.s1 .fold span { font: 12px var(--p-num); color: var(--p-ink3); }
+
+/* ---------- 2. Editor calm ---------- */
+.s2 { --p-ui: "JetBrains Mono", ui-monospace, monospace; --p-text: "STIX Two Text", "Times New Roman", serif; --p-math: "STIX Two Text", serif; }
+[data-theme="light"] .s2 { --p-bg: #fafaf8; --p-ink: #1b1b1d; --p-ink2: #4d4d55; --p-ink3: #6b6b73; --p-rule: #e4e4e0; --p-acc: #8f5400; --p-on: #ffffff; --p-wash: #f5ead6; --p-skip: #7c7c84; --p-gut: #a3a3a8; }
+[data-theme="dark"] .s2 { --p-bg: #16171b; --p-ink: #e3e3e6; --p-ink2: #a9a9b2; --p-ink3: #85858f; --p-rule: #26272d; --p-acc: #e8b45a; --p-on: #1b1406; --p-wash: #2c2719; --p-skip: #6c6c75; --p-gut: #55555e; }
+.s2 .scr { font-size: 13px; }
+.s2 .tabs { border-top: 1px solid var(--p-rule); }
+.s2 .tab { font-size: 10px; }
+.s2 .tab.on { color: var(--p-acc); }
+.s2 .path { margin: 10px 22px 20px; font-size: 13px; color: var(--p-ink3); }
+.s2 .path b { color: var(--p-ink); font-weight: 600; font-size: 22px; display: block; margin-top: 4px; letter-spacing: -.02em; }
+.s2 .lbl { font-size: 11px; color: var(--p-ink3); margin: 0 22px 6px; }
+.s2 .lbl::before { content: "// "; }
+.s2 .cmd { display: flex; align-items: center; gap: 12px; padding: 9px 22px; font-size: 13.5px; }
+.s2 .cmd svg { color: var(--p-acc); }
+.s2 .cmd span { margin-left: auto; color: var(--p-ink3); font-size: 11.5px; }
+.s2 .inline { margin: 6px 22px 26px; font-size: 12px; color: var(--p-ink2); }
+.s2 .inline u { text-decoration: none; border-bottom: 1px solid var(--p-rule); margin-right: 12px; padding-bottom: 1px; }
+.s2 .row { display: grid; grid-template-columns: 14px 1fr; gap: 10px; padding: 10px 22px; }
+.s2 .row .dot { color: var(--p-ink3); }
+.s2 .row.on { background: var(--p-wash); }
+.s2 .row.on .dot { color: var(--p-acc); }
+.s2 .row b { display: block; font-family: var(--p-text); font-weight: 400; font-size: 16px; line-height: 1.3; }
+.s2 .row span { font-size: 11.5px; color: var(--p-ink3); }
+.s2 .row.on span { color: var(--p-acc); }
+.s2 .mp { display: flex; align-items: center; gap: 10px; padding: 9px 22px; border-top: 1px solid var(--p-rule); font-size: 11.5px; color: var(--p-ink2); }
+.s2 .mp .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s2 .mp .st { color: var(--p-acc); }
+.s2 .pp { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--p-acc); color: var(--p-acc); display: grid; place-items: center; }
+.s2 .bar { display: flex; align-items: center; gap: 10px; padding: 4px 16px 8px; font-size: 11.5px; color: var(--p-ink3); border-bottom: 1px solid var(--p-rule); }
+.s2 .bar .t { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s2 .rd { font: 16.5px/1.55 var(--p-text); padding-top: 8px; }
+.s2 .ln { display: grid; grid-template-columns: 36px 1fr; padding: 2px 20px 2px 0; }
+.s2 .ln > .g { font: 11px/26px var(--p-ui); color: var(--p-gut); text-align: right; padding-right: 12px; }
+.s2 .ln.cur { background: var(--p-wash); }
+.s2 .ln.cur > .g { color: var(--p-acc); }
+.s2 .ln.gap { height: 10px; }
+.s2 .ln .h { font: 600 13px/26px var(--p-ui); }
+.s2 .ln .h .n { color: var(--p-acc); margin-right: 8px; }
+.s2 .w.on { box-shadow: inset 0 -2px 0 var(--p-acc); }
+.s2 .cite { font: 11px var(--p-ui); color: var(--p-skip); text-decoration: line-through; text-decoration-thickness: 1px; }
+.s2 pre { margin: 0; font: 12px/1.65 var(--p-ui); color: var(--p-ink2); white-space: pre; overflow: hidden; }
+.s2 pre .k { color: var(--p-acc); }
+.s2 .say { font: 11px var(--p-ui); color: var(--p-ink3); }
+.s2 figcaption { font: 14px/1.45 var(--p-text); color: var(--p-ink2); }
+.s2 figcaption b { color: var(--p-ink); }
+.s2 .fig { stroke: var(--p-ink3); }
+.s2 .fig .lnp { stroke: var(--p-acc); }
+.s2 .status2 { display: flex; gap: 14px; align-items: center; padding: 8px 18px 32px; border-top: 1px solid var(--p-rule); font-size: 11.5px; color: var(--p-ink2); }
+.s2 .status2 .acc { color: var(--p-acc); }
+.s2 .status2 .grow { flex: 1; white-space: nowrap; overflow: hidden; }
+.s2 .fp { padding: 14px 22px 0; display: flex; flex-direction: column; height: 100%; }
+.s2 .fp .meta { font-size: 11.5px; color: var(--p-ink3); }
+.s2 .fp .ti { font: 22px/1.25 var(--p-text); margin: 8px 0 6px; }
+.s2 .fp .now { margin: 26px -22px 0; padding: 12px 22px; background: var(--p-wash); font: 17px/1.5 var(--p-text); }
+.s2 .fp .now .g { font: 11px var(--p-ui); color: var(--p-acc); display: block; margin-bottom: 4px; }
+.s2 .fp .grow { flex: 1; }
+.s2 .prog { font-size: 11.5px; color: var(--p-ink3); }
+.s2 .prog .track { display: flex; gap: 3px; margin: 8px 0; }
+.s2 .prog .track i { height: 4px; flex: 1; background: var(--p-rule); }
+.s2 .prog .track i.d { background: var(--p-acc); }
+.s2 .fp .ctrl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 18px 0 0; }
+.s2 .fp .ctrl button { height: 52px; border: 1px solid var(--p-rule); border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: var(--p-ink2); }
+.s2 .fp .ctrl .pl { border-color: var(--p-acc); color: var(--p-acc); font-weight: 600; }
+.s2 .kv { margin: 18px 0 44px; font-size: 12.5px; }
+.s2 .kv div { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--p-rule); }
+.s2 .kv span { color: var(--p-ink3); }
+.s2 .tree { font-size: 13px; }
+.s2 .tree div { display: flex; gap: 8px; padding: 7px 22px; }
+.s2 .tree .c { padding-left: 46px; font-family: var(--p-text); font-size: 15px; color: var(--p-ink2); }
+.s2 .tree .n { margin-left: auto; color: var(--p-ink3); font-size: 11.5px; }
+.s2 .tree .op { color: var(--p-acc); }
+
+/* ---------- 3. Swiss, ink only ---------- */
+.s3 { --p-ui: "Hanken Grotesk", system-ui, sans-serif; --p-math: "Hanken Grotesk", system-ui, sans-serif; }
+[data-theme="light"] .s3 { --p-bg: #ffffff; --p-ink: #111111; --p-ink2: #444444; --p-ink3: #6b6b6b; --p-rule: #e6e6e6; --p-hard: #111111; --p-hl: #ffe94d; --p-hlink: #111111; --p-play: #111111; --p-playi: #ffe94d; --p-skip: #767676; }
+[data-theme="dark"] .s3 { --p-bg: #0d0d0d; --p-ink: #f2f2f2; --p-ink2: #b5b5b5; --p-ink3: #8f8f8f; --p-rule: #262626; --p-hard: #f2f2f2; --p-hl: #3b3510; --p-hlink: #f2f2f2; --p-play: #f5e04a; --p-playi: #111111; --p-skip: #6e6e6e; }
+.s3 .scr { font-feature-settings: "tnum" 1; }
+.s3 .tabs { border-top: 1px solid var(--p-hard); }
+.s3 .tab { font-size: 11px; font-weight: 600; }
+.s3 .h1 { font: 700 40px/1 var(--p-ui); letter-spacing: -.035em; margin: 12px 20px 22px; }
+.s3 .lbl { font: 600 11px var(--p-ui); text-transform: uppercase; letter-spacing: .08em; margin: 0 20px; padding: 8px 0; border-top: 1px solid var(--p-hard); display: flex; justify-content: space-between; }
+.s3 .lbl span { color: var(--p-ink3); }
+.s3 .src { display: grid; grid-template-columns: 1fr 1fr; margin: 0 20px; }
+.s3 .src div { padding: 12px 0 16px; border-top: 1px solid var(--p-rule); }
+.s3 .src div:nth-child(odd) { padding-right: 12px; }
+.s3 .src div:nth-child(even) { padding-left: 12px; border-left: 1px solid var(--p-rule); }
+.s3 .src small { display: block; font-size: 11px; color: var(--p-ink3); margin-bottom: 14px; }
+.s3 .src b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.s3 .more { margin: 0 20px 26px; padding: 10px 0; border-top: 1px solid var(--p-rule); font-size: 13px; color: var(--p-ink2); display: flex; gap: 18px; }
+.s3 .row { display: grid; grid-template-columns: 1fr auto; gap: 14px; padding: 12px 0; margin: 0 20px; border-top: 1px solid var(--p-rule); align-items: baseline; }
+.s3 .row b { font-weight: 600; font-size: 15.5px; line-height: 1.25; }
+.s3 .row small { display: block; font-size: 12px; color: var(--p-ink3); margin-top: 3px; }
+.s3 .row .tm { font: 600 20px var(--p-ui); letter-spacing: -.02em; }
+.s3 .row.on small::before { content: "Playing · "; font-weight: 600; color: var(--p-ink); }
+.s3 .mp { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--p-hard); }
+.s3 .mp .t { flex: 1; min-width: 0; }
+.s3 .mp b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s3 .mp small { font-size: 12px; color: var(--p-ink3); }
+.s3 .pp { width: 40px; height: 40px; border-radius: 99px; background: var(--p-play); color: var(--p-playi); display: grid; place-items: center; }
+.s3 .bar { display: flex; align-items: center; gap: 10px; padding: 4px 16px 10px; font-size: 12px; font-weight: 600; }
+.s3 .bar .t { flex: 1; text-align: center; }
+.s3 .rd { padding: 2px 22px 0 0; font: 18px/1.55 var(--p-ui); }
+.s3 .rd .gr { display: grid; grid-template-columns: 52px minmax(0, 1fr); }
+.s3 .rd .gr > .n { font: 600 13px/28px var(--p-ui); text-align: right; padding-right: 14px; color: var(--p-ink3); }
+.s3 .rd .gr > .n.on { color: var(--p-ink); }
+.s3 .rd .sec { font: 700 18px/28px var(--p-ui); letter-spacing: -.01em; }
+.s3 .rd p { margin: 0 0 14px; }
+.s3 .rd .s.cur { background: var(--p-hl); color: var(--p-hlink); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.s3 .rd .w.on { box-shadow: inset 0 -2px 0 var(--p-hlink); }
+[data-theme="dark"] .s3 .rd .w.on { box-shadow: inset 0 -2px 0 var(--p-play); }
+.s3 .rd .cite { font-size: 12px; color: var(--p-skip); text-decoration: line-through; }
+.s3 .rd pre { font: 12.5px/1.6 ui-monospace, "SF Mono", Menlo, monospace; margin: 0 0 6px; padding: 10px 0; border-top: 1px solid var(--p-hard); border-bottom: 1px solid var(--p-rule); white-space: pre; overflow: hidden; color: var(--p-ink2); }
+.s3 .rd .say { font-size: 12px; color: var(--p-ink3); margin: 0 0 16px; }
+.s3 .rd figcaption { font-size: 13.5px; line-height: 1.45; color: var(--p-ink2); margin-top: 6px; }
+.s3 .rd figcaption b { color: var(--p-ink); }
+.s3 .fig { stroke: var(--p-ink3); }
+.s3 .fig .lnp { stroke: var(--p-ink); stroke-width: 2; }
+.s3 .rdock { border-top: 1px solid var(--p-hard); padding: 10px 20px 32px; }
+.s3 .rdock .top3 { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+.s3 .rdock .top3 span:last-child { color: var(--p-ink3); }
+.s3 .rdock .trk { height: 2px; background: var(--p-rule); margin: 8px 0 12px; position: relative; }
+.s3 .rdock .trk i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--p-hard); }
+.s3 .ctrl { display: flex; align-items: center; justify-content: space-between; }
+.s3 .ctrl .spd { font-size: 20px; font-weight: 700; letter-spacing: -.02em; width: 60px; }
+.s3 .ctrl .pl { width: 60px; height: 60px; border-radius: 99px; background: var(--p-play); color: var(--p-playi); display: grid; place-items: center; }
+.s3 .fp { padding: 0 20px; display: flex; flex-direction: column; height: 100%; }
+.s3 .fp .big { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--p-hard); margin-top: 10px; }
+.s3 .fp .big div { padding: 10px 0 14px; }
+.s3 .fp .big div + div { border-left: 1px solid var(--p-rule); padding-left: 14px; }
+.s3 .fp .big small { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--p-ink3); }
+.s3 .fp .big b { font-size: 46px; font-weight: 700; letter-spacing: -.045em; line-height: 1.05; }
+.s3 .fp .ti { font: 700 22px/1.15 var(--p-ui); letter-spacing: -.02em; margin: 14px 0 6px; }
+.s3 .fp .au { font-size: 13px; color: var(--p-ink3); }
+.s3 .fp .now { margin-top: 24px; font-size: 18px; line-height: 1.5; }
+.s3 .fp .now span { background: var(--p-hl); color: var(--p-hlink); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.s3 .fp .grow { flex: 1; }
+.s3 .fp .ctrl { justify-content: center; gap: 44px; margin-top: 14px; }
+.s3 .fp .ctrl .pl { width: 76px; height: 76px; }
+.s3 .fp .voice { display: flex; justify-content: space-between; border-top: 1px solid var(--p-rule); margin: 24px 0 44px; padding-top: 10px; font-size: 13px; }
+.s3 .fp .voice span { color: var(--p-ink3); }
+.s3 .fold { display: grid; grid-template-columns: 64px 1fr; gap: 6px; padding: 12px 0; margin: 0 20px; border-top: 1px solid var(--p-rule); align-items: baseline; }
+.s3 .fold .c { font-size: 32px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.s3 .fold b { font-size: 16px; font-weight: 600; display: block; }
+.s3 .fold small { font-size: 12px; color: var(--p-ink3); }
+
+/* ---------- 4. Paper-native ---------- */
+.s4 { --p-ui: -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; --p-page: "Tinos", "Times New Roman", Times, serif; --p-math: "Tinos", "Times New Roman", serif; }
+[data-theme="light"] .s4 { --p-bg: #fdfdfb; --p-desk: #ebebe8; --p-ink: #1c1d1f; --p-ink2: #4f5257; --p-ink3: #6c6f75; --p-rule: #e3e3e0; --p-acc: #1c1d1f; --p-on: #ffffff; --p-wash: #d8e4ef; --p-mark: #2c4a66; --p-skip: #7d8086; --p-text: rgba(28,29,31,.28); --p-pill: #1c1d1f; --p-pillink: #f5f5f3; }
+[data-theme="dark"] .s4 { --p-bg: #1a1b1d; --p-desk: #0f1011; --p-ink: #d9dadc; --p-ink2: #a4a7ad; --p-ink3: #868990; --p-rule: #2a2c2f; --p-acc: #e6e6e6; --p-on: #1a1b1d; --p-wash: #2b3a4b; --p-mark: #9cc0e0; --p-skip: #6b6e74; --p-text: rgba(217,218,220,.22); --p-pill: #e6e6e6; --p-pillink: #1a1b1d; }
+.s4 .tabs { height: 78px; }
+.s4 .tab { font-size: 10px; }
+.s4 .hd { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px 12px; font-size: 13px; color: var(--p-ink3); }
+.s4 .hd b { font-size: 17px; color: var(--p-ink); font-weight: 600; }
+.s4 .addrow { display: flex; gap: 6px; padding: 0 20px 18px; }
+.s4 .addrow span { font-size: 12.5px; padding: 6px 11px; border-radius: 99px; background: var(--p-desk); color: var(--p-ink2); }
+.s4 .pg { background: var(--p-bg); box-shadow: 0 0 0 1px var(--p-rule), 0 1px 3px rgba(0,0,0,.06); position: relative; overflow: hidden; }
+.s4 .desk { background: var(--p-desk); }
+.s4 .pg .tl { position: absolute; left: 12%; right: 12%; height: 5%; background: var(--p-text); border-radius: 1px; }
+.s4 .pg .tx { position: absolute; background: repeating-linear-gradient(var(--p-text) 0 1.6px, transparent 1.6px 5px); }
+.s4 .pg .hl { position: absolute; background: var(--p-wash); mix-blend-mode: normal; }
+.s4 .resume { padding: 0 20px; display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: end; }
+.s4 .resume .pg { width: 132px; height: 171px; }
+.s4 .resume b { font: 600 15px/1.3 var(--p-ui); display: block; }
+.s4 .resume small { display: block; font-size: 12px; color: var(--p-ink3); margin: 4px 0 10px; }
+.s4 .pillbtn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border-radius: 99px; background: var(--p-pill); color: var(--p-pillink); font-size: 12.5px; font-weight: 600; }
+.s4 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 12px; padding: 26px 20px 0; }
+.s4 .grid .pg { width: 100%; aspect-ratio: 8.5 / 11; }
+.s4 .grid b { display: block; font: 500 11.5px/1.3 var(--p-ui); margin-top: 7px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.s4 .grid small { font-size: 10.5px; color: var(--p-ink3); }
+.s4 .rhead { display: flex; justify-content: space-between; align-items: center; padding: 2px 18px 6px; font-size: 12px; color: var(--p-ink3); }
+.s4 .sheet { margin: 0 10px; background: var(--p-bg); box-shadow: 0 0 0 1px var(--p-rule); padding: 18px 20px 0; height: 100%; font: 15.5px/1.42 var(--p-page); text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.s4 .sheet .run { display: flex; justify-content: space-between; font: 9.5px var(--p-page); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink3); margin-bottom: 14px; }
+.s4 .sheet h4 { font: 700 15.5px var(--p-page); margin: 4px 0 6px; text-align: left; }
+.s4 .sheet h5 { font: italic 700 14.5px var(--p-page); margin: 10px 0 4px; text-align: left; }
+.s4 .sheet p { margin: 0 0 6px; text-indent: 1.2em; }
+.s4 .sheet p.ni { text-indent: 0; }
+.s4 .s.cur { background: var(--p-wash); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.s4 .w.on { box-shadow: inset 0 -2px 0 var(--p-mark); }
+.s4 .cite { color: var(--p-skip); text-decoration: line-through; text-decoration-color: var(--p-skip); }
+.s4 pre { font: 11px/1.45 "Courier New", Courier, monospace; margin: 8px 0; padding: 6px 0; border-top: .5px solid var(--p-ink3); border-bottom: .5px solid var(--p-ink3); text-align: left; white-space: pre; overflow: hidden; color: var(--p-ink2); }
+.s4 pre b { font-weight: 700; color: var(--p-ink); }
+.s4 figcaption { font-size: 12.5px; line-height: 1.35; text-align: left; color: var(--p-ink2); margin-top: 4px; }
+.s4 .fig { stroke: var(--p-ink3); }
+.s4 .fig .lnp { stroke: var(--p-ink); }
+.s4 .float { position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; height: 48px; padding: 0 8px 0 18px; border-radius: 99px; background: var(--p-pill); color: var(--p-pillink); font-size: 12.5px; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.18); z-index: 5; }
+.s4 .float .pl { width: 34px; height: 34px; border-radius: 99px; background: var(--p-pillink); color: var(--p-pill); display: grid; place-items: center; }
+.s4 .float .dim { opacity: .65; }
+.s4 .fp { display: flex; flex-direction: column; height: 100%; }
+.s4 .fp .over { flex: 1; display: grid; place-items: center; padding: 6px 0 0; }
+.s4 .fp .over .pg { width: 260px; height: 336px; }
+.s4 .fp .info { padding: 18px 26px 0; }
+.s4 .fp .info small { font-size: 12px; color: var(--p-ink3); }
+.s4 .fp .info b { display: block; font: 600 16px/1.3 var(--p-ui); margin: 3px 0 0; }
+.s4 .fp .line { margin: 14px 26px 0; font: 16px/1.45 var(--p-page); }
+.s4 .fp .line span { background: var(--p-wash); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.s4 .fp .ctl { display: flex; align-items: center; justify-content: space-between; margin: 20px 26px 0; }
+.s4 .fp .ctl .pl { width: 62px; height: 62px; border-radius: 99px; background: var(--p-pill); color: var(--p-pillink); display: grid; place-items: center; }
+.s4 .fp .ctl .tx2 { font-size: 13px; color: var(--p-ink2); width: 70px; }
+.s4 .fp .ctl .tx2:last-child { text-align: right; }
+.s4 .fp .ctl .tx2 b { display: block; color: var(--p-ink); font-size: 15px; }
+.s4 .fp .pgs { display: flex; gap: 3px; margin: 18px 26px 40px; }
+.s4 .fp .pgs i { flex: 1; height: 3px; background: var(--p-rule); border-radius: 2px; }
+.s4 .fp .pgs i.d { background: var(--p-ink); }
+.s4 .stacks { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 18px; padding: 8px 22px 0; }
+.s4 .stack { position: relative; height: 150px; }
+.s4 .stack .pg { position: absolute; width: 96px; height: 124px; }
+.s4 .stack b { position: absolute; left: 0; right: 0; top: 136px; font: 600 13px/1.3 var(--p-ui); }
+.s4 .stack small { display: block; font-weight: 400; font-size: 11.5px; color: var(--p-ink3); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <b>Reader style options</b>
+    <nav><a href="#s1">1 Reading room</a><a href="#s2">2 Editor calm</a><a href="#s3">3 Swiss</a><a href="#s4">4 Paper-native</a><a href="#pick">Pick</a></nav>
+    <div class="seg" role="group" aria-label="Theme"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <p class="kicker">Style comparison · for a technical audience</p>
+    <h1>Four ways to dress the same reader</h1>
+    <p class="lead">Each option shows the same four screens with the same content: home, the reading view with the sentence being read highlighted, the full player and the library. Only the style changes. The switch at the top changes every phone between light and dark.</p>
+    <p class="small">The sample paper, its authors, results, citation and algorithm are made up for this page, as are the library titles and the voice name. Contrast ratios are WCAG 2.x, measured against each option's background unless noted.</p>
+  </section>
+  <div id="opts"></div>
+  <section class="verdict" id="pick">
+    <p class="kicker">Recommendation</p>
+    <h2>Editor calm, with one idea from Paper-native</h2>
+    <p>For researchers, engineers and grad students, I'd pick option 2. Its numbered lines make a paper feel addressable: you can see where you are, say "sentence 14" in a note, and the current-line band reads at a glance without colouring the text. The serif text face sets equations and figure captions properly, and code blocks sit in the same monospace as the interface, so they look native rather than pasted in. It uses one accent, and it has the fewest surfaces of the four.</p>
+    <p>Its risk is that the monospace interface can feel like a developer tool to people outside computing. I'd soften that by keeping the monospace for labels, times and code only, and by setting titles in the serif as shown. I'd also borrow the page overview from option 4 for the full player, so people who think in pages can still see where the sentence sits on the original layout.</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+const P = {
+  home: '<path d="M4 10.5 12 4l8 6.5V19.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  compass: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  library: '<path d="M5 4.5h3v15H5zM10.5 4.5h3v15h-3zM15.8 5.6l2.8-.8 3.2 14.4-2.8.8z"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  upload: '<path d="M12 15V4.5M7.5 9 12 4.5 16.5 9M5 14.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4.5"/>',
+  scan: '<path d="M4 8.5V5a1 1 0 0 1 1-1h3.5M15.5 4H19a1 1 0 0 1 1 1v3.5M20 15.5V19a1 1 0 0 1-1 1h-3.5M8.5 20H5a1 1 0 0 1-1-1v-3.5M8 9h8M8 12h8M8 15h5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7.5 8 5.5 8-5.5"/>',
+  play: '<path d="M8 5.6v12.8a.9.9 0 0 0 1.4.8l10-6.4a.9.9 0 0 0 0-1.6l-10-6.4A.9.9 0 0 0 8 5.6z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z" fill="currentColor" stroke="none"/>',
+  prev: '<path d="M6 5.5v13"/><path d="M18 6.4v11.2a.6.6 0 0 1-.9.5L9 12.5a.6.6 0 0 1 0-1l8.1-5.6a.6.6 0 0 1 .9.5z" fill="currentColor" stroke="none"/>',
+  next: '<path d="M18 5.5v13"/><path d="M6 6.4v11.2a.6.6 0 0 0 .9.5l8.1-5.6a.6.6 0 0 0 0-1L6.9 5.9a.6.6 0 0 0-.9.5z" fill="currentColor" stroke="none"/>',
+  chevD: '<path d="m5 9 7 7 7-7"/>', chevL: '<path d="m15 5-7 7 7 7"/>', chevR: '<path d="m9 5 7 7-7 7"/>',
+  list: '<path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/>',
+  type: '<path d="M3.5 18 8.5 6l5 12M5.2 14h6.6M15.5 13a2.5 2.5 0 0 1 5 0v5M20.5 15.2c-3.2-.4-5 .4-5 1.6 0 .8.7 1.4 1.8 1.4 1.8 0 3.2-1.2 3.2-3"/>',
+  folder: '<path d="M3.5 7a1 1 0 0 1 1-1h4.6l2 2h8.4a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  dots: '<circle cx="12" cy="5.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor"/>',
+  note: '<path d="M7 4h10v16l-5-3.5L7 20z"/>'
+};
+const ic = (n, c = "ico") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+
+/* ---------- Shared sample content (made up) ---------- */
+const C = {
+  title: "Routed sparse attention for long-document retrieval",
+  short: "Routed sparse attention",
+  authors: "K. Adeyemi, L. Moreau and S. Tan",
+  sec: "2.1 Routing",
+  docs: [
+    ["Routed sparse attention for long-document retrieval", "§2.1 Routing", "18:04", "PDF"],
+    ["Calibration of small language models under distribution shift", "Not started", "31:20", "arXiv link"],
+    ["Lecture 7 notes: convex duality", "§3 Strong duality", "12:45", "Scan"],
+    ["Profiling GPU kernels: a field guide", "§1 Introduction", "44:10", "PDF"]
+  ],
+  folders: [["Thesis: related work", 14, "6 h 10 min"], ["Reading group, week 9", 3, "1 h 25 min"], ["Systems", 8, "4 h 02 min"], ["To read", 21, "9 h 40 min"]],
+  voice: "Theo", voiceDesc: "British English", speed: "1.6"
+};
+const S0 = "Each query attends only to the blocks a small router selects, instead of to every token in the document.";
+const S1w = "Given queries Q and keys K, the router scores each block b and keeps the top k blocks for every query.".split(" ");
+const CUR_W = 13;
+const s1 = () => S1w.map((w, i) => {
+  const t = w === "Q" || w === "K" || w === "b" || w === "k" ? `<span class="eq"><i>${w}</i></span>` : w.replace(/^(Q|K|b|k)([,.])$/, '<span class="eq"><i>$1</i></span>$2');
+  return `<span class="w${i === CUR_W ? " on" : ""}">${t}</span>`;
+}).join(" ");
+const EQ = `<span class="eq">softmax(<i>QK</i><sub><i>b</i></sub><sup>⊤</sup>/√<i>d</i>)&#8202;<i>V</i><sub><i>b</i></sub></span>`;
+const S2 = (cite) => `Attention is then computed as usual within the kept blocks ${cite}, ${EQ}, where <span class="eq"><i>d</i></span> is the head dimension.`;
+const S3 = "Algorithm 1 gives the full procedure.";
+const CODE = (k) => `${k("for")} q ${k("in")} queries:
+    scores = router(q, blocks)
+    keep = topk(scores, k=8)
+    out[q] = attend(q, blocks[keep])`;
+const SAY = "Code isn't read line by line. The voice says “Algorithm 1, four lines.”";
+const CAP = "Recall at 10 against document length. Routing keeps recall above 0.9 up to 64k tokens.";
+const S5 = `With <span class="eq"><i>k</i> = 8</span> and blocks of 256 tokens, each query reads 2,048 tokens regardless of document length.`;
+const FIG = (w = 300, h = 92) => `<svg class="fig" viewBox="0 0 300 92" width="${w}" height="${h}" fill="none" stroke-width="1"><path d="M22 6v72h270"/><path d="M22 78h0M80 78v3M138 78v3M196 78v3M254 78v3"/><path class="ln lnp" d="M24 14 80 16 138 18 196 22 254 27 290 31" stroke-width="1.8"/><path d="M24 15 80 26 138 42 196 58 254 70 290 75" stroke-dasharray="3 3"/></svg>`;
+
+const statusBar = () => `<div class="island"></div><div class="status"><span>9:41</span><span>
+  <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+  <svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/></svg></span></div>`;
+const phone = (cls, inner) => `<div class="phone ${cls}"><div class="scr">${statusBar()}${inner}<i class="homebar"></i></div></div>`;
+const tabs = (on, labels = ["Home", "Discover", "Add", "Library", "Settings"], icons = ["home", "compass", "plus", "library", "sliders"]) =>
+  `<nav class="tabs">${labels.map((l, i) => `<span class="tab ${l === on ? "on" : ""}">${ic(icons[i])}${l}</span>`).join("")}</nav>`;
+
+/* ---------- 1. Reading room, refined ---------- */
+const O1 = {
+  home: () => `<div class="body"><div class="h1">Listen</div>
+    <div class="lbl">Add</div>
+    <div class="src">${[["upload", "Upload a PDF", "PDF, Word, EPUB"], ["scan", "Scan pages", "Camera"], ["link", "Paste a link", "arXiv, DOI, web"], ["mail", "Forward email", "Newsletters"]].map(([i, b, s]) => `<div>${ic(i)}<span><b>${b}</b><span>${s}</span></span></div>`).join("")}</div>
+    <div class="more"><span>Paste text</span><span>Zotero</span><span>Google Drive</span><span>More</span></div>
+    <div class="lbl">Continue listening</div>
+    ${C.docs.map((d, i) => `<div class="row ${i === 0 ? "on" : ""}"><i class="mark"></i><div><b>${d[0]}</b><span>${i === 0 ? "Playing · " : ""}${d[1]} · ${d[2]} left</span></div></div>`).join("")}</div>
+    <div class="mp"><div class="t"><b>${C.short}</b><span>§2.1 Routing · 18:04 left</span></div>${ic("prev")}<span class="pp">${ic("pause", "ico-s")}</span></div>${tabs("Home")}`,
+  reader: () => `<div class="bar">${ic("chevD")}<span class="t">${C.short}</span>${ic("list")}${ic("type")}</div>
+    <div class="body"><div class="rd">
+      <div class="sec"><span class="n">2.1</span>Routing</div>
+      <p class="cur">${S0} <span class="s cur">${s1()}</span> ${S2('<span class="cite">Arora & Lin, 2023</span>')} ${S3}</p>
+      <pre>${CODE(x => x)}</pre><div class="say">${SAY}</div>
+      <figure>${FIG()}<figcaption><b>Figure 2.</b> ${CAP}</figcaption></figure>
+      <p>${S5}</p></div></div>
+    <div class="rdock"><div class="scrub"><i style="width:41%"></i><u style="left:12%"></u><u style="left:30%"></u><u style="left:62%"></u><u style="left:80%"></u></div>
+      <div class="times"><span>12:31</span><span>§2.1 Routing</span><span>−18:04</span></div>
+      <div class="ctrl"><span class="chip">1.6×</span>${ic("prev")}<span class="pl">${ic("pause")}</span>${ic("next")}${ic("note")}</div></div>`,
+  player: () => `<div class="bar">${ic("chevD")}<span class="t">Now playing</span>${ic("dots")}</div>
+    <div class="body"><div class="fp"><div class="sect">§2.1 Routing · 12:31 of 30:35</div><div class="ti">${C.title}</div><div class="au">${C.authors}</div>
+      <div class="now">Given queries <span class="eq"><i>Q</i></span> and keys <span class="eq"><i>K</i></span>, the router scores each block and keeps the top <span class="eq"><i>k</i></span> blocks for every query.</div>
+      <div class="grow"></div>
+      <div class="scrub"><i style="width:41%"></i><u style="left:12%"></u><u style="left:30%"></u><u style="left:62%"></u><u style="left:80%"></u></div>
+      <div class="times"><span>12:31</span><span>−18:04</span></div>
+      <div class="ctrl">${ic("prev")}<span class="pl">${ic("pause")}</span>${ic("next")}</div>
+      <div class="opts"><div><b>1.6×</b>Speed</div><div><b>${C.voice}</b>${C.voiceDesc}</div><div><b>8</b>Sections</div><div><b>Off</b>Sleep</div></div></div></div>`,
+  library: () => `<div class="body"><div class="h1">Library</div><div class="lbl">Folders</div>
+    ${C.folders.map(f => `<div class="fold">${ic("folder")}<div class="t"><b>${f[0]}</b><span>${f[1]} items · ${f[2]}</span></div>${ic("chevR", "ico-s")}</div>`).join("")}
+    <div class="lbl" style="margin-top:22px">Recent</div>
+    ${C.docs.slice(0, 2).map((d, i) => `<div class="row ${i === 0 ? "on" : ""}"><i class="mark"></i><div><b>${d[0]}</b><span>${d[3]} · ${d[2]}</span></div></div>`).join("")}</div>
+    <div class="mp"><div class="t"><b>${C.short}</b><span>§2.1 Routing · 18:04 left</span></div>${ic("prev")}<span class="pp">${ic("pause", "ico-s")}</span></div>${tabs("Library")}`
+};
+
+/* ---------- 2. Editor calm ---------- */
+const O2 = {
+  home: () => `<div class="body"><div class="path">~/library<b>Home</b></div>
+    <div class="lbl">add</div>
+    ${[["upload", "Upload PDF", "pdf docx epub"], ["scan", "Scan pages", "camera"], ["link", "Paste link", "arxiv doi url"], ["mail", "Forward email", "inbox"]].map(([i, b, s]) => `<div class="cmd">${ic(i, "ico-s")}${b}<span>${s}</span></div>`).join("")}
+    <div class="inline"><u>paste text</u><u>zotero</u><u>drive</u><u>more</u></div>
+    <div class="lbl">continue</div>
+    ${C.docs.map((d, i) => `<div class="row ${i === 0 ? "on" : ""}"><span class="dot">${i === 0 ? "▸" : "·"}</span><div><b>${d[0]}</b><span>${d[1].replace("§", "§ ")}  ${d[2]} left</span></div></div>`).join("")}</div>
+    <div class="mp"><span class="st">▸ playing</span><span class="t">${C.short} · §2.1 · 18:04</span><span class="pp">${ic("pause", "ico-s")}</span></div>${tabs("Home", ["home", "discover", "add", "library", "settings"])}`,
+  reader: () => {
+    const L = (g, html, cls = "") => `<div class="ln ${cls}"><span class="g">${g}</span><div>${html}</div></div>`;
+    return `<div class="bar">${ic("chevL", "ico-s")}<span class="t">routed-sparse-attention.pdf : §2.1</span>${ic("list", "ico-s")}</div>
+    <div class="body"><div class="rd">
+      ${L("", '<span class="h"><span class="n">2.1</span>Routing</span>')}
+      ${L(13, S0)}
+      ${L(14, s1(), "cur")}
+      ${L(15, S2('<span class="cite">[Arora & Lin, 2023]</span>'))}
+      ${L(16, S3)}
+      ${L("", `<pre>${CODE(x => `<span class="k">${x}</span>`)}</pre><div class="say">${SAY}</div>`)}
+      ${L("", `${FIG(290, 88)}<figcaption><b>Figure 2.</b> ${CAP}</figcaption>`)}
+      ${L(17, S5)}
+    </div></div>
+    <div class="status2"><span class="acc">▸ 1.60×</span><span class="grow">§2.1 · s14 · 12:31</span>${ic("prev", "ico-s")}<span class="pp" style="width:30px;height:30px;border-radius:6px;border:1px solid var(--p-acc);color:var(--p-acc);display:grid;place-items:center">${ic("pause", "ico-s")}</span>${ic("next", "ico-s")}</div>`;
+  },
+  player: () => `<div class="bar">${ic("chevD", "ico-s")}<span class="t">now playing</span>${ic("dots", "ico-s")}</div>
+    <div class="body"><div class="fp"><div class="meta">pdf · 14 pages · ${C.authors}</div><div class="ti">${C.title}</div>
+      <div class="now"><span class="g">§2.1 · sentence 14 of 212</span>Given queries <span class="eq"><i>Q</i></span> and keys <span class="eq"><i>K</i></span>, the router scores each block and keeps the top <span class="eq"><i>k</i></span> blocks for every query.</div>
+      <div class="grow"></div>
+      <div class="prog"><div style="display:flex;justify-content:space-between"><span>12:31</span><span>−18:04</span></div><div class="track">${[1, 1, 1, 1, .5, 0, 0, 0].map(x => `<i class="${x === 1 ? "d" : ""}" ${x === .5 ? 'style="background:linear-gradient(90deg,var(--p-acc) 40%,var(--p-rule) 40%)"' : ""}></i>`).join("")}</div><div>abs  1  2  2.1  3  4  5  6</div></div>
+      <div class="ctrl"><button>${ic("prev", "ico-s")}prev</button><button class="pl">${ic("pause", "ico-s")}pause</button><button>next${ic("next", "ico-s")}</button></div>
+      <div class="kv"><div><span>speed</span><b>1.60×</b></div><div><span>voice</span><b>${C.voice.toLowerCase()} · en-GB</b></div><div><span>skip</span><b>citations, refs, code</b></div></div></div></div>`,
+  library: () => `<div class="body"><div class="path">~/library<b>Library</b></div>
+    <div class="lbl">folders</div>
+    <div class="tree">
+      <div><span class="op">▾</span>thesis-related-work/<span class="n">14 · 6:10:00</span></div>
+      <div class="c">Routed sparse attention…</div><div class="c">Calibration of small models…</div>
+      ${C.folders.slice(1).map(f => `<div><span class="op">▸</span>${f[0].toLowerCase().replace(/[:,]/g, "").replace(/ /g, "-")}/<span class="n">${f[1]} · ${f[2].replace(" h ", ":").replace(" min", ":00")}</span></div>`).join("")}
+    </div>
+    <div class="lbl" style="margin-top:22px">recent</div>
+    ${C.docs.slice(0, 2).map((d, i) => `<div class="row ${i === 0 ? "on" : ""}"><span class="dot">${i === 0 ? "▸" : "·"}</span><div><b>${d[0]}</b><span>${d[3].toLowerCase()}  ${d[2]}</span></div></div>`).join("")}</div>
+    <div class="mp"><span class="st">▸ playing</span><span class="t">${C.short} · §2.1 · 18:04</span><span class="pp">${ic("pause", "ico-s")}</span></div>${tabs("library", ["home", "discover", "add", "library", "settings"])}`
+};
+
+/* ---------- 3. Swiss ---------- */
+const O3 = {
+  home: () => `<div class="body"><div class="h1">Home</div>
+    <div class="lbl">Add<span>4 ways</span></div>
+    <div class="src">${[["01", "Upload PDF"], ["02", "Scan pages"], ["03", "Paste link"], ["04", "Forward email"]].map(([n, b]) => `<div><small>${n}</small><b>${b}</b></div>`).join("")}</div>
+    <div class="more"><span>Paste text</span><span>Zotero</span><span>Drive</span><span>More</span></div>
+    <div class="lbl">Continue<span>Time left</span></div>
+    ${C.docs.map((d, i) => `<div class="row ${i === 0 ? "on" : ""}"><div><b>${d[0]}</b><small>${d[1]}</small></div><span class="tm">${d[2]}</span></div>`).join("")}</div>
+    <div class="mp"><div class="t"><b>${C.short}</b><small>§2.1 Routing · 18:04</small></div><span class="pp">${ic("pause", "ico-s")}</span></div>${tabs("Home")}`,
+  reader: () => `<div class="bar">${ic("chevD")}<span class="t">${C.short}</span>${ic("list")}</div>
+    <div class="body"><div class="rd">
+      <div class="gr"><span class="n on">2.1</span><span class="sec">Routing</span></div>
+      <div class="gr"><span class="n"></span><p>${S0} <span class="s cur">${s1()}</span> ${S2('<span class="cite">Arora & Lin, 2023</span>')} ${S3}</p></div>
+      <div class="gr"><span class="n">Alg 1</span><div><pre>${CODE(x => x)}</pre><div class="say">${SAY}</div></div></div>
+      <div class="gr"><span class="n">Fig 2</span><figure style="margin:0 0 14px">${FIG(296, 90)}<figcaption>${CAP}</figcaption></figure></div>
+      <div class="gr"><span class="n"></span><p>${S5}</p></div></div></div>
+    <div class="rdock"><div class="top3"><span>§2.1 Routing</span><span>12:31 / 30:35</span></div><div class="trk"><i style="width:41%"></i></div>
+      <div class="ctrl"><span class="spd">1.6×</span>${ic("prev")}<span class="pl">${ic("pause")}</span>${ic("next")}<span style="width:60px;text-align:right">${ic("note")}</span></div></div>`,
+  player: () => `<div class="bar">${ic("chevD")}<span class="t">Now playing</span>${ic("dots")}</div>
+    <div class="body"><div class="fp">
+      <div class="big"><div><small>Speed</small><b>1.6×</b></div><div><small>Left</small><b>18:04</b></div></div>
+      <div class="ti">${C.title}</div><div class="au">§2.1 Routing · ${C.authors}</div>
+      <div class="now"><span>Given queries <span class="eq"><i>Q</i></span> and keys <span class="eq"><i>K</i></span>, the router scores each block and keeps the top <span class="eq"><i>k</i></span> blocks for every query.</span></div>
+      <div class="grow"></div>
+      <div class="rdock" style="border:0;padding:0"><div class="trk" style="margin-top:0"><i style="width:41%"></i></div></div>
+      <div class="ctrl">${ic("prev")}<span class="pl">${ic("pause")}</span>${ic("next")}</div>
+      <div class="voice"><b>${C.voice}</b><span>${C.voiceDesc} · change</span></div></div></div>`,
+  library: () => `<div class="body"><div class="h1">Library</div><div class="lbl">Folders<span>Items</span></div>
+    ${C.folders.map(f => `<div class="fold"><span class="c">${f[1]}</span><div><b>${f[0]}</b><small>${f[2]}</small></div></div>`).join("")}
+    <div class="lbl" style="margin-top:20px">Recent<span>Length</span></div>
+    ${C.docs.slice(0, 2).map((d, i) => `<div class="row ${i === 0 ? "on" : ""}"><div><b>${d[0]}</b><small>${d[3]}</small></div><span class="tm">${d[2]}</span></div>`).join("")}</div>
+    <div class="mp"><div class="t"><b>${C.short}</b><small>§2.1 Routing · 18:04</small></div><span class="pp">${ic("pause", "ico-s")}</span></div>${tabs("Library")}`
+};
+
+/* ---------- 4. Paper-native ---------- */
+function page(o = {}) {
+  // A miniature page: title, authors, abstract, two text columns, optional highlight band.
+  const hl = o.hl ? `<i class="hl" style="left:${o.hl[0]}%;top:${o.hl[1]}%;width:${o.hl[2]}%;height:${o.hl[3]}%"></i>` : "";
+  const first = o.first !== false;
+  return `<div class="pg" style="${o.style || ""}">${hl}
+    ${first ? `<i class="tl" style="top:7%"></i><i class="tl" style="top:13%;left:30%;right:30%;height:2.4%"></i><i class="tx" style="left:16%;right:16%;top:19%;height:12%"></i>` : ""}
+    <i class="tx" style="left:9%;width:39%;top:${first ? 35 : 8}%;bottom:8%"></i><i class="tx" style="left:52%;width:39%;top:${first ? 35 : 8}%;bottom:8%"></i>
+    ${o.fig ? '<i style="position:absolute;left:51%;width:41%;top:52%;height:20%;background:var(--p-bg);box-shadow:inset 0 0 0 1px var(--p-text)"></i><i style="position:absolute;left:55%;width:33%;top:68%;height:1px;background:var(--p-text)"></i>' : ""}</div>`;
+}
+const O4 = {
+  home: () => `<div class="body"><div class="hd"><b>Home</b>${ic("search", "ico-s")}</div>
+    <div class="addrow"><span>+ PDF</span><span>Scan</span><span>Link</span><span>Email</span><span>Text</span></div>
+    <div class="resume">${page({ fig: true, hl: [9, 47, 39, 3.2] })}<div><small>Continue · §2.1 Routing · page 3</small><b>${C.title}</b><small>18:04 left at 1.6×</small><span class="pillbtn">${ic("pause", "ico-s")}Pause</span></div></div>
+    <div class="grid">${C.docs.slice(1).map((d, i) => `<div>${page({ first: i !== 1 })}<b>${d[0]}</b><small>${d[2]}</small></div>`).join("")}</div></div>
+    ${tabs("Home", ["Home", "Discover", "Add", "Library", "Settings"])}`,
+  reader: () => `<div class="rhead">${ic("chevL", "ico-s")}<span>Page 3 of 14</span>${ic("list", "ico-s")}</div>
+    <div class="body desk"><div class="sheet">
+      <div class="run"><span>Adeyemi, Moreau and Tan</span><span>3</span></div>
+      <h5>2.1 Routing</h5>
+      <p>${S0} <span class="s cur">${s1()}</span> ${S2('<span class="cite">[Arora & Lin, 2023]</span>')} ${S3}</p>
+      <pre><b>Algorithm 1</b> Routed attention
+${CODE(x => x).split("\n").map((l, i) => (i + 1) + ": " + l).join("\n")}</pre>
+      <figure style="margin:8px 0">${FIG(310, 82)}<figcaption>Figure 2: ${CAP}</figcaption></figure>
+      <p>${S5}</p>
+    </div></div>
+    <div class="float">${ic("prev", "ico-s")}<span class="pl">${ic("pause", "ico-s")}</span>${ic("next", "ico-s")}<span class="dim">1.6× · §2.1 · 18:04</span><span style="width:4px"></span></div>`,
+  player: () => `<div class="rhead">${ic("chevD", "ico-s")}<span>Now playing</span>${ic("dots", "ico-s")}</div>
+    <div class="body desk" style="background:var(--p-bg)"><div class="fp">
+      <div class="over">${page({ first: false, fig: true, hl: [9, 30, 39, 4] })}</div>
+      <div class="info"><small>Page 3 of 14 · §2.1 Routing</small><b>${C.title}</b></div>
+      <div class="line"><span>Given queries <span class="eq"><i>Q</i></span> and keys <span class="eq"><i>K</i></span>, the router scores each block and keeps the top <span class="eq"><i>k</i></span> blocks for every query.</span></div>
+      <div class="ctl"><span class="tx2"><b>1.6×</b>Speed</span>${ic("prev")}<span class="pl">${ic("pause")}</span>${ic("next")}<span class="tx2"><b>${C.voice}</b>Voice</span></div>
+      <div class="pgs">${Array.from({ length: 14 }, (_, i) => `<i class="${i < 3 ? "d" : ""}"></i>`).join("")}</div></div></div>`,
+  library: () => `<div class="body"><div class="hd"><b>Folders</b>${ic("plus", "ico-s")}</div>
+    <div class="stacks">${C.folders.map(f => `<div class="stack">${page({ style: "left:16px;top:0", first: false })}${page({ style: "left:8px;top:4px", first: false })}${page({ style: "left:0;top:8px" })}<b>${f[0]}<small>${f[1]} items · ${f[2]}</small></b></div>`).join("")}</div></div>
+    ${tabs("Library", ["Home", "Discover", "Add", "Library", "Settings"])}`
+};
+
+/* ---------- Option metadata ---------- */
+const OPTS = [
+  { id: "s1", n: "Option 1", name: "Reading room, refined", r: O1,
+    idea: "The current direction with the furniture taken out. No cards, no tile boxes and no covers: rows are separated by space and a hairline, and a small green bar marks what's playing. The serif carries the text you hear, the sans carries the controls.",
+    light: [["bg", "#f7f7f4", ""], ["ink", "#18201c", "15.5"], ["ink2", "#4a5650", "7.2"], ["ink3", "#68736d", "4.6"], ["accent", "#1e5a49", "7.5"], ["wash", "#dfece2", "ink 13.7"], ["skip", "#76807b", "3.8"]],
+    dark: [["bg", "#101513", ""], ["read", "#d0d8d3", "12.7"], ["ink2", "#a6b2ac", "8.4"], ["ink3", "#86928c", "5.7"], ["accent", "#86d1b2", "10.3"], ["wash", "#1c362d", "read 8.9"], ["skip", "#67726d", "3.7"]],
+    type: "Source Serif 4 for titles and reading text, Geist for the interface, Geist Mono for times and section numbers.",
+    good: ["Comfortable for an hour of reading; the serif and the wash are easy on the eyes.", "Familiar to people who don't read code.", "Already built out in the main prototype."],
+    weak: ["Least distinctive of the four once the boxes are gone; green and serif is a common study-app look.", "Code blocks and equations sit a little apart from the serif body.", "Three typefaces is one more than a clean system needs."] },
+  { id: "s2", n: "Option 2", name: "Editor calm", r: O2,
+    idea: "A paper typeset in LaTeX, opened in a quiet code editor. Text is set in a STIX serif with numbered sentences in the gutter, the current sentence gets a full-width line band, and the interface is monospace and lowercase. One amber accent, like a cursor.",
+    light: [["bg", "#fafaf8", ""], ["ink", "#1b1b1d", "16.5"], ["ink2", "#4d4d55", "8.0"], ["ink3", "#6b6b73", "5.1"], ["accent", "#8f5400", "5.9"], ["wash", "#f5ead6", "ink 14.4"], ["skip", "#7c7c84", "4.0"]],
+    dark: [["bg", "#16171b", ""], ["ink", "#e3e3e6", "14.0"], ["ink2", "#a9a9b2", "7.7"], ["ink3", "#85858f", "4.9"], ["accent", "#e8b45a", "9.5"], ["wash", "#2c2719", "ink 11.6"], ["skip", "#6c6c75", "3.5"]],
+    type: "STIX Two Text for the paper (a Times-derived face with matching math glyphs), JetBrains Mono for every control, label and code block.",
+    good: ["Sentence numbers give an address for notes and for jumping back.", "Equations, captions and code each look native.", "Fewest surfaces: rules and one band, nothing else."],
+    weak: ["The monospace interface can read as a developer tool to people outside computing.", "Lowercase labels and slashes are a taste that can tip into gimmick if pushed further.", "Amber accent on light needs care: at #8f5400 it passes AA, any lighter fails."] },
+  { id: "s3", n: "Option 3", name: "Swiss, ink only", r: O3,
+    idea: "Black and white, a strict two-column grid and one sans family. Numbers are large and tabular, structure comes from rules and alignment, and section and figure labels hang in the left margin. The only colour is a highlighter yellow for the sentence being read and the play state.",
+    light: [["bg", "#ffffff", ""], ["ink", "#111111", "18.9"], ["ink2", "#444444", "9.7"], ["ink3", "#6b6b6b", "5.3"], ["highlight", "#ffe94d", "ink 15.3"], ["play", "#111111", "icon 15.3"], ["skip", "#767676", "4.5"]],
+    dark: [["bg", "#0d0d0d", ""], ["ink", "#f2f2f2", "17.4"], ["ink2", "#b5b5b5", "9.5"], ["ink3", "#8f8f8f", "6.0"], ["highlight", "#3b3510", "ink 11.0"], ["play", "#f5e04a", "14.5"], ["skip", "#6e6e6e", "3.8"]],
+    type: "Hanken Grotesk for everything, with tabular figures. Code falls back to the system monospace, the one exception.",
+    good: ["Most legible at a glance: big numbers, high contrast, clear hierarchy.", "The yellow highlight is the strongest current-sentence marker of the four.", "One family keeps the build and the brand simple."],
+    weak: ["Sans for long reading tires some people faster than a serif, and equations look plain in it.", "Stark white and hard black rules are less restful at night.", "The yellow on light can't be a button colour (1.2:1 on white), so play is black with a yellow icon."] },
+  { id: "s4", n: "Option 4", name: "Paper-native", r: O4,
+    idea: "The page is the interface. The reader shows the paper's own layout, with its running head, numbered algorithm and Figure 2 caption, and marks the sentence on it with a pale band. Citations are struck through instead of removed, because the page is the original. Everything else is a single floating pill.",
+    light: [["page", "#fdfdfb", ""], ["ink", "#1c1d1f", "16.6"], ["ink2", "#4f5257", "7.7"], ["ink3", "#6c6f75", "5.0"], ["mark", "#2c4a66", "9.1"], ["wash", "#d8e4ef", "ink 13.1"], ["skip", "#7d8086", "3.9"]],
+    dark: [["page", "#1a1b1d", ""], ["ink", "#d9dadc", "12.3"], ["ink2", "#a4a7ad", "7.2"], ["ink3", "#868990", "4.9"], ["mark", "#9cc0e0", "9.1"], ["wash", "#2b3a4b", "ink 8.3"], ["skip", "#6b6e74", "3.4"]],
+    type: "Tinos (metric-compatible with Times) stands in for the PDF's own fonts; the real app would draw the PDF itself. Chrome uses the system font.",
+    good: ["People see where the sentence is on the page they'll cite or annotate.", "Least interface of all; nothing competes with the paper.", "Handles figures, tables and equations exactly as typeset, because they are the original."],
+    weak: ["Only works for PDFs with a sound layout; scans, web pages and email need a reflowed fallback, so two reading modes have to be designed.", "Small text on a phone; zooming to one column helps but loses the full-page view.", "Dark mode means inverting someone else's page, which can look wrong with figures."] }
+];
+
+function buildOpts() {
+  const sw = rows => rows.map(([n, h, c]) => `<div class="sw"><i style="background:${h}"></i><span>${n} ${h}</span><em>${c}</em></div>`).join("");
+  document.getElementById("opts").innerHTML = OPTS.map(o => `
+  <section class="opt" id="${o.id}">
+    <div class="opt-h">
+      <div><h2><span>${o.n}</span>${o.name}</h2><p>${o.idea}</p></div>
+      <div class="facts">
+        <div class="wide"><h3>Palette and contrast</h3><div class="pal"><div class="pal-t" style="background:${o.light[0][1]};color:${o.light[1][1]}"><b>Light</b>${sw(o.light)}</div><div class="pal-t" style="background:${o.dark[0][1]};color:${o.dark[1][1]}"><b>Dark</b>${sw(o.dark)}</div></div></div>
+        <div class="wide"><h3>Type</h3><p>${o.type}</p></div>
+        <div><h3>Good at</h3><ul>${o.good.map(x => `<li>${x}</li>`).join("")}</ul></div>
+        <div><h3>Weak at</h3><ul>${o.weak.map(x => `<li>${x}</li>`).join("")}</ul></div>
+      </div>
+    </div>
+    <div class="phones">
+      <figure>${phone(o.id, o.r.home())}<figcaption><b>Home</b>Sources and continue listening</figcaption></figure>
+      <figure>${phone(o.id, o.r.reader())}<figcaption><b>Reading view</b>Sentence 14 being read</figcaption></figure>
+      <figure>${phone(o.id, o.r.player())}<figcaption><b>Full player</b>Speed, voice, previous and next</figcaption></figure>
+      <figure>${phone(o.id, o.r.library())}<figcaption><b>Library</b>Folders</figcaption></figure>
+    </div>
+  </section>`).join("");
+}
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem("ra-theme", t); } catch (e) {}
+  document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
+}
+document.querySelectorAll("[data-theme-set]").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
+buildOpts();
+setTheme(document.documentElement.getAttribute("data-theme"));
+</script>
+</body>
+</html>
