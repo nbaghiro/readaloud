@@ -1,0 +1,637 @@
+{
+ "id": "fixture",
+ "modelVersion": 1,
+ "title": "Attention Is All You Need",
+ "shortTitle": "Attention is all you need",
+ "authors": [
+  {
+   "name": "Ashish Vaswani"
+  },
+  {
+   "name": "Noam Shazeer"
+  },
+  {
+   "name": "Niki Parmar"
+  },
+  {
+   "name": "Jakob Uszkoreit"
+  },
+  {
+   "name": "Llion Jones"
+  },
+  {
+   "name": "Aidan N. Gomez"
+  },
+  {
+   "name": "Łukasz Kaiser"
+  },
+  {
+   "name": "Illia Polosukhin"
+  }
+ ],
+ "byline": "Vaswani, Shazeer, Parmar et al.",
+ "published": "2017-06-12",
+ "abstract": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU.",
+ "source": {
+  "kind": "arxiv",
+  "arxivId": "1706.03762",
+  "version": "v7",
+  "htmlUrl": "https://arxiv.org/html/1706.03762v7",
+  "license": "arxiv-nonexclusive-1.0",
+  "categories": [
+   "cs.CL",
+   "cs.LG"
+  ]
+ },
+ "pageCount": 15,
+ "cover": null,
+ "sections": [
+  {
+   "id": "S1",
+   "kind": "abstract",
+   "number": "",
+   "title": "Abstract",
+   "short": "Abs",
+   "heading": {
+    "id": "S1.H",
+    "role": "heading",
+    "spans": [
+     {
+      "kind": "text",
+      "text": "Abstract"
+     }
+    ],
+    "spoken": "Abstract."
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "id": "S1.B1",
+     "sentences": [
+      {
+       "id": "S1.B1.1",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder."
+        }
+       ]
+      },
+      {
+       "id": "S1.B1.2",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "The best performing models also connect the encoder and decoder through an attention mechanism."
+        }
+       ]
+      },
+      {
+       "id": "S1.B1.3",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely."
+        }
+       ]
+      },
+      {
+       "id": "S1.B1.4",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train."
+        }
+       ]
+      },
+      {
+       "id": "S1.B1.5",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "body",
+   "number": "1",
+   "title": "Introduction",
+   "short": "1",
+   "heading": {
+    "id": "S2.H",
+    "role": "heading",
+    "spans": [
+     {
+      "kind": "text",
+      "text": "1 Introduction"
+     }
+    ],
+    "spoken": "Section 1, Introduction."
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "id": "S2.B1",
+     "sentences": [
+      {
+       "id": "S2.B1.1",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "Recurrent neural networks, long short-term memory "
+        },
+        {
+         "kind": "citation",
+         "text": "[13]",
+         "referenceIds": [
+          "R3"
+         ],
+         "spoken": "Hochreiter and Schmidhuber, 1997"
+        },
+        {
+         "kind": "text",
+         "text": " and gated recurrent "
+        },
+        {
+         "kind": "citation",
+         "text": "[7]",
+         "referenceIds": [
+          "R2"
+         ],
+         "spoken": "Chung and others, 2014"
+        },
+        {
+         "kind": "text",
+         "text": " neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation"
+        },
+        {
+         "kind": "footnoteMark",
+         "mark": "1",
+         "footnoteId": "F1"
+        },
+        {
+         "kind": "text",
+         "text": "."
+        }
+       ]
+      },
+      {
+       "id": "S2.B1.2",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "Recurrent models typically factor computation along the symbol positions of the input and output sequences, generating a sequence of hidden states "
+        },
+        {
+         "kind": "math",
+         "tex": "h_t",
+         "spoken": "h sub t"
+        },
+        {
+         "kind": "text",
+         "text": ", as a function of the previous hidden state "
+        },
+        {
+         "kind": "math",
+         "tex": "h_{t-1}",
+         "spoken": "h sub t minus 1"
+        },
+        {
+         "kind": "text",
+         "text": " and the input for position "
+        },
+        {
+         "kind": "math",
+         "tex": "t",
+         "spoken": "t"
+        },
+        {
+         "kind": "text",
+         "text": "."
+        }
+       ]
+      },
+      {
+       "id": "S2.B1.3",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "id": "S2.B2",
+     "sentences": [
+      {
+       "id": "S2.B2.1",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences "
+        },
+        {
+         "kind": "citation",
+         "text": "[2, 19]",
+         "referenceIds": [
+          "R1",
+          "R4"
+         ],
+         "spoken": "Bahdanau and others, 2014, and Kim and others, 2017"
+        },
+        {
+         "kind": "text",
+         "text": "."
+        }
+       ]
+      },
+      {
+       "id": "S2.B2.2",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "body",
+   "number": "3",
+   "title": "Model Architecture",
+   "short": "3",
+   "heading": {
+    "id": "S3.H",
+    "role": "heading",
+    "spans": [
+     {
+      "kind": "text",
+      "text": "3 Model Architecture"
+     }
+    ],
+    "spoken": "Section 3, Model Architecture."
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "id": "S3.B1",
+     "sentences": [
+      {
+       "id": "S3.B1.1",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "Most competitive neural sequence transduction models have an encoder-decoder structure."
+        }
+       ]
+      },
+      {
+       "id": "S3.B1.2",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "S3.B2",
+     "label": "Figure 1",
+     "image": null,
+     "caption": [
+      {
+       "id": "S3.B2.C1",
+       "role": "caption",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "The Transformer, model architecture."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "id": "S3.B3",
+     "level": 2,
+     "number": "3.2",
+     "sentence": {
+      "id": "S3.B3.1",
+      "role": "heading",
+      "spans": [
+       {
+        "kind": "text",
+        "text": "3.2 Attention"
+       }
+      ],
+      "spoken": "3.2, Attention."
+     }
+    },
+    {
+     "type": "paragraph",
+     "id": "S3.B4",
+     "sentences": [
+      {
+       "id": "S3.B4.1",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors."
+        }
+       ]
+      },
+      {
+       "id": "S3.B4.2",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "We compute the dot products of the query with all keys, divide each by "
+        },
+        {
+         "kind": "math",
+         "tex": "\\sqrt{d_k}",
+         "spoken": "the square root of d sub k"
+        },
+        {
+         "kind": "text",
+         "text": ", and apply a softmax function to obtain the weights on the values."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "equation",
+     "id": "S3.B5",
+     "tex": "\\mathrm{Attention}(Q,K,V)=\\mathrm{softmax}\\left(\\frac{QK^{T}}{\\sqrt{d_{k}}}\\right)V",
+     "number": "(1)",
+     "sentence": {
+      "id": "S3.B5.1",
+      "role": "body",
+      "spans": [],
+      "spoken": "Attention of Q, K and V equals softmax of the fraction Q K transpose, over the square root of d sub k, times V."
+     }
+    },
+    {
+     "type": "paragraph",
+     "id": "S3.B6",
+     "sentences": [
+      {
+       "id": "S3.B6.1",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "The two most commonly used attention functions are additive attention and dot-product attention."
+        }
+       ]
+      },
+      {
+       "id": "S3.B6.2",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "Dot-product attention is much faster and more space-efficient in practice, since it can be implemented using highly optimized matrix multiplication code."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "id": "S3.B7",
+     "label": "Table 1",
+     "rows": [
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Layer Type"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Complexity per Layer"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Self-Attention"
+        }
+       ],
+       [
+        {
+         "kind": "math",
+         "tex": "O(n^2 \\cdot d)"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Recurrent"
+        }
+       ],
+       [
+        {
+         "kind": "math",
+         "tex": "O(n \\cdot d^2)"
+        }
+       ]
+      ]
+     ],
+     "caption": [
+      {
+       "id": "S3.B7.C1",
+       "role": "caption",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "Maximum path lengths, per-layer complexity and minimum number of sequential operations for different layer types."
+        }
+       ]
+      }
+     ],
+     "announcement": {
+      "id": "S3.B7.1",
+      "role": "body",
+      "spans": [],
+      "spoken": "Table 1, three rows, comparing layer types."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "body",
+   "number": "7",
+   "title": "Conclusion",
+   "short": "7",
+   "heading": {
+    "id": "S4.H",
+    "role": "heading",
+    "spans": [
+     {
+      "kind": "text",
+      "text": "7 Conclusion"
+     }
+    ],
+    "spoken": "Section 7, Conclusion."
+   },
+   "blocks": [
+    {
+     "type": "paragraph",
+     "id": "S4.B1",
+     "sentences": [
+      {
+       "id": "S4.B1.1",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention."
+        }
+       ]
+      },
+      {
+       "id": "S4.B1.2",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "For translation tasks, the Transformer can be trained significantly faster than architectures based on recurrent or convolutional layers."
+        }
+       ]
+      },
+      {
+       "id": "S4.B1.3",
+       "role": "body",
+       "spans": [
+        {
+         "kind": "text",
+         "text": "We are excited about the future of attention-based models and plan to apply them to other tasks."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "footnotes": [
+  {
+   "id": "F1",
+   "mark": "1",
+   "sentences": [
+    {
+     "id": "F1.1",
+     "role": "footnote",
+     "spans": [
+      {
+       "kind": "text",
+       "text": "Equal contribution. Listing order is random."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "id": "R1",
+   "label": "[2]",
+   "sentence": {
+    "id": "R1.1",
+    "role": "reference",
+    "spans": [
+     {
+      "kind": "text",
+      "text": "Dzmitry Bahdanau, Kyunghyun Cho, and Yoshua Bengio. Neural machine translation by jointly learning to align and translate. 2014."
+     }
+    ]
+   },
+   "arxivId": "1409.0473"
+  },
+  {
+   "id": "R2",
+   "label": "[7]",
+   "sentence": {
+    "id": "R2.1",
+    "role": "reference",
+    "spans": [
+     {
+      "kind": "text",
+      "text": "Junyoung Chung, Çaglar Gülçehre, Kyunghyun Cho, and Yoshua Bengio. Empirical evaluation of gated recurrent neural networks on sequence modeling. 2014."
+     }
+    ]
+   },
+   "arxivId": "1412.3555"
+  },
+  {
+   "id": "R3",
+   "label": "[13]",
+   "sentence": {
+    "id": "R3.1",
+    "role": "reference",
+    "spans": [
+     {
+      "kind": "text",
+      "text": "Sepp Hochreiter and Jürgen Schmidhuber. Long short-term memory. Neural computation, 1997."
+     }
+    ]
+   }
+  },
+  {
+   "id": "R4",
+   "label": "[19]",
+   "sentence": {
+    "id": "R4.1",
+    "role": "reference",
+    "spans": [
+     {
+      "kind": "text",
+      "text": "Yoon Kim, Carl Denton, Luong Hoang, and Alexander M. Rush. Structured attention networks. 2017."
+     }
+    ]
+   },
+   "arxivId": "1702.00887"
+  }
+ ]
+}

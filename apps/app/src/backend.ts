@@ -3,11 +3,12 @@ import type { EmailInService } from "@readaloud/core/email-in";
 import type { IngestService } from "@readaloud/core/ingest";
 import type { LibrarySyncService } from "@readaloud/core/library-sync";
 import type { NarrationService } from "@readaloud/core/narration";
+import { effectiveState } from "@readaloud/core/plan";
 import type { PurchasesService } from "@readaloud/core/purchases";
 import type { VoicesService } from "@readaloud/core/voices";
 import { fakeAccount } from "./fake-account.ts";
 import { fakeEmailIn } from "./fake-email-in.ts";
-import { fakeIngest } from "./fake-ingest.ts";
+import { createFakeIngest } from "./fake-ingest.ts";
 import { fakeLibrarySync } from "./fake-library-sync.ts";
 import { deviceNarration } from "./narration-device.ts";
 import { revenueCatPurchases } from "./purchases-revenuecat.ts";
@@ -30,12 +31,21 @@ export type Backend = {
 
 const revenueCatKey = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
 
+const purchases: PurchasesService = revenueCatKey
+    ? revenueCatPurchases(revenueCatKey)
+    : stubPurchases;
+
 export const backend: Backend = {
     account: fakeAccount,
     library: fakeLibrarySync,
-    ingest: fakeIngest,
+    ingest: createFakeIngest({
+        // A server would know the plan from the store's notifications; the fake asks the store.
+        planState: async () => effectiveState(await purchases.entitlement(), Date.now()),
+        // Wired to packages/arxiv's fetch and parse once they exist.
+        arxivPaper: null,
+    }),
     narration: deviceNarration,
     voices: deviceVoices,
-    purchases: revenueCatKey ? revenueCatPurchases(revenueCatKey) : stubPurchases,
+    purchases,
     emailIn: fakeEmailIn,
 };

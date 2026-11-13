@@ -1,0 +1,69 @@
+{
+    "builtAt": "2026-11-13T00:00:00.000Z",
+    "handMade": true,
+    "accounts": [
+        {
+            "key": "researcher",
+            "email": "researcher@demo.readaloud.app",
+            "name": "Amara Okafor",
+            "plan": "trial",
+            "planDays": 2,
+            "folders": ["Reading group, week 9", "Thesis: related work"],
+            "settings": { "voiceId": "theo", "speed": 1.6, "theme": "system" },
+            "papers": [
+                {
+                    "arxivId": "1706.03762",
+                    "folder": "Reading group, week 9",
+                    "progress": 0.45,
+                    "addedDaysAgo": 9,
+                    "favourite": true,
+                    "notes": [
+                        {
+                            "nearText": "dot-product attention is much faster",
+                            "body": "Check the scaling argument against the appendix."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "systems",
+            "email": "systems@demo.readaloud.app",
+            "name": "Daniel Brandt",
+            "plan": "active",
+            "folders": ["Systems", "Inference serving"],
+            "settings": { "voiceId": "maren", "speed": 2.2, "theme": "dark" },
+            "papers": []
+        },
+        {
+            "key": "maths",
+            "email": "maths@demo.readaloud.app",
+            "name": "Mei Sato",
+            "plan": "expired",
+            "planDays": 3,
+            "folders": ["Convex optimisation", "Geometry"],
+            "settings": { "voiceId": "priya", "speed": 1.2, "theme": "light" },
+            "papers": []
+        },
+        {
+            "key": "new",
+            "email": "new@demo.readaloud.app",
+            "name": null,
+            "plan": "free",
+            "folders": [],
+            "settings": { "voiceId": "theo", "speed": 1, "theme": "system" },
+            "papers": []
+        }
+    ],
+    "papers": [
+        {
+            "arxivId": "1706.03762",
+            "dir": "1706.03762",
+            "title": "Attention Is All You Need",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/1706.03762v7",
+            "pageCount": 15,
+            "files": ["document.json"]
+        }
+    ]
+}
