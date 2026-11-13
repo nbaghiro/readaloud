@@ -12,7 +12,10 @@
         "./narration": "./src/narration.ts",
         "./voices": "./src/voices.ts",
         "./purchases": "./src/purchases.ts",
-        "./email-in": "./src/email-in.ts"
+        "./email-in": "./src/email-in.ts",
+        "./sentences": "./src/sentences.ts",
+        "./skip": "./src/skip.ts",
+        "./tex-speech": "./src/tex-speech.ts"
     },
     "scripts": {
         "typecheck": "tsc",

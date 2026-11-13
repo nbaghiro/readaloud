@@ -6,6 +6,8 @@
 
 export type DemoPaper = {
     arxivId: string;
+    /** Pins a version when the latest one has no readable HTML. */
+    version?: string;
     folder: string | null;
     /** Share of spoken words already heard, 0 to 1. 1 means finished. */
     progress: number;
@@ -113,7 +115,9 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
         settings: { voiceId: "priya", speed: 1.2, theme: "light" },
         papers: [
             {
+                // v9 replaced the source with an included PDF, so its HTML has no text; v8 has it.
                 arxivId: "1412.6980",
+                version: "v8",
                 folder: "Convex optimisation",
                 progress: 0.6,
                 addedDaysAgo: 8,

@@ -5,7 +5,8 @@
     "type": "module",
     "scripts": {
         "demo:build": "node build-demo.ts",
-        "typecheck": "tsc"
+        "typecheck": "tsc",
+        "test": "node --test"
     },
     "dependencies": {
         "@readaloud/arxiv": "workspace:*",

@@ -4,7 +4,13 @@
     "private": true,
     "type": "module",
     "exports": {
-        "./arxiv-id": "./src/arxiv-id.ts"
+        "./arxiv-id": "./src/arxiv-id.ts",
+        "./atom-feed": "./src/atom-feed.ts",
+        "./fetch-paper": "./src/fetch-paper.ts",
+        "./listing": "./src/listing.ts",
+        "./metadata": "./src/metadata.ts",
+        "./parse": "./src/parse.ts",
+        "./request": "./src/request.ts"
     },
     "scripts": {
         "typecheck": "tsc",
