@@ -2,6 +2,15 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 13 November 2026: a deeper blue for solid controls in dark
+
+**Decision.** Dark theme gets a `fill` token, `#3a62a8`, for solid controls (play buttons, the
+add button, primary buttons, selected chips, toggles) with a white glyph. The pale `#9fb8e3`
+stays for text, links and thin marks such as the scrubber and progress.
+
+**Why.** The pale blue as a large solid shape glowed on the dark page. The deeper blue sits
+quieter. White on it is 6.0:1, and it's 3.1:1 against the page, enough for a control.
+
 ## 13 November 2026: Journal is the design
 
 **Decision.** Journal is the design system: EB Garamond with small capitals, a masthead and

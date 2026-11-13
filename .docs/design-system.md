@@ -51,6 +51,7 @@ Ratios are WCAG 2.x contrast, measured against the theme's background unless not
 | `line` | `#e1e3e8` | Hairlines between rows | decorative |
 | `line2` | `#c9ccd3` | Control borders | decorative |
 | `accent` | `#1f3d6b` | Deep ink blue: current marker, play, progress, links | 10.8; white on it 10.8 |
+| `fill` | `#1f3d6b` | Solid controls (same as `accent` in light) | white on it 10.8 |
 | `wash` | `#e6ecf5` | Band behind the sentence being read | ink 15.0, accent 9.1 |
 | `skip` | `#7d818a` | Struck-through citations, footnotes, references | 3.9 |
 
@@ -66,7 +67,8 @@ Ratios are WCAG 2.x contrast, measured against the theme's background unless not
 | `ink3` | `#868b95` | Labels, folios | 5.4 |
 | `rule` | `#e4e6ea` | Heavy rules | |
 | `line` | `#2a2d33` | Hairlines | decorative |
-| `accent` | `#9fb8e3` | Pale ink blue | 9.2; page colour on it 9.2 |
+| `accent` | `#9fb8e3` | Pale ink blue for text, links and thin marks | 9.2 |
+| `fill` | `#3a62a8` | Deeper ink blue for solid controls: play, add, buttons, selected chips, toggles | 3.1 against the page; white on it 6.0 |
 | `wash` | `#1f2a3b` | Band on the sentence | ink 11.6, accent 7.2 |
 | `skip` | `#6b7079` | Skipped text | 3.7 |
 
