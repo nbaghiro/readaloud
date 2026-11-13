@@ -10,6 +10,12 @@ alongside prose.
 - **Earlier work:** the four-way style comparison is in `.scratchpad/styles.html`, and the first
   direction, Reading room, is kept as a full clickable demo in `.scratchpad/reading-room.html`.
 
+## Update: teal accent and four-style demo
+
+Editor calm now uses a muted teal instead of amber. Light: accent `#17656c` (6.5:1 on the page, 5.7:1 on the band, white on it 6.7:1) with the band `#e0eeee` (ink 14.4:1). Dark: accent `#6cc4c9` (8.9:1 on the page, 6.9:1 on the band) with the band `#173032` (ink 10.9:1) and `#0b1c1d` for text on the accent. The colour tables below still record the earlier amber values; everything else in this document still applies.
+
+The clickable demo in `.scratchpad/index.html` now runs in four styles, chosen with `?style=editor|reading-room|journal|press` alongside `?theme=light|dark`: Editor calm, Reading room, Journal and Press. Their tokens and type are listed on `.scratchpad/styles.html` and in the demo's design system section for each style.
+
 ## Brief
 
 - **Purpose.** Long reading and listening sessions with technical papers, by day and at night.

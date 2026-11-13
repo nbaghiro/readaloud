@@ -13,7 +13,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Public+Sans:wght@400;500;600&family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Public+Sans:wght@400;500;600&family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ---------- Page ---------- */
 :root { --sans: "Geist", system-ui, -apple-system, sans-serif; --mono: "Geist Mono", ui-monospace, Menlo, monospace; }
@@ -44,6 +44,8 @@ h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -.025em; margin: 0 0 18px;
 .opt-h h2 span { font: 500 12.5px var(--mono); color: var(--ink3); display: block; margin-bottom: 10px; letter-spacing: .04em; }
 .opt-h h2 em { font: 500 11px var(--mono); font-style: normal; color: var(--ink2); border: 1px solid var(--line); border-radius: 99px; padding: 3px 8px; margin-left: 10px; vertical-align: 6px; letter-spacing: .03em; }
 .opt-h p { color: var(--ink2); margin: 0 0 12px; }
+.opt-h a.demo { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 9px 14px; border-radius: 99px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 500; text-decoration: none; }
+.opt-h a.demo:hover { opacity: .88; }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; font-size: 13.5px; }
 .facts h3 { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); margin: 0 0 9px; }
 .facts p, .facts ul { margin: 0; color: var(--ink2); }
@@ -99,7 +101,7 @@ h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -.025em; margin: 0 0 18px;
 .fig { display: block; }
 
 /* =========================================================
-   E. Editor calm (as built in index.html)
+   E. Editor calm
    ========================================================= */
 .oE { --p-ui: -apple-system, "SF Pro Text", system-ui, sans-serif; --p-serif: "STIX Two Text", "Times New Roman", serif; --p-mono: "JetBrains Mono", ui-monospace, monospace; }
 [data-theme="light"] .oE { --p-bg: #fafaf8; --p-ink: #1b1b1d; --p-ink2: #4d4d55; --p-ink3: #6b6b73; --p-line: #e4e4e0; --p-line2: #d2d2cc; --p-acc: #17656c; --p-on: #fff; --p-wash: #e0eeee; --p-skip: #7c7c84; --p-pg: rgba(27,27,29,.22); --p-raised: #fff; }
@@ -465,108 +467,22 @@ h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -.025em; margin: 0 0 18px;
 .oP .coll div > i { display: block; font: italic 14px var(--p-serif); color: var(--p-ink2); margin-top: 3px; }
 .oP .coll span { font: 400 26px var(--p-serif); color: var(--p-acc); }
 
-/* =========================================================
-   L. Lab notebook: labelled cells, data-forward
-   ========================================================= */
-.oL { --p-ui: "IBM Plex Sans", system-ui, sans-serif; --p-serif: "IBM Plex Serif", Georgia, serif; --p-mono: "IBM Plex Mono", ui-monospace, monospace; }
-[data-theme="light"] .oL { --p-bg: #eef1f5; --p-card: #ffffff; --p-ink: #151a22; --p-ink2: #46505e; --p-ink3: #5f6977; --p-rule: #dfe4ea; --p-acc: #4146a0; --p-on: #ffffff; --p-wash: #e7e8f7; --p-skip: #8590a0; }
-[data-theme="dark"] .oL { --p-bg: #0f1319; --p-card: #171c24; --p-ink: #e3e8ef; --p-ink2: #a3adbb; --p-ink3: #848e9c; --p-rule: #262d38; --p-acc: #a5a9f2; --p-on: #12142e; --p-wash: #23264a; --p-skip: #5f6978; }
-.oL .scr { font-variant-numeric: tabular-nums; }
-.oL .tabs { background: var(--p-card); border-top: 1px solid var(--p-rule); }
-.oL .tab { font: 500 10px var(--p-mono); text-transform: uppercase; letter-spacing: .04em; }
-.oL .tab.on { color: var(--p-acc); }
-.oL .hd { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px 0; }
-.oL .hd b { font: 600 22px var(--p-ui); letter-spacing: -.01em; }
-.oL .hd span { font: 500 11px var(--p-mono); color: var(--p-ink3); border: 1px solid var(--p-rule); background: var(--p-card); border-radius: 4px; padding: 3px 6px; }
-.oL .card { background: var(--p-card); border: 1px solid var(--p-rule); border-radius: 8px; margin: 12px 16px 0; overflow: hidden; }
-.oL .ch { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--p-rule); font: 500 11px var(--p-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--p-ink3); }
-.oL .ch a { color: var(--p-acc); text-transform: none; letter-spacing: 0; font-family: var(--p-ui); font-size: 12.5px; }
-.oL .stats { display: grid; grid-template-columns: repeat(3, 1fr); }
-.oL .stats div { padding: 10px 12px; }
-.oL .stats div + div { border-left: 1px solid var(--p-rule); }
-.oL .stats small { display: block; font: 500 10.5px var(--p-mono); color: var(--p-ink3); text-transform: uppercase; letter-spacing: .04em; }
-.oL .stats b { display: block; font: 600 20px var(--p-ui); margin-top: 2px; }
-.oL .stats b em { font-style: normal; font-size: 13px; color: var(--p-ink3); font-weight: 500; margin-left: 1px; }
-.oL .src { display: grid; grid-template-columns: 1fr 1fr; }
-.oL .src div { display: flex; align-items: center; gap: 10px; padding: 11px 12px; font: 500 14px var(--p-ui); }
-.oL .src div:nth-child(even) { border-left: 1px solid var(--p-rule); }
-.oL .src div:nth-child(n+3) { border-top: 1px solid var(--p-rule); }
-.oL .src svg { color: var(--p-acc); }
-.oL .src small { margin-left: auto; font: 10.5px var(--p-mono); color: var(--p-ink3); }
-.oL .tr { display: grid; grid-template-columns: minmax(0, 1fr) 58px; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--p-rule); align-items: center; }
-.oL .tr:first-of-type { border-top: 0; }
-.oL .tr b { display: block; font: 500 14px/1.3 var(--p-ui); }
-.oL .tr small { display: block; font: 11px var(--p-mono); color: var(--p-ink3); margin-top: 2px; }
-.oL .tr .v { font: 500 13px var(--p-mono); text-align: right; color: var(--p-ink2); }
-.oL .tr.on { background: var(--p-wash); }
-.oL .tr.on small, .oL .tr.on .v { color: var(--p-acc); }
-.oL .mp { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 12px 8px 16px; background: var(--p-card); border-top: 1px solid var(--p-rule); }
-.oL .mp b { display: block; font: 500 14px var(--p-ui); }
-.oL .mp small { display: block; font: 11px var(--p-mono); color: var(--p-acc); }
-.oL .mp .pp { width: 38px; height: 38px; border-radius: 7px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; }
-.oL .rbar { display: flex; align-items: center; gap: 10px; padding: 4px 14px 8px; }
-.oL .rbar .t { flex: 1; min-width: 0; text-align: center; font: 500 13px var(--p-ui); }
-.oL .rbar .t small { display: block; font: 10.5px var(--p-mono); color: var(--p-ink3); }
-.oL .cells { margin: 0 12px; background: var(--p-card); border: 1px solid var(--p-rule); border-radius: 8px; overflow: hidden; }
-.oL .cell { display: grid; grid-template-columns: 46px minmax(0, 1fr); border-top: 1px solid var(--p-rule); }
-.oL .cell:first-child { border-top: 0; }
-.oL .cell > .lb { font: 500 10.5px var(--p-mono); color: var(--p-ink3); padding: 10px 0 0 10px; border-right: 1px solid var(--p-rule); }
-.oL .cell > .ct { padding: 8px 12px 9px; font: 15.5px/1.5 var(--p-serif); }
-.oL .cell.cur { box-shadow: inset 0 0 0 1.5px var(--p-acc); border-radius: 8px; position: relative; z-index: 1; background: var(--p-wash); }
-.oL .cell.cur > .lb { color: var(--p-acc); font-weight: 600; border-right-color: transparent; }
-.oL .cell.head > .ct { font: 600 13px var(--p-ui); padding: 9px 12px; }
-.oL .cell.head > .ct span { color: var(--p-acc); margin-right: 8px; font-family: var(--p-mono); }
-.oL .w.on { box-shadow: inset 0 -2px 0 var(--p-acc); }
-.oL .eq { font-family: var(--p-serif); }
-.oL .cite { font: .66em var(--p-mono); color: var(--p-skip); text-decoration: line-through; white-space: nowrap; }
-.oL .deq { text-align: center; }
-.oL .say { font: 10.5px var(--p-mono); color: var(--p-ink3); margin-top: 3px; }
-.oL pre { margin: 0; font: 11.5px/1.6 var(--p-mono); color: var(--p-ink2); white-space: pre; overflow: hidden; }
-.oL .fig { stroke: var(--p-ink3); }
-.oL .fig .lnp { stroke: var(--p-acc); }
-.oL .rdock { background: var(--p-card); border-top: 1px solid var(--p-rule); padding: 0 0 30px; }
-.oL .read3 { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--p-rule); }
-.oL .read3 div { padding: 7px 14px; }
-.oL .read3 div + div { border-left: 1px solid var(--p-rule); }
-.oL .read3 small { display: block; font: 10px var(--p-mono); color: var(--p-ink3); text-transform: uppercase; letter-spacing: .04em; }
-.oL .read3 b { font: 500 15px var(--p-mono); }
-.oL .ctrl { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 0; color: var(--p-ink); }
-.oL .ctrl .sq { width: 44px; height: 44px; border-radius: 7px; border: 1px solid var(--p-rule); display: grid; place-items: center; }
-.oL .ctrl .spd { font: 500 13px var(--p-mono); width: 54px; height: 44px; border-radius: 7px; border: 1px solid var(--p-rule); display: grid; place-items: center; }
-.oL .ctrl .pl { width: 64px; height: 50px; border-radius: 8px; background: var(--p-acc); color: var(--p-on); display: grid; place-items: center; }
-.oL .kvt div { display: grid; grid-template-columns: 96px minmax(0, 1fr); padding: 8px 12px; border-top: 1px solid var(--p-rule); font-size: 14px; }
-.oL .kvt div:first-child { border-top: 0; }
-.oL .kvt span { font: 10.5px/1.9 var(--p-mono); color: var(--p-ink3); text-transform: uppercase; letter-spacing: .04em; }
-.oL .kvt b { font: 500 14px var(--p-ui); }
-.oL .kvt b.m { font-family: var(--p-mono); font-size: 13.5px; }
-.oL .bars { padding: 10px 12px 8px; }
-.oL .bars .r { display: grid; grid-template-columns: 62px minmax(0, 1fr) 38px; gap: 8px; align-items: center; font: 10.5px var(--p-mono); color: var(--p-ink3); padding: 2px 0; }
-.oL .bars .r i { display: block; height: 7px; border-radius: 2px; background: var(--p-rule); position: relative; overflow: hidden; }
-.oL .bars .r i u { position: absolute; left: 0; top: 0; bottom: 0; background: var(--p-ink3); }
-.oL .bars .r.on { color: var(--p-acc); }
-.oL .bars .r.on i u { background: var(--p-acc); }
-.oL .bars .r span:last-child { text-align: right; }
-.oL .ftbl .fr { display: grid; grid-template-columns: 22px minmax(0, 1fr) 40px 56px; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--p-rule); align-items: center; font: 500 14px var(--p-ui); }
-.oL .ftbl .fr.h { font: 500 10.5px var(--p-mono); color: var(--p-ink3); text-transform: uppercase; letter-spacing: .04em; border-top: 0; padding: 7px 12px; }
-.oL .ftbl .fr svg { color: var(--p-acc); }
-.oL .ftbl .fr span:nth-child(3), .oL .ftbl .fr span:nth-child(4) { font: 13px var(--p-mono); text-align: right; color: var(--p-ink2); }
-.oL .ftbl .fr.h span { font: inherit !important; color: inherit !important; }
 </style>
 </head>
 <body>
 <header class="pgtop">
   <div class="wrap">
     <b>Reader style options</b>
-    <nav><a href="#oE">Editor calm</a><a href="#oR">Reading room</a><a href="#oJ">Journal</a><a href="#oP">Press</a><a href="#oL">Lab notebook</a><a href="#pick">Pick</a></nav>
+    <nav><a href="#oE">Editor calm</a><a href="#oR">Reading room</a><a href="#oJ">Journal</a><a href="#oP">Press</a><a href="#pick">Pick</a></nav>
     <div class="seg" role="group" aria-label="Theme"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div>
   </div>
 </header>
 <main class="wrap">
   <section class="intro">
     <p class="kicker">Style comparison, round three</p>
-    <h1>Five looks for the same reader</h1>
-    <p class="intro-lead">Each option shows the same four screens with the same content: home, the reading view with the sentence being read highlighted, the full player and the library. The first three were kept from the last round, with Editor calm moved from amber to teal. The last two are new. The switch at the top changes every phone between light and dark.</p>
-    <p class="small">The paper, its authors, results, citation and algorithm are made up for this page, as are the library titles and the voice name. Contrast ratios are WCAG 2.x against each option's background unless noted. The full demos for the first two are <a href="index.html">index.html</a> and <a href="reading-room.html">reading-room.html</a>.</p>
+    <h1>Four looks for the same reader</h1>
+    <p class="intro-lead">Each option shows the same four screens with the same content: home, the reading view with the sentence being read highlighted, the full player and the library. Editor calm is now teal. Every option links to a full clickable demo in that style, and the switch at the top changes every phone between light and dark.</p>
+    <p class="small">The paper, its authors, results, citation and algorithm are made up for this page, as are the library titles and the voice name. Contrast ratios are WCAG 2.x against each option's background unless noted. Each option opens the full demo in its own style, and the demo has a switcher for moving between the four.</p>
   </section>
   <div id="opts"></div>
   <section class="verdict" id="pick">
@@ -574,7 +490,7 @@ h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -.025em; margin: 0 0 18px;
     <h2>Journal, with Press's sidenotes</h2>
     <p>For a technical audience I'd build on Journal. Its reader looks like the paper people will cite, the small capitals and rules give structure without boxes, and the deep ink blue is calm in both themes.</p>
     <p>Press has the best idea in this round: sidenotes. Moving citations, equation notes and figure captions into the margin keeps them visible while the voice skips them, and the sentence being read stays unbroken. I'd bring that margin column into Journal's reader on wider phones and tablets, folding notes under the paragraph on narrow screens.</p>
-    <p>Editor calm in teal is the right choice if the audience is mostly engineers and the numbered lines matter more than the typography. Lab notebook is the most structured, and works better as a mode for equations and algorithms than as the whole app.</p>
+    <p>Editor calm in teal is the right choice if the audience is mostly engineers and the numbered lines matter more than the typography. Reading room stays the warmest and most familiar of the four, and the easiest for readers outside technical fields.</p>
   </section>
 </main>
 
@@ -768,7 +684,6 @@ const OJ = {
       <div class="sh"><span class="n">2.1</span><span class="sc">Routing</span></div>
       <p>${S0} <span class="s cur">${s1()}</span> ${S2('<span class="cite">[Arora &amp; Lin, 2023]</span>')}</p>
       <div class="deq"><span></span>${EQ}<span class="en">(1)</span></div>
-      <p style="text-indent:0">${S3}</p>
       <div class="alg"><div class="h"><b>Algorithm 1</b> Routed attention</div><pre>${CODE()}</pre></div>
       <div class="note">Announced in one sentence, not read line by line.</div>
       ${FIG(70)}<div class="cap"><b>Fig. 2 |</b> ${CAP}</div>
@@ -804,7 +719,6 @@ const OP = {
       <div class="pr2"><div class="tx">${S0} <span class="s cur">${s1()}</span> Attention is then computed as usual within the kept blocks:<span class="ref">1</span></div>
         <div class="nt"><p class="now">s9, now reading</p><p><s>1. Arora and Lin, 2023</s><br>skipped</p></div></div>
       <div class="pr2"><div class="deq">${EQ}</div><div class="nt"><p>(1) read in words</p></div></div>
-      <div class="pr2"><div class="tx">${S3}</div><div class="nt"></div></div>
       <div class="pr2 wide"><pre>${CODE()}</pre><div class="nt"><p>Algorithm 1 is announced, not read.</p></div></div>
       <div class="pr2"><div>${FIG(66)}</div><div class="nt"><p><b style="color:var(--p-ink2)">Fig. 2</b> Recall at 10 against document length.</p></div></div>
     </div></div>
@@ -821,88 +735,45 @@ const OP = {
     </div>${mpP()}${tabsP("Collections")}`
 };
 
-/* ---------- L. Lab notebook ---------- */
-const tabsL = on => tabs(on, ["Desk", "Search", "Add", "Library", "Prefs"], ["home", "search", "plus", "library", "sliders"]);
-const mpL = () => `<div class="mp"><div style="min-width:0"><b class="ell">${C.short}</b><small>§2.1 · s9/23 · −18:04</small></div>${ic("prev", "ico-s")}<span class="pp">${ic("pause", "ico-s")}</span></div>`;
-const OL = {
-  home: () => `<div class="body"><div class="hd"><b>Desk</b><span>4 active</span></div>
-      <div class="card"><div class="stats"><div><small>Active</small><b>4</b></div><div><small>Queued</small><b>1<em>h</em> 45<em>m</em></b></div><div><small>Rate</small><b>1.6<em>×</em></b></div></div></div>
-      <div class="card"><div class="ch">New entry</div><div class="src">${[["upload", "Upload", "pdf"], ["scan", "Scan", "cam"], ["link", "Link", "doi"], ["mail", "Email", "fwd"]].map(([i, b, s]) => `<div>${ic(i, "ico-s")}${b}<small>${s}</small></div>`).join("")}</div></div>
-      <div class="card"><div class="ch">Active<a>All</a></div>${C.docs.slice(0, 3).map((d, i) => `<div class="tr ${i === 0 ? "on" : ""}"><div style="min-width:0"><b class="ell">${d[0]}</b><small>${i === 0 ? "playing · " : ""}${d[2]}</small></div><span class="v">${i === 0 ? "18:04" : d[3] + ":00"}</span></div>`).join("")}</div>
-    </div>${mpL()}${tabsL("Desk")}`,
-  reader: () => `<div class="rbar">${ic("chevD")}<div class="t"><span class="ell" style="display:block">${C.short}</span><small>page 3 · §2.1</small></div>${ic("list")}</div>
-    <div class="body"><div class="cells">
-      <div class="cell head"><span class="lb">§</span><div class="ct"><span>2.1</span>Routing</div></div>
-      <div class="cell"><span class="lb">S8</span><div class="ct">${S0}</div></div>
-      <div class="cell cur"><span class="lb">S9</span><div class="ct">${s1()}</div></div>
-      <div class="cell"><span class="lb">S10</span><div class="ct">${S2('<span class="cite">[Arora &amp; Lin, 2023]</span>')}</div></div>
-      <div class="cell"><span class="lb">EQ 1</span><div class="ct"><div class="deq">${EQ}</div><div class="say">read as: softmax of Q K transpose over root d, times V</div></div></div>
-      <div class="cell"><span class="lb">S11</span><div class="ct">${S3}</div></div>
-      <div class="cell"><span class="lb">ALG 1</span><div class="ct"><pre>${CODE()}</pre><div class="say">announced, not read</div></div></div>
-    </div></div>
-    <div class="rdock"><div class="read3"><div><small>Elapsed</small><b>12:31</b></div><div><small>Sentence</small><b>9/23</b></div><div><small>Left</small><b>18:04</b></div></div>
-      <div class="ctrl"><span class="spd">1.60×</span><span class="sq">${ic("prev")}</span><span class="pl">${ic("pause")}</span><span class="sq">${ic("next")}</span><span class="sq">${ic("note", "ico-s")}</span></div></div>`,
-  player: () => `<div class="rbar">${ic("chevD")}<div class="t">Playback</div>${ic("dots")}</div>
-    <div class="body"><div class="card" style="margin-top:4px"><div class="ch">Run</div><div class="kvt">
-        <div><span>Paper</span><b class="cl2">${C.title}</b></div>
-        <div><span>Section</span><b>2.1 Routing</b></div>
-        <div><span>Sentence</span><b class="m">9 / 23</b></div>
-        <div><span>Time</span><b class="m">12:31 / 30:35</b></div>
-        <div><span>Rate</span><b class="m">1.60× · 264 wpm</b></div>
-        <div><span>Voice</span><b class="m">theo · en-GB</b></div></div></div>
-      <div class="card"><div class="ch">Sections</div><div class="bars">${[["Abstract", 100, "0:24"], ["1 Intro", 100, "2:05"], ["2 Method", 45, "6:40"], ["3 Exp", 0, "2:40"], ["4 Results", 0, "4:05"], ["5 Disc", 0, "1:50"]].map(([n, p, t], i) => `<div class="r ${i === 2 ? "on" : ""}"><span>${n}</span><i><u style="width:${p}%"></u></i><span>${t}</span></div>`).join("")}</div></div>
-      <div class="ctrl" style="padding:14px 16px 0">${ic("prevsec")}<span class="sq">${ic("prev")}</span><span class="pl">${ic("pause")}</span><span class="sq">${ic("next")}</span>${ic("nextsec")}</div></div>`,
-  library: () => `<div class="body"><div class="hd"><b>Library</b><span>31 papers</span></div>
-      <div class="card"><div class="ftbl"><div class="fr h"><span></span><span>Folder</span><span>Items</span><span>Time</span></div>${C.folders.map(f => `<div class="fr">${ic("folder", "ico-s")}<span class="ell">${f[0]}</span><span>${f[1]}</span><span>${f[2].replace(" h ", ":").replace(" min", "")}</span></div>`).join("")}</div></div>
-      <div class="card"><div class="ch">Recent</div>${C.docs.slice(0, 2).map((d, i) => `<div class="tr ${i === 0 ? "on" : ""}"><div style="min-width:0"><b class="ell">${d[0]}</b><small>${d[4].toLowerCase()} · ${d[1]}</small></div><span class="v">${i === 0 ? "18:04" : d[3] + ":00"}</span></div>`).join("")}</div>
-    </div>${mpL()}${tabsL("Library")}`
-};
-
 /* ---------- Option metadata ---------- */
 const OPTS = [
-  { id: "oE", n: "Option 1 · kept", tag: "teal here, amber in index.html", name: "Editor calm", r: OE,
+  { id: "oE", n: "Option 1", tag: "", name: "Editor calm", r: OE,
     idea: "A paper set in STIX Two, opened in a quiet editor. Every sentence is numbered in the margin, the current line gets a full-width teal band, and monospace is kept to labels, times and code. The player shows a page overview with the line marked.",
     light: [["bg", "#fafaf8", ""], ["ink", "#1b1b1d", "16.5"], ["ink2", "#4d4d55", "8.0"], ["ink3", "#6b6b73", "5.1"], ["accent", "#17656c", "6.5"], ["wash", "#e0eeee", "ink 14.4 · acc 5.7"], ["skip", "#7c7c84", "4.0"]],
     dark: [["bg", "#16171b", ""], ["ink", "#e3e3e6", "14.0"], ["ink2", "#a9a9b2", "7.7"], ["ink3", "#85858f", "4.9"], ["accent", "#6cc4c9", "8.9"], ["wash", "#173032", "ink 10.9 · acc 6.9"], ["skip", "#6c6c75", "3.5"]],
     type: "STIX Two Text for titles and reading, JetBrains Mono for labels, numbers and code, the system sans for controls.",
-    good: ["Sentence numbers give every line an address.", "Maths, captions and code all look native.", "The fewest surfaces of the five."],
+    good: ["Sentence numbers give every line an address.", "Maths, captions and code all look native.", "The fewest surfaces of the four."],
     weak: ["Austere: it reads as a tool more than a product people enjoy.", "Teal sits nearer Reading room's green than amber did; the mono and numbered lines keep them apart.", "Slashes and // labels are a taste that won't suit everyone."] },
-  { id: "oR", n: "Option 2 · kept", tag: "built in reading-room.html", name: "Reading room", r: OR,
+  { id: "oR", n: "Option 2", tag: "", name: "Reading room", r: OR,
     idea: "The original direction: a cool stone page, a deep library green, Source Serif for the text you hear and Geist for the controls. Source tiles, tinted first-page covers, a raised mini player card and a thin green rule beside the paragraph being read.",
     light: [["bg", "#f3f4ef", ""], ["ink", "#17201c", "15.1"], ["ink2", "#46534d", "7.3"], ["ink3", "#66726c", "4.5"], ["accent", "#1e5a49", "7.3"], ["wash", "#d7e9dc", "ink 13.2"], ["skip", "#76807b", "3.7"]],
     dark: [["bg", "#0f1513", ""], ["read", "#d3dbd6", "13.1"], ["ink2", "#a8b4ae", "8.6"], ["ink3", "#86928c", "5.7"], ["accent", "#86d1b2", "10.4"], ["wash", "#1d3a30", "ink 10.3"], ["skip", "#66716c", "3.6"]],
     type: "Source Serif 4 for titles and reading, Geist for the interface, Geist Mono for times and labels.",
     good: ["Warm and comfortable for long sessions.", "Covers make files easy to tell apart.", "Familiar to people who don't read code."],
     weak: ["Green and serif is a common study-app look.", "Many bordered surfaces: tiles, cards, chips.", "Code blocks sit apart from the serif body."] },
-  { id: "oJ", n: "Option 3 · kept", tag: "", name: "Journal", r: OJ,
+  { id: "oJ", n: "Option 3", tag: "", name: "Journal", r: OJ,
     idea: "A printed journal. A masthead with a double rule, small capitals for headings, contents-style lists with folios, and a reader set like a journal page: EB Garamond justified with hyphenation, a running head, booktabs rules around the algorithm and a Nature-style \"Fig. 2 |\" caption. One deep ink blue.",
     light: [["bg", "#ffffff", ""], ["ink", "#16181d", "17.8"], ["ink2", "#474b55", "8.7"], ["ink3", "#6a6e78", "5.1"], ["accent", "#1f3d6b", "10.8"], ["wash", "#e6ecf5", "ink 15.0 · acc 9.1"], ["skip", "#7d818a", "3.9"]],
     dark: [["bg", "#111317", ""], ["ink", "#e4e6ea", "14.9"], ["ink2", "#a8adb6", "8.3"], ["ink3", "#868b95", "5.4"], ["accent", "#9fb8e3", "9.2"], ["wash", "#1f2a3b", "ink 11.6 · acc 7.2"], ["skip", "#6b7079", "3.7"]],
     type: "EB Garamond for headings and reading, with true small capitals; Public Sans for controls and metadata.",
-    good: ["The most scholarly and distinctive of the five.", "The reader looks like the paper people will cite.", "Rules and small caps give structure without boxes."],
+    good: ["The most scholarly and distinctive of the four.", "The reader looks like the paper people will cite.", "Rules and small caps give structure without boxes."],
     weak: ["Garamond is small on a phone; it needs a larger default size.", "Justified text can leave rivers on narrow screens.", "Can feel formal or old-fashioned outside academia."] },
-  { id: "oP", n: "Option 4 · new", tag: "", name: "Press", r: OP,
+  { id: "oP", n: "Option 4", tag: "", name: "Press", r: OP,
     idea: "A modern academic press. Alegreya with its humanist sans, generous margins, and sidenotes: citations, equation notes, the algorithm note and the Figure 2 caption sit in a margin column beside the text, as in a well-made monograph. The text you aren't hearing is set in a soft grey; the current sentence turns full black with a fine aubergine underline. No cards or boxes anywhere.",
     light: [["bg", "#f6f6f3", ""], ["ink", "#1d1b1f", "15.8"], ["ink2", "#57535b", "6.9"], ["ink3", "#6e6a73", "4.9"], ["accent", "#5e3a63", "8.6"], ["wash", "#ece4ee", "acc 7.5"], ["skip", "#8a8690", "3.5"]],
     dark: [["bg", "#141316", ""], ["ink", "#e6e3e8", "14.6"], ["ink2", "#a7a2ab", "7.4"], ["ink3", "#8a858f", "5.1"], ["accent", "#c9a6cf", "8.7"], ["wash", "#2a2230", "acc 7.2"], ["skip", "#6c6870", "3.4"]],
     type: "Alegreya for headings and reading, with old-style figures; Alegreya Sans for labels, notes and controls. One type family in two styles.",
-    good: ["Sidenotes keep citations and captions visible without breaking the sentence being read.", "Dimming everything except the current sentence marks it without any coloured band.", "The calmest, most bookish surface of the five."],
-    weak: ["The margin column costs width; at large text sizes notes must fold below the paragraph.", "Grey body text at 6.9:1 is softer than some readers want; it needs a full-contrast setting.", "Alegreya's character is strong, and will feel literary rather than technical to some."] },
-  { id: "oL", n: "Option 5 · new", tag: "", name: "Lab notebook", r: OL,
-    idea: "A research notebook. The paper is broken into labelled cells (S8, S9, EQ 1, ALG 1) like a computational notebook, inside one ruled card. The current cell is outlined in indigo. The player is a table of readings with a bar per section, and the library is a sortable table. Cool blue-grey throughout, IBM Plex in three cuts.",
-    light: [["bg", "#eef1f5", ""], ["card", "#ffffff", "ink 17.2"], ["ink", "#151a22", "15.4"], ["ink2", "#46505e", "7.2"], ["ink3", "#5f6977", "4.9"], ["accent", "#4146a0", "7.1 · 8.1 on card"], ["wash", "#e7e8f7", "ink 14.4 · acc 6.6"]],
-    dark: [["bg", "#0f1319", ""], ["card", "#171c24", "ink 13.9"], ["ink", "#e3e8ef", "15.1"], ["ink2", "#a3adbb", "8.2"], ["ink3", "#848e9c", "5.6"], ["accent", "#a5a9f2", "8.5 · 7.8 on card"], ["wash", "#23264a", "ink 11.8 · acc 6.6"]],
-    type: "IBM Plex Serif for the paper, IBM Plex Sans for the interface, IBM Plex Mono for labels and readings. One superfamily, three cuts.",
-    good: ["Every block has a visible label, so equations, algorithms and figures are easy to find and cite.", "Data-forward player suits people who want to see exactly where they are.", "Plex is clear at small sizes and has true tabular figures."],
-    weak: ["Cells and tables add structure that can feel busy in long prose sections.", "Closest to a work tool; less pleasant for casual reading.", "The outlined cell is a weaker marker than a filled band at a glance."] }
+    good: ["Sidenotes keep citations and captions visible without breaking the sentence being read.", "Dimming everything except the current sentence marks it without any coloured band.", "The calmest, most bookish surface of the four."],
+    weak: ["The margin column costs width; at large text sizes notes must fold below the paragraph.", "Grey body text at 6.9:1 is softer than some readers want; it needs a full-contrast setting.", "Alegreya's character is strong, and will feel literary rather than technical to some."] }
 ];
 
+const DEMO = { oE: "editor", oR: "reading-room", oJ: "journal", oP: "press" };
 function buildOpts() {
   const sw = rows => rows.map(([n, h, c]) => `<div class="sw"><i style="background:${h}"></i><span>${n} ${h}</span><em>${c}</em></div>`).join("");
   document.getElementById("opts").innerHTML = OPTS.map(o => `
   <section class="opt" id="${o.id}">
     <div class="opt-h">
-      <div><h2><span>${o.n}</span>${o.name}${o.tag ? `<em>${o.tag}</em>` : ""}</h2><p>${o.idea}</p></div>
+      <div><h2><span>${o.n}</span>${o.name}${o.tag ? `<em>${o.tag}</em>` : ""}</h2><p>${o.idea}</p><a class="demo" data-demo="${DEMO[o.id]}" href="index.html?style=${DEMO[o.id]}">Open the full demo ›</a></div>
       <div class="facts">
         <div class="wide"><h3>Palette and contrast</h3><div class="pal"><div class="pal-t" style="background:${o.light[0][1]};color:${o.light[1][1]}"><b>Light</b>${sw(o.light)}</div><div class="pal-t" style="background:${o.dark[0][1]};color:${o.dark[1][1]}"><b>Dark</b>${sw(o.dark)}</div></div></div>
         <div class="wide"><h3>Type</h3><p>${o.type}</p></div>
@@ -922,6 +793,8 @@ function setTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   try { localStorage.setItem("ra-theme", t); } catch (e) {}
   document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
+  document.querySelectorAll("a.demo").forEach(a => a.href = `index.html?style=${a.dataset.demo}&theme=${t}`);
+  document.querySelectorAll('a[href^="index.html"]:not(.demo)').forEach(a => a.href = `index.html?theme=${t}`);
 }
 document.querySelectorAll("[data-theme-set]").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
 buildOpts();
