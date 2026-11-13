@@ -1,313 +1,337 @@
-# Design system: Reading room
+# Design system: Editor calm
 
-This is the design system for the paper-listening app (working name readaloud). It takes the
-feature set from the Listening teardown (`.docs/listening-teardown.md`) and gives it its own
-face. The demo in `.scratchpad/index.html` is built from these tokens, so the page and this
-document should agree; if they drift, the page is the more recent one.
+This is the design system for the paper-listening app (working name readaloud). It's for a
+technical audience: researchers, engineers and grad students who read maths, figures and code
+alongside prose.
+
+- **Feature set:** comes from the Listening teardown (`.docs/listening-teardown.md`).
+- **Demo:** `.scratchpad/index.html` is built from these tokens. If the page and this document
+  drift apart, the page is the more recent one.
+- **Earlier work:** the four-way style comparison is in `.scratchpad/styles.html`, and the first
+  direction, Reading room, is kept as a full clickable demo in `.scratchpad/reading-room.html`.
 
 ## Brief
 
-- **Purpose.** Long reading and listening sessions with academic text, in daylight and at
-  night.
-- **Tone.** Calm, clean and scholarly-modern, with nothing decorative competing with the
-  text.
-- **Must not copy from Listening:** the name, logo, wording, illustrations, exact colours
-  (navy `#102087`, blue `#0587fb`, magenta), or the grid with sliding streaks.
+- **Purpose.** Long reading and listening sessions with technical papers, by day and at night.
+- **Priority.** A clean interface comes first: few colours, few borders, no decorative
+  gradients or glows, generous spacing, and type doing the work.
+- **Must not copy from Listening:** the name, logo, wording, illustrations or colours (navy
+  `#102087`, blue `#0587fb`, magenta), or the grid with sliding streaks.
 - **Must stay clearly apart from our other apps,** for App Store guideline 4.3:
   - **LingerCam:** night palette, film look, Newsreader and Pretendard.
-  - **Voice journal:** warm squared paper with a 20 px grid, one red, Kalam. Its alternative
-    directions also use Literata, Instrument Sans, Fraunces and DM Sans, with terracotta and
-    amber (`voicejournal-tmp/.scratchpad/directions.html`).
+  - **Oncesaid** (formerly the voice journal): warm squared paper, one red, Kalam. Its
+    explorations also use Literata, Schibsted Grotesk, Instrument Sans, Fraunces and DM Sans.
   - **lumischool:** hand-drawn, on 5 mm squared paper.
 
-## Two directions
+## The idea
 
-**A. Reading room (chosen).** A cool stone page, a deep library green and a serif for the
-text being read. The only marks are the section sign (§) and a thin rule in the left margin
-beside the paragraph being read. There's no background pattern.
+A paper typeset in a STIX serif, opened in a quiet code editor.
 
-**B. Graphite.** Near-monochrome graphite, a single lime signal colour, monospaced numbers
-everywhere and a waveform as the main motif. I didn't choose it for three reasons:
+- **Every sentence has a number in a 40 px margin,** like line numbers. Numbers give each
+  sentence an address: you can find your place, jump back, and refer to "s14" in a note.
+- **The sentence being read gets a full-width band,** and its number turns amber.
+- **One amber accent** marks what's active: the current number, the play state, toggles,
+  progress and links. Everything else is ink on a near-white or near-black page.
+- **Monospace is kept to labels, times, sentence numbers and code.** The interface doesn't
+  become a terminal.
+- **The full player shows a page overview,** borrowed from the Paper-native option, so people
+  who think in pages can see where the sentence sits on the original layout.
 
-- The lime can't carry text on light backgrounds without darkening into olive.
-- The waveform is the motif most TTS apps already use, Listening's thumbnails included.
-- It feels like a developer tool more than a place to read for an hour.
-
-**Why A:**
-
-- Green separates it from Listening's blue and from each of our apps: LingerCam's night film,
-  the journal's red on squared paper and lumischool's crayon.
-- A serif for the reading text suits papers.
-- The calm surfaces work in both themes.
+**Why this direction.** It suits how technical readers work. Equations, captions and code each
+look native in it. It has the fewest surfaces of the four options, and its tokens are unlike
+Listening's blue SaaS look and unlike all three of our other apps.
 
 ## Colour
 
-Tokens are defined for both themes. Ratios are WCAG 2.x contrast, calculated with the
-standard relative-luminance formula (script kept outside the repo). Unless noted, the ratio
-is measured against the theme's `bg`.
+Ratios are WCAG 2.x contrast, calculated with the standard relative-luminance formula. Unless
+noted, each ratio is against the theme's `bg`.
 
 ### Light
 
 | Token | Hex | Use | Contrast |
 |---|---|---|---|
-| `bg` | `#f3f4ef` | Page, a cool stone | |
-| `surface` | `#fbfbf8` | Cards, sheets, grouped lists | |
-| `sunk` | `#e8eae3` | Scrubber tracks, search wells, secondary buttons | |
-| `raised` | `#ffffff` | Mini player, document covers | |
-| `ink` | `#17201c` | Text and reading text | 15.08 on bg, 16.08 on surface |
-| `ink2` | `#46534d` | Secondary text | 7.29 |
-| `ink3` | `#66726c` | Tertiary text, labels, captions | 4.54 on bg, 4.84 on surface |
-| `line` | `#d6dad1` | Hairlines | 1.28 (decorative only) |
-| `accent` | `#1e5a49` | Library green: primary buttons, active tab, links | 7.27 on bg, 6.62 on sunk |
-| `on-accent` | `#ffffff` | Text on accent | 8.03 on accent |
-| `wash` | `#d7e9dc` | Background of the sentence being read | ink 13.16 on it, accent 6.34 on it |
-| `skip` | `#76807b` | Skipped citations, footnotes, references | 3.69 |
-| `note` | `#8a5a12` | Notes, saved passages, small tags | 5.35 on bg, 4.96 on `note-wash` `#f6ead2` |
+| `bg` | `#fafaf8` | Page | |
+| `surface` | `#ffffff` | Sheets | ink 17.2 |
+| `sunk` | `#efefeb` | Search wells, secondary buttons | accent 5.3 |
+| `ink` | `#1b1b1d` | Text, titles, reading text | 16.46 |
+| `ink2` | `#4d4d55` | Secondary text | 8.01; 7.03 on wash |
+| `ink3` | `#6b6b73` | Labels, sentence numbers, captions | 5.05 on bg, 5.28 on surface, 4.43 on wash |
+| `line` | `#e4e4e0` | Rules between rows | 1.22 (decorative) |
+| `line2` | `#d2d2cc` | Control borders, page thumbnail edge | 1.45 (decorative) |
+| `accent` | `#8f5400` | Amber: current number, play, toggles, links, progress | 5.85 on bg, 6.11 on white, 5.13 on wash |
+| `on-accent` | `#ffffff` | Text on accent | 6.11 |
+| `wash` | `#f5ead6` | The band on the current line, the playing row | ink 14.43 |
+| `skip` | `#7c7c84` | Struck-through citations, footnotes, references | 3.96; 4.14 on white |
 
 ### Dark
 
 | Token | Hex | Use | Contrast |
 |---|---|---|---|
-| `bg` | `#0f1513` | Page, a green-black | |
-| `surface` | `#161e1b` | Cards, sheets | |
-| `sunk` | `#0b100e` | Tracks | |
-| `raised` | `#1d2622` | Mini player, covers | |
-| `ink` | `#e6ece8` | Interface text | 15.42 on bg, 14.19 on surface |
-| `read` | `#d3dbd6` | Reading text, softened for night | 13.08 |
-| `ink2` | `#a8b4ae` | Secondary | 8.62 on bg, 5.77 on wash |
-| `ink3` | `#86928c` | Tertiary | 5.72 on bg, 5.26 on surface |
-| `line` | `#28322e` | Hairlines | 1.39 (decorative only) |
-| `accent` | `#86d1b2` | Mint | 10.36 on bg, 8.71 on raised |
-| `on-accent` | `#0b1a14` | Text on accent | 10.05 |
-| `wash` | `#1d3a30` | Sentence being read | ink 10.31 on it, accent 6.93 on it |
-| `skip` | `#66716c` | Skipped text | 3.64 |
-| `note` | `#e0b262` | Notes, tags | 9.42 |
+| `bg` | `#16171b` | Page | |
+| `surface` | `#1c1d22` | Sheets | ink 13.14 |
+| `raised` | `#212228` | Page thumbnails | |
+| `ink` | `#e3e3e6` | Interface text | 13.98 |
+| `read` | `#d6d6da` | Reading text, softened for night | 12.36; 10.27 on wash |
+| `ink2` | `#a9a9b2` | Secondary | 7.68; 6.38 on wash |
+| `ink3` | `#85858f` | Labels, sentence numbers | 4.90 on bg, 4.61 on surface |
+| `line` | `#26272d` | Rules | decorative |
+| `line2` | `#33343b` | Control borders | 1.45 (decorative) |
+| `accent` | `#e8b45a` | Amber | 9.47 on bg, 8.90 on surface, 7.87 on wash |
+| `on-accent` | `#1b1406` | Text on accent | 9.66 |
+| `wash` | `#2c2719` | Current line | ink 11.62 |
+| `skip` | `#6c6c75` | Skipped text | 3.45 |
 
 **Contrast notes:**
 
-- All body, secondary and tertiary text passes AA (4.5:1) in both themes.
-- Reading text in dark is deliberately below full white (13.1 rather than 15.4) to cut glare.
-- `skip` passes 3:1 only. That's enough for large text and non-text marks, but not for
-  normal body text. The text it marks isn't read aloud and is shown as an extra rather than
-  as content, so the lower ratio is intended. If accessibility review disagrees, raise it to
-  `ink3`, which costs some of the visual difference.
-
-**Document tints.** Six pairs, each a background and a foreground, used for covers and
-folders.
-
-| Tint | Light band / ink | Dark band / ink |
-|---|---|---|
-| sage | `#cfe2d4` / `#2f6b55` | `#1f3a30` / `#9fd4bd` |
-| slate | `#d3dbe6` / `#3b5470` | `#22303f` / `#a9bfd8` |
-| ochre | `#ecdcbc` / `#8a5a12` | `#3a2f1a` / `#e0b262` |
-| plum | `#e2d5e1` / `#6b4565` | `#352536` / `#d2b2cd` |
-| clay | `#e8d6cc` / `#85503a` | `#3a2822` / `#deae99` |
-| stone | `#dfe0d8` / `#4d5a55` | `#262c29` / `#b9c2bd` |
-
-Clay is kept muted and brown so it doesn't read as the journal's red.
+- **Text that has to be read passes AA (4.5:1).** That covers body, secondary text, labels and
+  sentence numbers, in both themes.
+- **One near miss: light `ink3` on the band is 4.43.** No `ink3` text sits on the band today,
+  because the current number switches to `accent` (5.13). Keep it that way.
+- **`skip` is deliberately quieter.** It's 3.96 in light and 3.45 in dark, which is AA for
+  large text and non-text marks only. The skipped text isn't read aloud and stays visible
+  struck through, so it's supplementary.
+- **The amber is tuned for AA in light.** It's dark enough to carry text on white (6.1). Anything
+  lighter than about `#9a5c00` falls below 4.5:1.
 
 ## Type
 
+The app bundles two typefaces, STIX Two Text and JetBrains Mono. Controls use the platform's
+system font, which adds nothing to the bundle.
+
 | Role | Face | Size / line height | Notes |
 |---|---|---|---|
-| Display | Source Serif 4, 600 | 30/1.1, tracking -1.5% | Screen titles, sheet titles at 21 |
-| Reading | Source Serif 4, 400 | 19/1.6 default | User-adjustable from 15 to 26, spacing 1.45, 1.6 or 1.8 |
-| Body | Geist, 400 | 15/1.4 | Interface text |
-| Row title | Geist, 600 | 15 | Truncates with an ellipsis |
-| Label | Geist Mono, 500 | 11.5, uppercase, +6% tracking | Section labels such as CONTINUE LISTENING |
-| Data | Geist Mono, 400 to 500 | 12 to 14 | Times, speed, section numbers (§2), file sizes |
+| Display | STIX Two Text 500 | 30/1.1 | Screen titles; sheet titles at 22 |
+| Reading | STIX Two Text 400 | 18/1.55 default | Adjustable 14 to 26; spacing 1.4, 1.55 or 1.75 |
+| Row title | STIX Two Text 400 | 17/1.3 | Document titles in lists and the tree |
+| Maths | STIX Two Text italic | inherits | Variables italic, operators upright; display equations get a mono equation number |
+| Control | System sans 500 to 600 | 15 to 16 | Buttons, options, menu rows (SF Pro on iOS, Roboto on Android) |
+| Label | JetBrains Mono 500 | 11.5, lowercase, `// ` prefix | Section labels such as `// continue`, tab labels |
+| Data | JetBrains Mono 400 | 11 to 13.5 | Sentence numbers, times, speed, §, file names, locale codes |
+| Code | JetBrains Mono 400 | 12/1.65 | Algorithms and listings; keywords in accent |
 
 **Why these faces:**
 
-- **Source Serif 4** has optical sizes and was designed for continuous reading on screen.
-- **Geist** is neutral and narrow enough for dense rows.
-- **Geist Mono** keeps numbers aligned, so times don't jitter as they count.
-- **None of them overlap our other apps:** LingerCam uses Newsreader and Pretendard, the
-  journal uses Kalam, Literata, Schibsted Grotesk, Instrument Sans, Fraunces and DM Sans, and
-  Listening uses Poppins and Inter.
+- **STIX Two Text** is the open Times-derived face that many journals and LaTeX setups use. It
+  matches the papers people read, and its italic suits inline maths.
+- **JetBrains Mono** is clear at small sizes, and its numerals don't jitter as times count.
+- **The system sans** keeps controls native and readable.
+- **None of them overlap** LingerCam (Newsreader, Pretendard), Oncesaid (Kalam, Literata,
+  Schibsted Grotesk, Instrument Sans, Fraunces, DM Sans) or Listening (Poppins, Inter).
 
-**Reading fonts offered in the reader,** as Listening does:
+**Reading fonts in the reader:**
 
-1. Source Serif (default).
-2. Geist, for people who prefer a sans.
-3. Atkinson Hyperlegible Next, from the Braille Institute, for low vision.
-4. Lexend, with wide spacing, which some readers find easier.
+1. STIX Two (default).
+2. System sans.
+3. Atkinson Hyperlegible Next, for low vision.
+4. Lexend, with wide spacing.
 5. OpenDyslexic, downloaded when chosen. It isn't on Google Fonts, so the demo lists it
-   without loading it.
+   without loading it. Check its licence before shipping.
 
-All five are free to bundle under the SIL Open Font License; OpenDyslexic's licence should be
-checked before shipping.
-
-## Spacing, radius, elevation
+## Spacing, radius, rules
 
 | Token | Value | Use |
 |---|---|---|
-| space | 4, 8, 12, 16, 20, 28 | 20 px screen gutter, 10 px between tiles, 26 px above section labels |
-| `r-xs` | 6 | Document cover thumbnails |
-| `r-sm` | 10 | Small source tiles, fields |
-| `r-md` | 14 | Source tiles, grouped lists, the "now reading" card |
-| `r-btn` | 16 | Primary buttons, mini player |
-| `r-lg` | 20 | Onboarding demo card |
-| `r-sheet` | 28 | Bottom sheets, top corners only |
-| pill | 999 | Chips, speed chip, play button |
-| elevation | one level | Only the mini player, sheets and large covers cast a shadow. Everything else is flat with 1 px hairlines. |
+| space | 4, 8, 12, 16, 22, 28 | 22 px screen gutter |
+| number column | 40 px | Sentence numbers right-aligned with 10 px before the text |
+| `r-xs` | 2 | Page thumbnails |
+| `r-sm` | 6 to 8 | Chips, icon buttons, speed presets, voice initials |
+| `r-md` | 9 to 10 | Primary buttons, fields, plans, the mini player's play button |
+| `r-play` | 14 to 16 | Main play button: a rounded square, not a circle |
+| `r-sheet` | 18 | Bottom sheets, top corners only |
+| rules | 1 px `line` | Rows are divided by rules; nothing is boxed |
+| elevation | none | Only sheets and toasts sit above the page |
 
-**Minimum touch target:** 40 × 40 (`ibtn`), with 44 recommended for anything used while
-walking. The reader's main controls are 64 px (play) and 40 px (the rest).
+The minimum touch target is 40 × 40. Play is 60 px in the reader and 68 px in the player.
 
 ## Components
 
-Each component is in the demo's screens and in the Components card on the page.
+All of these are in the demo screens. Several also appear on the page's Components card.
 
-- **Source tiles.**
-  - Four large tiles in a 2×2 grid, 104 px tall, with a 36 px icon square in `accent-soft`,
-    a title and a one-line sub caption that names what's accepted ("PDF, Word, EPUB").
-  - Then four small 70 px tiles: Paste text, Google Drive, Dropbox, More.
-  - Hairline border, no shadow. Pressing scales to 98% and turns the border green.
-  - Generic glyphs rather than brand logos.
-- **Document cover.**
-  - A miniature first page: a tinted band across the top with a small § in the tint ink,
-    then grey text lines.
-  - The large version (player, discovery) prints the short title in the serif inside the
-    band.
-  - It replaces Listening's identical waveform thumbnails and answers a reviewer's request to
-    see the document's cover.
-  - **Planned:** in the real app the band and title come from the document, and the lines
-    could become a real render of page one.
-- **Library row.**
-  - Cover (38×50), title in 600, then a meta line in mono: time left, source, or "Playing"
-    with a three-bar level meter.
-  - A 3 px progress bar when partly heard, then a heart and a more button.
-- **Folder row.** A tinted 36 px square with the folder glyph, the name, then the item count
-  and total time in mono.
-- **Mini player.**
-  - A raised card above the tab bar: cover, title, "§1 Introduction · 1:15 left",
-    previous-sentence and play.
-  - A 2 px green progress line runs along the top edge.
-  - Tapping the card opens the reader.
-- **Reader.**
-  - Serif text with section headers in sans, each showing the § number in green and the
-    section's length on the right.
-  - The **sentence being read** gets the `wash` background, with box-decoration-break so it
-    wraps cleanly. The **word being read** gets a 2 px `accent` underline. A 2 px **margin
-    rule** in `accent` sits beside the current paragraph.
-  - **Skipped citations** stay in the text as small dashed pills in `skip`. **Footnote
-    markers** are solid pills. Footnotes and references are set small in `skip` at the end.
-  - A **skipped section** collapses to a well that says so and turns it back on when tapped.
-  - Tap any sentence to jump there. If you scroll away while playing, a "Back to the current
-    sentence" chip appears.
-  - Highlight can be Word, Sentence or Off.
+**Home and library**
+
+- **Source list.**
+  - Four rows: Upload a file, Scan pages, Paste a link, Forward an email.
+  - Each row has an amber line icon, a system-font label and a mono hint on the right
+    (`pdf docx epub`, `arxiv doi url`).
+  - Below them, small outlined chips: Paste text, Zotero, Google Drive, Dropbox, More.
+  - This replaces the tile grid. It does the same job with no boxes.
+- **Continue row.**
+  - A 16 px mono marker column: `▸` playing, `‖` paused, `·` unstarted, `✓` finished.
+  - A STIX title, and a mono meta line such as `playing · §2 Method · 0:42 left`.
+  - The playing row sits on the band and its meta turns amber. There are no covers.
+- **Folder tree.**
+  - Folder names are lowercase, set in the system font with a trailing slash
+    (`thesis-related-work/`). Each has an
+    amber caret that rotates when open, and the count and total time in mono.
+  - Open folders show their documents indented on a 1 px guide line, in STIX. The playing one
+    is amber with its sentence number.
+  - Recent files follow as continue rows.
+- **Page thumbnail.**
+  - A miniature page drawn with rules: a title bar, an abstract block, two text columns and an
+    optional figure box.
+  - Used in Discover and in the player's page overview.
+  - **Planned:** the real app would render the first page or the current page of the PDF.
+
+**Reader**
+
+- **Numbered lines.**
+  - One row per sentence, with its number in the 40 px margin in `ink3` mono.
+  - The current row gets the full-width `wash` band, its number turns amber and bold, and the
+    word being spoken gets a 2 px amber underline.
+  - Tap any row to jump there.
+  - Section headers are mono (`§2 Method`, `2.1 Routing`), with the section's length on the
+    right.
+- **Citations and footnotes.**
+  - A skipped citation stays in place, struck through, in small mono `skip`.
+  - Footnote markers are small mono superscripts. Footnotes and references are set small at
+    the end and labelled as skipped.
+- **Displayed equation.**
+  - Centred in STIX with a mono equation number, and a `read as:` line under it in mono that
+    shows how the voice says it.
+  - The whole equation is one numbered row and is banded as one unit.
+- **Algorithm or code.**
+  - A mono block with its caption in bold and keywords in amber, then
+    `announced: "Algorithm 1, routed attention, four lines."`
+  - The voice says that one sentence instead of reading the code.
+- **Figure and caption.**
+  - The figure and its caption sit in a row whose number is `–` while captions are skipped,
+    with the note "caption skipped · change in settings".
+  - When caption skipping is off, the row gets a number and is read after the paragraph.
+- **Skipped section.** It collapses to a mono line, "Method is skipped. Tap to include it."
 - **Reader dock.**
-  - A scrubber with a tick at each section boundary, then elapsed time, the current section
-    and time remaining, all in mono.
-  - Controls: speed chip, previous sentence, play (64 px), next sentence, save to notes.
-  - A chevron opens the full player.
+  - A 3 px scrubber with section ticks and a square knob.
+  - A mono times row: elapsed, `§2 Method · s9`, remaining.
+  - Controls: speed chip, previous sentence, play, next sentence, save to notes.
+  - A chevron opens the player. If you scroll away while playing, a "Back to s14" chip
+    appears.
+
+**Player and pickers**
+
+- **Mini player.**
+  - A flat bar with a top rule and a 2 px amber progress line.
+  - A STIX title, a mono amber meta line (`▸ §2 Method · s9 · 0:42 left`), previous sentence,
+    and an outlined amber play button.
 - **Full player.**
-  - Large cover, title and authors, then a **now reading** card that shows the current
-    sentence in the serif. The player is still a reading surface.
-  - The scrubber has section ticks.
-  - Transport: previous section, previous sentence, play (72), next sentence, next section.
-  - A row of four tiles: Speed, Voice, Sleep timer, Sections.
+  - The page overview: a 150 px page thumbnail with an amber band at the current line, next to
+    mono facts (page, section, sentence n of N, voice).
+  - Below it, the title and authors, then the current sentence on the band in STIX with its
+    number and section.
+  - Then the scrubber with section ticks.
+  - Transport: previous section, previous sentence, play, next sentence, next section.
+  - Settings as ruled key–value rows: Speed, Voice, Sleep timer, Sections.
 - **Speed picker.**
-  - A sheet with a large mono readout (1.20×), the words per minute and the finish time.
-  - −/+ steps of 0.05, a slider from 0.5 to 4, and presets at 0.8, 1, 1.2, 1.5, 1.8, 2, 2.5
-    and 3.
-- **Voice picker.**
-  - A sheet with region filter chips, then one row per voice.
-  - Each row has a tinted initial avatar, the name, an accent and a short description, a
-    sample play button and a radio.
-  - Initials replace stock portraits. They avoid implying a real person, and the voice
-    lineup should cover a range of accents.
+  - A large mono readout, words per minute and the finish time.
+  - −/+ steps of 0.05, and a slider from 0.5 to 4.
+  - Presets at 1, 1.2, 1.4, 1.6, 1.8, 2, 2.5 and 3, which skew faster because technical
+    listeners often run above 1.5.
+- **Voice picker.** Locale filter chips in mono (`en-GB`, `en-IN`), and rows with an initial
+  in a small square, the name, accent and character, a sample button and a radio.
 - **Section picker.**
-  - At import, "Choose what to hear" lists each section with § number, length and a toggle,
-    then "Skip while reading" toggles for inline citations (with a count found in this paper),
-    footnotes, the reference list, figure and table captions, and page headers and numbers.
-  - The CTA shows the resulting length ("Start listening · 3 min").
-  - The same list opens as a sheet from the reader, where tapping a name jumps there.
-- **Processing.** Named steps with done, current and pending states and a progress bar,
-  rather than a bare spinner. A standing note says unreadable pages are marked in the text,
-  not dropped.
-- **Tab bar.**
-  - Home, Discover, Add, Library, Settings.
-  - The Add button is a 54×40 rounded rectangle in accent. Listening uses a circle.
-  - Labels are 10.5 px, and the active tab is in accent.
+  - At import, "Choose what to hear" reports what was found (sections, equations, algorithms,
+    figures, references).
+  - It lists sections with § numbers, lengths and toggles, then the skip toggles.
+  - The same list opens as a sheet from the reader, with the first sentence number of each
+    section.
+- **Processing.** Steps marked `✓`, `▸` (blinking) and `·`, with timings, and a standing note
+  that unreadable pages are marked in the text, not dropped.
+
+**Settings, navigation and controls**
+
+- **Settings.**
+  - Reading font with a live two-line preview in the numbered-line style.
+  - Size, spacing, highlight (Word, Line, Off) and theme.
+  - Skip toggles, then a Maths and code group: equations read in words, code announced.
+  - Voice, speed and account.
+- **Tab bar.** Mono lowercase labels, the active tab in amber, and a 50×36 amber rounded
+  rectangle for Add.
 - **Buttons.**
-  - Primary: 52 px tall, 16 radius, accent fill, 600 weight.
-  - Secondary uses `sunk`. Ghost is accent text.
-  - Small buttons are 38 px. Chips are 34 px pills, and selected chips fill with accent.
-- **Toggles and radios.** The toggle is 46×28 and turns accent when on. The radio fills with
-  accent and shows a check.
+  - Primary: 50 px, radius 10, amber fill. Secondary uses `sunk`, and ghost is amber text.
+  - Chips are 32 px, radius 7, outlined; selected chips fill amber.
+- **Toggles.** 44×26, amber when on.
 
 ## Icons
 
 - 24 px grid, 1.7 px stroke, round caps and joins, `currentColor`.
-- Transport glyphs (play, pause, previous, next, section skip) are filled so they read at a
-  glance while moving. Everything else is outlined.
-- The set is drawn for this app: home, compass, library, sliders, upload, scan, link, mail,
-  paste, transport, list, type, voice, moon, note, skip, folder, search, check, heart, flag.
-- For production, map these to SF Symbols on iOS and Material Symbols on Android at the same
-  weight, or keep the custom set if the two platforms should match.
+- Transport glyphs are filled.
+- Two icons were added for this direction: sigma for equations and angle brackets for code.
+- Map to SF Symbols and Material Symbols at the same weight for production, or keep the set so
+  both platforms match.
 
 ## Motion
 
-Motion confirms what changed and nothing else.
-
 | Event | Duration | Curve |
 |---|---|---|
-| Sentence wash in | 250 ms | cubic-bezier(.2, .7, .2, 1) |
-| Word underline | 120 ms | linear |
-| Sheet in | 320 ms, rising 40 px | cubic-bezier(.2, .7, .2, 1) |
-| Press | 120 ms, scale .98 | same |
-| Reader follow | smooth scroll | Keeps the current sentence about a third of the way down |
+| Line band | 250 ms fade | cubic-bezier(.2, .7, .2, 1) |
+| Word underline | immediate | none |
+| Page overview band | 300 ms slide | same |
+| Sheet in | 320 ms, rising 40 px | same |
+| Reader follow | smooth scroll | Keeps the current line about a third of the way down |
 
-- The only loop is the three-bar level meter on the playing item.
-- With Reduce Motion on, transitions become instant and the reader jumps rather than
-  scrolls.
+- The only loop is the blinking `▸` while a paper is being processed.
+- With Reduce Motion on, everything changes instantly.
 
 ## App icon
 
-- A cream page on library green, with three text lines. The middle line is drawn as a sound
-  wave. Rounded corners follow the platform mask.
+- Three lines of text with a numbered gutter of dots. The middle line sits in a band and is
+  drawn as a sound wave.
 - Variants:
-  - **Default:** green `#1e5a49` with a stone page.
-  - **Dark:** green-black with a mint wave.
+  - **Default:** near-white `#fafaf8` with ink lines, a `#f5ead6` band and an amber `#8f5400`
+    wave.
+  - **Dark:** `#16171b` with an amber `#e8b45a` wave.
   - **Tinted:** monochrome for iOS 18 tinted icons.
-- It stays legible at 60 px and below because it's three strokes on a single shape.
-- It doesn't share a silhouette with Listening's "l" mark, LingerCam's camera, the journal or
-  lumischool.
+- It's legible at 60 px.
+- It shares no silhouette with Listening's "l", LingerCam's camera, Oncesaid's journal or
+  lumischool's drawings.
 
 ## Store screenshots
 
-- Five portrait panels alternate between the green, a light stone and the night palette.
-- Each has one plain serif headline, one sans line and a real screen from the app, upright
-  and untilted:
+- Five panels on near-white, ink and night backgrounds. Each has one STIX headline, one line
+  of system text and a real, upright screen:
   1. "Listen to the papers you need to read" (Home)
-  2. "Follow along, one sentence at a time" (Reader)
-  3. "Citations and references are skipped" (Choose what to hear)
+  2. "Every sentence numbered and banded" (Reader)
+  3. "Equations read in words, code announced" (Choose what to hear)
   4. "Comfortable at night" (Player, dark)
-  5. "Choose the voice and the speed" (Speed sheet)
-- No laurels, badges or user counts.
-- The demo page shows them at reduced size. Production sizes are 1290×2796 for 6.9-inch
-  iPhones and 1242×2688 for 6.5-inch.
+  5. "See the line on the page" (Player with the speed sheet)
+- No badges or user counts.
+- Production sizes are 1290×2796 (6.9-inch) and 1242×2688 (6.5-inch).
 
 ## What this system is weak at
 
-- **Green is a common "calm" choice.** Other study and wellness apps use it, so the § mark,
-  the serif and the margin rule have to carry recognition. Without them the look could feel
-  generic in a different way.
-- **Serif reading text at small sizes.** Below about 16 px, Source Serif loses clarity on
-  older Android screens. The size control starts at 15, and the sans options cover people who
-  prefer them.
-- **Dark wash contrast.** The `wash` on dark is a quiet band. For some low-vision users the
-  current sentence may not stand out enough. A stronger option (accent underline on the whole
-  sentence) should be tested.
-- **Skipped-text contrast** is below AA for body text by design (see Colour). It needs an
-  accessibility review.
-- **Tints are hand-picked.** Six tints repeat quickly in a large library. A real cover render
-  or a title-hash variation would help.
-- **Brand logos.** Using generic glyphs for Google Drive and Dropbox avoids trademark issues
-  but makes them slower to recognise. The official marks may be allowed under each company's
-  integration guidelines; check before shipping.
-- **Not yet tested on devices.** All of this was checked in a desktop browser at 375×812.
-  Dynamic Type, right-to-left languages and Android navigation bars haven't been worked
-  through.
+- **It can read as a developer tool.** Mono labels, `//` prefixes, slashes on folder names and
+  locale codes are a taste. Keeping mono to labels and data helps, but people outside
+  computing and maths may find it cold. Test with humanities grad students before committing.
+- **The amber band is warm.** It sits closer to Oncesaid's warm paper than the green did. The
+  difference rests on the cool near-white page, the absence of a grid and the STIX and mono
+  type. Keep the page cool and never add paper texture.
+- **Sentence numbers depend on segmentation.** If sentence splitting is wrong (abbreviations,
+  "et al.", decimals), the numbers expose it. The extraction pipeline has to be good before the
+  numbers can be trusted, and numbers must stay stable when the user changes skip settings.
+  The demo numbers every sentence in the document, whether or not it's skipped.
+- **Light-theme amber is at the edge.** `#8f5400` passes AA with little room. Any change to the
+  page colour needs a recheck.
+- **The page overview is drawn, not real.** It approximates the page from the sentence
+  position. The real app needs page geometry from the PDF, and has no page view for links,
+  email or pasted text.
+- **Reading equations aloud is hard.** The `read as` line promises a spoken form that needs
+  real maths-to-speech work (LaTeX or MathML to words). Until that exists, simpler fallbacks
+  like "equation 1" may be needed.
+- **Not yet tested on devices.** Everything here was checked in desktop Chrome at 375×812.
+  Dynamic Type, right-to-left languages and Android system fonts haven't been worked through.
+
+## Recorded alternative: Reading room
+
+This was the first direction, kept for reference, with its full demo at
+`.scratchpad/reading-room.html`.
+
+- **Look:** a cool stone page (`#f3f4ef`), a deep library green (`#1e5a49`, 7.3:1) with a mint
+  `#86d1b2` in dark, and a sage band (`#d7e9dc`) on the current sentence.
+- **Type and marks:** Source Serif 4 for reading, Geist for controls and Geist Mono for times.
+  A 2 px margin rule sits beside the current paragraph, with § as the mark.
+- **Components:** source tiles, tinted first-page covers and a raised mini player card.
+- **Strengths:** comfortable for long sessions and familiar to non-technical readers.
+- **Why it wasn't chosen:**
+  - It's the least distinctive once simplified, since green and a serif is a common study-app
+    look.
+  - Code and maths sit apart from the serif body.
+  - It uses three typefaces and more surfaces.
+- **Other options considered:** Swiss and Paper-native, both in `.scratchpad/styles.html`.
