@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readaloud prototype</title>
+<script>
+  (function () {
+    var t = "light";
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("ra-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=Atkinson+Hyperlegible+Next:wght@400;600&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens ---------- */
+:root {
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+[data-theme="light"] {
+  --bg: #f3f4ef; --surface: #fbfbf8; --sunk: #e8eae3; --raised: #ffffff;
+  --ink: #17201c; --read: #17201c; --ink2: #46534d; --ink3: #66726c; --line: #d6dad1; --line2: #c4cabf;
+  --accent: #1e5a49; --accent-hi: #174a3c; --on-accent: #ffffff; --accent-soft: #e1ede5;
+  --wash: #d7e9dc; --skip: #76807b; --note: #8a5a12; --note-wash: #f6ead2;
+  --scrim: rgba(23, 32, 28, .32); --shadow: 0 1px 2px rgba(23,32,28,.06), 0 8px 24px rgba(23,32,28,.07);
+  --bezel: #121614;
+  --t-sage-b: #cfe2d4; --t-sage-f: #2f6b55; --t-slate-b: #d3dbe6; --t-slate-f: #3b5470;
+  --t-ochre-b: #ecdcbc; --t-ochre-f: #8a5a12; --t-plum-b: #e2d5e1; --t-plum-f: #6b4565;
+  --t-clay-b: #e8d6cc; --t-clay-f: #85503a; --t-stone-b: #dfe0d8; --t-stone-f: #4d5a55;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0f1513; --surface: #161e1b; --sunk: #0b100e; --raised: #1d2622;
+  --ink: #e6ece8; --read: #d3dbd6; --ink2: #a8b4ae; --ink3: #86928c; --line: #28322e; --line2: #34403b;
+  --accent: #86d1b2; --accent-hi: #a3e0c6; --on-accent: #0b1a14; --accent-soft: #17302a;
+  --wash: #1d3a30; --skip: #66716c; --note: #e0b262; --note-wash: #33291a;
+  --scrim: rgba(0, 0, 0, .5); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  --bezel: #050706;
+  --t-sage-b: #1f3a30; --t-sage-f: #9fd4bd; --t-slate-b: #22303f; --t-slate-f: #a9bfd8;
+  --t-ochre-b: #3a2f1a; --t-ochre-f: #e0b262; --t-plum-b: #352536; --t-plum-f: #d2b2cd;
+  --t-clay-b: #3a2822; --t-clay-f: #deae99; --t-stone-b: #262c29; --t-stone-f: #b9c2bd;
+  color-scheme: dark;
+}
+.t-sage { --tb: var(--t-sage-b); --tf: var(--t-sage-f); }
+.t-slate { --tb: var(--t-slate-b); --tf: var(--t-slate-f); }
+.t-ochre { --tb: var(--t-ochre-b); --tf: var(--t-ochre-f); }
+.t-plum { --tb: var(--t-plum-b); --tf: var(--t-plum-f); }
+.t-clay { --tb: var(--t-clay-b); --tf: var(--t-clay-f); }
+.t-stone { --tb: var(--t-stone-b); --tf: var(--t-stone-f); }
+
+/* ---------- Page ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+.pg-top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.pg-top .wrap { display: flex; align-items: center; gap: 20px; height: 60px; }
+.wordmark { display: flex; align-items: center; gap: 9px; font: 600 19px/1 var(--serif); letter-spacing: -.01em; }
+.wordmark svg { width: 26px; height: 26px; }
+.wm-note { font: 500 11px/1 var(--mono); color: var(--ink3); border: 1px solid var(--line2); border-radius: 99px; padding: 4px 8px; }
+.pg-nav { display: flex; gap: 4px; margin-left: auto; }
+.pg-nav a { color: var(--ink2); text-decoration: none; font-weight: 500; font-size: 14px; padding: 7px 11px; border-radius: 99px; }
+.pg-nav a:hover { background: var(--sunk); color: var(--ink); }
+.seg { display: inline-flex; background: var(--sunk); border-radius: 99px; padding: 3px; gap: 2px; }
+.seg button { padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 500; color: var(--ink2); }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+.intro { padding: 72px 0 40px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: end; }
+.kicker { font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 18px; }
+h1 { font: 600 52px/1.05 var(--serif); letter-spacing: -.022em; margin: 0 0 20px; text-wrap: balance; }
+.lead { font-size: 18px; line-height: 1.55; color: var(--ink2); margin: 0; max-width: 620px; }
+.notes { font-size: 13.5px; color: var(--ink2); border-left: 2px solid var(--accent); padding: 2px 0 2px 16px; }
+.notes p { margin: 0 0 10px; }
+.notes p:last-child { margin: 0; }
+h2 { font: 600 32px/1.15 var(--serif); letter-spacing: -.015em; margin: 0 0 10px; }
+h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
+.sec { padding: 56px 0; border-top: 1px solid var(--line); }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; margin-bottom: 36px; align-items: end; }
+.sec-head p { color: var(--ink2); margin: 0; }
+
+/* ---------- Prototype stage ---------- */
+.stage { display: grid; grid-template-columns: 397px minmax(0, 1fr); gap: 64px; align-items: start; }
+.stage-side { padding-top: 8px; }
+.jump { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; margin: 18px 0 28px; }
+.jump-group { grid-column: 1 / -1; font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); margin: 14px 0 4px; }
+.jump button { text-align: left; padding: 9px 12px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; gap: 1px; transition: border-color .15s, background .15s; }
+.jump button b { font-weight: 600; font-size: 14px; }
+.jump button span { font-size: 12.5px; color: var(--ink3); }
+.jump button:hover { border-color: var(--line2); }
+.jump button[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.tries { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; color: var(--ink2); }
+.tries li { display: flex; gap: 10px; }
+.tries li::before { content: "§"; font-family: var(--serif); color: var(--accent); }
+.opt { display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 13.5px; color: var(--ink2); }
+.opt input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+/* ---------- Grid of screens ---------- */
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 40px 24px; }
+.shot { cursor: pointer; }
+.shot-frame { width: 246px; height: 517px; margin: 0 auto; position: relative; }
+.shot-frame .phone { transform: scale(.62); transform-origin: top left; position: absolute; top: 0; left: 0; pointer-events: none; }
+.shot figcaption { text-align: center; margin-top: 14px; padding: 0 6px; }
+.shot figcaption b { display: block; font-size: 14px; }
+.shot figcaption span { font-size: 12.5px; color: var(--ink3); }
+.shot:hover .phone { box-shadow: 0 0 0 3px var(--accent), var(--shadow); }
+
+/* ---------- System section ---------- */
+.sys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; }
+.card.span2 { grid-column: 1 / -1; }
+.card > p { color: var(--ink2); font-size: 14px; margin: 0 0 16px; }
+.pal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.pal-col { border-radius: var(--r-md); padding: 16px; border: 1px solid var(--line); }
+.pal-col h3 { margin-bottom: 12px; }
+.sw { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; padding: 6px 0; border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent); font-size: 13px; }
+.sw:first-of-type { border-top: 0; }
+.sw i { width: 38px; height: 28px; border-radius: 7px; border: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.sw code { font: 12px var(--mono); opacity: .8; }
+.sw em { font: normal 500 12px var(--mono); }
+.type-row { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.type-row:first-of-type { border-top: 0; }
+.type-row small { font: 12px var(--mono); color: var(--ink3); }
+.comp-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.icons div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 10px; background: var(--bg); font: 10.5px var(--mono); color: var(--ink3); }
+.icons svg { width: 24px; height: 24px; color: var(--ink); }
+.spec { width: 100%; border-collapse: collapse; font-size: 13px; }
+.spec td, .spec th { text-align: left; padding: 8px 10px 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.spec th { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink3); border-top: 0; }
+.spec td:first-child { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+
+/* App icon and store */
+.appicons { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-end; }
+.appicons figure { margin: 0; text-align: center; font-size: 12.5px; color: var(--ink3); }
+.appicons svg { display: block; margin-bottom: 10px; border-radius: 26%; box-shadow: var(--shadow); }
+.store { display: flex; gap: 20px; overflow-x: auto; padding: 4px 4px 20px; }
+.store-shot { flex: 0 0 auto; width: 270px; height: 584px; border-radius: 22px; overflow: hidden; position: relative; background: #1e5a49; color: #f3f4ef; }
+.store-shot.alt { background: #e9ece4; color: #17201c; }
+.store-shot.night { background: #0f1513; color: #e6ece8; }
+.store-shot h4 { font: 600 25px/1.12 var(--serif); letter-spacing: -.01em; margin: 34px 24px 8px; text-wrap: balance; }
+.store-shot p { margin: 0 24px; font-size: 13px; opacity: .78; }
+.store-shot .phone { position: absolute; left: 50%; top: 178px; transform: translateX(-50%) scale(.6); transform-origin: top center; pointer-events: none; }
+.dirs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.dir-sw { display: flex; gap: 6px; margin: 14px 0; }
+.dir-sw i { flex: 1; height: 44px; border-radius: 8px; border: 1px solid rgba(0,0,0,.08); display: flex; align-items: flex-end; padding: 5px; font: normal 10px var(--mono); }
+.chosen { font: 500 11px var(--mono); color: var(--on-accent); background: var(--accent); border-radius: 99px; padding: 3px 8px; margin-left: 8px; vertical-align: 3px; }
+.foot { padding: 40px 0 64px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink3); }
+
+/* ---------- Phone ---------- */
+.phone { width: 397px; height: 834px; border-radius: 58px; background: var(--bezel); padding: 11px; box-shadow: var(--shadow); position: relative; flex: 0 0 auto; }
+.phone::before { content: ""; position: absolute; inset: 1px; border-radius: 57px; border: 1px solid rgba(255,255,255,.08); pointer-events: none; }
+.scr { width: 375px; height: 812px; border-radius: 47px; overflow: hidden; position: relative; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.4; display: flex; flex-direction: column; isolation: isolate; }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 120px; height: 35px; border-radius: 20px; background: #000; z-index: 50; }
+.status { height: 50px; flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0 34px; font: 600 15px/1 var(--sans); position: relative; z-index: 40; }
+.status svg { height: 12px; }
+.status .st-r { display: flex; gap: 6px; align-items: center; }
+.scr.dark-ui { background: #0b0d0c; color: #f1f3f1; }
+.body { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; scrollbar-width: none; }
+.body::-webkit-scrollbar { display: none; }
+.pad { padding: 0 20px; }
+.homebar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: var(--ink); opacity: .85; z-index: 60; pointer-events: none; }
+.scr.dark-ui .homebar { background: #fff; }
+.ico { width: 22px; height: 22px; flex: 0 0 auto; }
+.ico-s { width: 18px; height: 18px; flex: 0 0 auto; }
+.ibtn { width: 40px; height: 40px; border-radius: 99px; display: grid; place-items: center; color: var(--ink); }
+.ibtn:active { background: var(--sunk); }
+.topbar { display: flex; align-items: center; gap: 6px; padding: 4px 12px 8px; min-height: 52px; }
+.topbar .tt { flex: 1; min-width: 0; }
+.big-title { font: 600 30px/1.1 var(--serif); letter-spacing: -.015em; margin: 6px 20px 4px; }
+.sub { color: var(--ink3); font-size: 13px; }
+.label { font: 500 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); }
+.sect-h { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 20px 10px; }
+.sect-h a, .link { color: var(--accent); font-weight: 500; font-size: 13.5px; text-decoration: none; cursor: pointer; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 22px; border-radius: 16px; font-weight: 600; font-size: 16px; background: var(--accent); color: var(--on-accent); width: 100%; transition: transform .12s var(--ease), background .15s; }
+.btn:active { transform: scale(.98); background: var(--accent-hi); }
+.btn.sec2 { background: var(--sunk); color: var(--ink); }
+.btn.ghost { background: transparent; color: var(--accent); height: 44px; }
+.btn.sm { height: 38px; font-size: 14px; border-radius: 12px; padding: 0 14px; width: auto; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--line2); font-size: 13.5px; font-weight: 500; color: var(--ink); background: var(--surface); white-space: nowrap; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.chip .mono { font-family: var(--mono); font-size: 13px; }
+
+/* Source tiles */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 20px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; text-align: left; display: flex; flex-direction: column; gap: 22px; min-height: 104px; transition: transform .12s var(--ease), border-color .15s; }
+.tile:active { transform: scale(.98); border-color: var(--accent); }
+.tile .ti { width: 36px; height: 36px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.tile b { display: block; font-size: 15px; font-weight: 600; }
+.tile .ts { display: block; font-size: 12px; color: var(--ink3); margin-top: 2px; }
+.minis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 20px 0; }
+.mini { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; font-weight: 500; color: var(--ink2); }
+.mini svg { color: var(--ink); }
+
+/* Covers */
+.cov { position: relative; flex: 0 0 auto; border-radius: 6px; background: var(--raised); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; gap: 3px; padding: 0 5px 5px; box-shadow: 0 1px 1px rgba(0,0,0,.04); }
+.cov .band { margin: 0 -5px 4px; height: 34%; background: var(--tb); position: relative; }
+.cov .band::after { content: "§"; position: absolute; left: 5px; bottom: 1px; font: 600 10px/1 var(--serif); color: var(--tf); }
+.cov .ln { height: 2px; border-radius: 1px; background: var(--line2); }
+.cov .ln:nth-child(3) { width: 80%; } .cov .ln:nth-child(5) { width: 62%; }
+.cov.lg { border-radius: 14px; padding: 0 22px 22px; gap: 9px; box-shadow: var(--shadow); }
+.cov.lg .band { margin: 0 -22px 14px; height: 44%; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; }
+.cov.lg .band::after { display: none; }
+.cov.lg .band small { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--tf); margin-bottom: 8px; }
+.cov.lg .band strong { font: 600 21px/1.18 var(--serif); color: var(--tf); letter-spacing: -.01em; }
+.cov.lg .ln { height: 5px; border-radius: 3px; }
+
+/* Rows */
+.rows { padding: 0 20px; }
+.row { display: flex; align-items: center; gap: 13px; padding: 11px 0; border-top: 1px solid var(--line); width: 100%; text-align: left; }
+.row:first-child { border-top: 0; }
+.row .rt { flex: 1; min-width: 0; }
+.row .rt b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .rt span { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--ink3); margin-top: 2px; }
+.row .rt .mono { font-family: var(--mono); font-size: 12px; }
+.prog { height: 3px; border-radius: 2px; background: var(--sunk); margin-top: 7px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.row .act { color: var(--ink3); width: 32px; height: 32px; display: grid; place-items: center; border-radius: 99px; }
+.row .act.on { color: var(--accent); }
+.playing-tag { color: var(--accent) !important; font-weight: 600; }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 10px; }
+.eq i { width: 2px; background: var(--accent); border-radius: 1px; height: 4px; }
+.is-playing .eq i { animation: eq .9s var(--ease) infinite alternate; }
+.eq i:nth-child(2) { animation-delay: .2s !important; height: 8px; } .eq i:nth-child(3) { animation-delay: .45s !important; height: 6px; }
+@keyframes eq { from { height: 3px; } to { height: 10px; } }
+
+/* Folder rows */
+.fold { width: 36px; height: 36px; border-radius: 10px; background: var(--tb); color: var(--tf); display: grid; place-items: center; flex: 0 0 auto; }
+
+/* Mini player + tab bar */
+.dock { flex: 0 0 auto; position: relative; z-index: 30; background: var(--bg); }
+.mp { margin: 0 10px 6px; background: var(--raised); border: 1px solid var(--line); border-radius: 16px; display: flex; align-items: center; gap: 11px; padding: 9px 8px 9px 10px; position: relative; overflow: hidden; box-shadow: var(--shadow); }
+.mp .mp-line { position: absolute; left: 0; top: 0; height: 2px; background: var(--accent); }
+.mp .rt { flex: 1; min-width: 0; text-align: left; }
+.mp .rt b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp .rt .mpm { display: block; font-size: 12px; color: var(--ink3); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp .pp { width: 40px; height: 40px; border-radius: 99px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+.tabs { display: flex; align-items: flex-start; justify-content: space-around; height: 84px; padding: 8px 6px 0; border-top: 1px solid var(--line); background: var(--bg); }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 500; color: var(--ink3); width: 64px; }
+.tab.on { color: var(--accent); }
+.tab-add { width: 54px; height: 40px; border-radius: 14px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; margin-top: 1px; }
+
+/* Sheets */
+.scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 70; animation: fade .2s var(--ease); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 80; background: var(--surface); border-radius: 28px 28px 0 0; padding: 8px 20px 40px; animation: up .32s var(--ease); max-height: 86%; overflow-y: auto; scrollbar-width: none; }
+.sheet::before { content: ""; display: block; width: 38px; height: 5px; border-radius: 3px; background: var(--line2); margin: 0 auto 14px; }
+.sheet h3 { font: 600 21px/1.2 var(--serif); margin: 0 0 4px; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.toast { position: absolute; left: 16px; right: 16px; bottom: 170px; z-index: 90; background: var(--ink); color: var(--bg); border-radius: 14px; padding: 12px 14px; font-size: 13.5px; animation: up .25s var(--ease); display: flex; gap: 10px; align-items: center; }
+
+/* Toggle */
+.tg { width: 46px; height: 28px; border-radius: 99px; background: var(--line2); position: relative; flex: 0 0 auto; transition: background .2s; }
+.tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .22s var(--ease); }
+.tg.on { background: var(--accent); }
+.tg.on::after { transform: translateX(18px); }
+[data-theme="dark"] .tg.on::after { background: var(--on-accent); }
+.opt-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); width: 100%; text-align: left; }
+.opt-row:first-child { border-top: 0; }
+.opt-row .rt { flex: 1; min-width: 0; }
+.opt-row .rt b { display: block; font-size: 15px; font-weight: 500; }
+.opt-row .rt span { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 1px; }
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px 14px; margin: 0 20px; }
+.mono { font-family: var(--mono); }
+
+/* Reader */
+.reader { padding: 6px 26px 40px 30px; font-family: var(--rfont, var(--serif)); font-size: var(--rsize, 19px); line-height: var(--rlh, 1.6); color: var(--read); }
+.reader .meta { font-family: var(--sans); font-size: 12.5px; color: var(--ink3); margin-bottom: 4px; }
+.reader h1.pt { font: 600 25px/1.2 var(--serif); font-family: var(--rfont, var(--serif)); letter-spacing: -.01em; margin: 6px 0 8px; color: var(--ink); text-wrap: balance; }
+.reader .au { font-family: var(--sans); font-size: 13px; color: var(--ink2); margin-bottom: 18px; }
+.reader .sh { font-family: var(--sans); display: flex; align-items: baseline; gap: 8px; margin: 26px 0 8px; font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: .01em; }
+.reader .sh .n { font-family: var(--mono); font-weight: 500; color: var(--accent); }
+.reader .sh .off { margin-left: auto; font-weight: 500; font-size: 12px; color: var(--ink3); }
+.reader p { margin: 0 0 .8em; position: relative; }
+.reader p.cur::before { content: ""; position: absolute; left: -16px; top: .3em; bottom: .3em; width: 2px; border-radius: 1px; background: var(--accent); transition: top .2s; }
+.reader .s { border-radius: 4px; transition: background .25s var(--ease); cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .06em 0; }
+.reader .s.cur { background: var(--wash); }
+.hl-off .reader .s.cur { background: none; }
+.reader .w { transition: box-shadow .12s; }
+.hl-both .reader .w.on { box-shadow: inset 0 -2px 0 var(--accent); }
+.reader .ct, .reader .fn { font-family: var(--sans); font-size: .64em; color: var(--skip); border: 1px dashed var(--line2); border-radius: 99px; padding: 0 .5em; white-space: nowrap; vertical-align: .18em; margin: 0 .1em; }
+.reader .fn { border-style: solid; padding: 0 .38em; }
+.reader .skipped-sec { font-family: var(--sans); font-size: 13px; color: var(--ink3); background: var(--sunk); border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.reader .refs { font-family: var(--sans); font-size: 12.5px; line-height: 1.5; color: var(--skip); }
+.reader .refs li { margin-bottom: 6px; }
+.reader .fns { font-family: var(--sans); font-size: 12.5px; color: var(--skip); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 18px; }
+.follow { position: absolute; left: 50%; transform: translateX(-50%); bottom: 182px; z-index: 35; }
+.rdock { flex: 0 0 auto; background: var(--surface); border-top: 1px solid var(--line); padding: 6px 18px 30px; position: relative; z-index: 30; }
+.grab { display: block; margin: 0 auto 6px; width: 40px; height: 16px; color: var(--ink3); }
+.scrub { position: relative; height: 18px; display: flex; align-items: center; }
+.scrub .tr { position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px; background: var(--sunk); overflow: hidden; }
+.scrub .fl { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+.scrub .tk { position: absolute; top: -3px; width: 2px; height: 10px; background: var(--surface); }
+.scrub .kn { position: absolute; width: 14px; height: 14px; border-radius: 99px; background: var(--accent); transform: translateX(-7px); box-shadow: 0 0 0 3px var(--surface); }
+.times { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--ink3); margin-top: 2px; }
+.ctrl { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.play { width: 64px; height: 64px; border-radius: 99px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; transition: transform .12s var(--ease); }
+.play:active { transform: scale(.95); }
+.play svg { width: 28px; height: 28px; }
+.speed-chip { min-width: 62px; height: 36px; border-radius: 99px; border: 1px solid var(--line2); font: 500 14px var(--mono); display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; }
+.vo { width: 30px; height: 30px; border-radius: 99px; background: var(--tb); color: var(--tf); display: grid; place-items: center; font: 600 13px var(--sans); flex: 0 0 auto; }
+.vo.lg { width: 42px; height: 42px; font-size: 16px; }
+
+/* Full player */
+.fp .cov.lg { width: 196px; height: 244px; margin: 2px auto 0; }
+.fp-t { text-align: center; padding: 0 28px; margin-top: 16px; }
+.fp-t b { display: block; font: 600 19px/1.25 var(--serif); }
+.fp-t span { font-size: 13px; color: var(--ink3); }
+.now { margin: 14px 20px 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font: 15px/1.5 var(--serif); color: var(--ink); min-height: 72px; }
+.now .label { display: block; margin-bottom: 6px; }
+.fp-ctrl { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 12px; }
+.fp-ctrl .play { width: 72px; height: 72px; }
+.fp-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 20px 20px 0; }
+.fp-row button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 0; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink2); font-weight: 500; }
+.fp-row button b { font: 500 14px var(--mono); color: var(--ink); }
+
+/* Speed */
+.speed-read { text-align: center; font: 500 54px/1 var(--mono); letter-spacing: -.03em; margin: 18px 0 4px; }
+.speed-read small { font-size: 26px; color: var(--ink3); }
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--p, 30%), var(--sunk) var(--p, 30%)); outline: none; margin: 0; }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 99px; background: var(--raised); border: 1px solid var(--line2); box-shadow: 0 2px 6px rgba(0,0,0,.18); cursor: pointer; }
+.presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+.presets button { height: 40px; border-radius: 12px; background: var(--sunk); font: 500 14px var(--mono); }
+.presets button.on { background: var(--accent); color: var(--on-accent); }
+.stepper { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+.stepper .ibtn { border: 1px solid var(--line2); }
+
+/* Onboarding / paywall */
+.ob-dots { display: flex; gap: 6px; padding: 6px 20px 0; }
+.ob-dots i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); }
+.ob-dots i.on { background: var(--accent); }
+.ob-h { font: 600 31px/1.12 var(--serif); letter-spacing: -.018em; margin: 30px 20px 10px; text-wrap: balance; }
+.ob-p { color: var(--ink2); margin: 0 20px; font-size: 15.5px; line-height: 1.5; }
+.ob-foot { flex: 0 0 auto; padding: 12px 20px 40px; display: grid; gap: 4px; }
+.demo-card { margin: 28px 20px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px 18px 14px; }
+.demo-card .reader { padding: 0 0 0 10px; font-size: 17px; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 20px 0; }
+.pick .chip { height: 42px; padding: 0 16px; font-size: 14.5px; }
+.tl { margin: 22px 20px 0; position: relative; padding-left: 26px; }
+.tl::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--accent) 55%, var(--line2) 55%); border-radius: 1px; }
+.tl div { position: relative; margin-bottom: 14px; }
+.tl div::before { content: ""; position: absolute; left: -24px; top: 4px; width: 12px; height: 12px; border-radius: 99px; background: var(--accent); box-shadow: 0 0 0 3px var(--bg); }
+.tl div:last-child::before { background: var(--line2); }
+.tl b { display: block; font-size: 14.5px; }
+.tl span { font-size: 13px; color: var(--ink3); }
+.plans { display: grid; gap: 10px; margin: 18px 20px 0; }
+.plan { display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--line2); background: var(--surface); width: 100%; }
+.plan.on { border-color: var(--accent); background: var(--accent-soft); }
+.plan .rt { flex: 1; }
+.plan .rt b { display: block; font-size: 15.5px; }
+.plan .rt span { font-size: 13px; color: var(--ink3); }
+.plan .pr { font: 500 15px var(--mono); text-align: right; }
+.plan .pr small { display: block; font-size: 11.5px; color: var(--ink3); }
+.radio { width: 22px; height: 22px; border-radius: 99px; border: 1.5px solid var(--line2); display: grid; place-items: center; flex: 0 0 auto; }
+.on > .radio, .radio.on { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.tag { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .05em; background: var(--note-wash); color: var(--note); border-radius: 99px; padding: 3px 7px; margin-left: 6px; vertical-align: 2px; }
+
+/* Scan */
+.cam { flex: 1; position: relative; background: radial-gradient(120% 80% at 50% 40%, #3a3f3c, #121513); overflow: hidden; }
+.cam .paper { position: absolute; left: 62px; top: 92px; width: 252px; height: 340px; background: linear-gradient(170deg, #f4f1e8, #e7e2d6); transform: rotate(-3.5deg); border-radius: 3px; box-shadow: 0 20px 40px rgba(0,0,0,.5); padding: 26px 22px; display: flex; flex-direction: column; gap: 6px; }
+.cam .paper i { height: 4px; border-radius: 2px; background: #a9a59b; }
+.cam .paper i.h { height: 8px; width: 60%; background: #6f6c64; margin-bottom: 10px; }
+.cam .paper i.g { margin-top: 10px; }
+.cam .edge { position: absolute; left: 54px; top: 82px; width: 268px; height: 360px; transform: rotate(-3.5deg); border: 2px solid #86d1b2; border-radius: 6px; background: rgba(134,209,178,.08); }
+.cam .hint { position: absolute; top: 470px; left: 0; right: 0; text-align: center; color: #e6ece8; font-size: 13.5px; }
+.cam .hint b { display: inline-block; background: rgba(0,0,0,.45); padding: 7px 12px; border-radius: 99px; font-weight: 500; }
+.cam-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 4px 12px; color: #fff; z-index: 5; }
+.cam-top .ibtn { color: #fff; background: rgba(0,0,0,.35); }
+.cam-bot { flex: 0 0 auto; background: #0b0d0c; padding: 14px 22px 40px; color: #e6ece8; }
+.thumbs { display: flex; gap: 8px; margin-bottom: 16px; min-height: 52px; }
+.thumbs i { width: 38px; height: 52px; border-radius: 4px; background: linear-gradient(170deg, #f4f1e8, #ddd8cb); border: 2px solid #86d1b2; position: relative; }
+.thumbs i span { position: absolute; bottom: -2px; right: -6px; background: #86d1b2; color: #0b1a14; font: 600 10px/16px var(--mono); width: 16px; text-align: center; border-radius: 99px; }
+.shutter-row { display: flex; align-items: center; justify-content: space-between; }
+.shutter { width: 74px; height: 74px; border-radius: 99px; border: 4px solid #fff; display: grid; place-items: center; }
+.shutter i { width: 58px; height: 58px; border-radius: 99px; background: #fff; transition: transform .1s; }
+.shutter:active i { transform: scale(.9); }
+.flash { position: absolute; inset: 0; background: #fff; animation: flash .35s ease-out forwards; pointer-events: none; z-index: 10; }
+@keyframes flash { from { opacity: .85; } to { opacity: 0; } }
+
+/* Fields */
+.field { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 14px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line2); margin: 0 20px; font-size: 15px; }
+.field.focus { border-color: var(--accent); }
+.field input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; color: var(--ink); outline: none; }
+.search { display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 13px; border-radius: 12px; background: var(--sunk); margin: 8px 20px 0; color: var(--ink3); font-size: 15px; }
+
+/* Processing */
+.steps { margin: 26px 20px 0; display: grid; gap: 2px; }
+.step { display: flex; align-items: center; gap: 12px; padding: 11px 0; font-size: 15px; color: var(--ink3); }
+.step.done { color: var(--ink); }
+.step.cur { color: var(--ink); font-weight: 600; }
+.step .dot { width: 24px; height: 24px; border-radius: 99px; border: 1.5px solid var(--line2); display: grid; place-items: center; flex: 0 0 auto; }
+.step.done .dot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.step.cur .dot { border-color: var(--accent); border-top-color: transparent; animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.bigprog { margin: 22px 20px 0; height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
+.bigprog i { display: block; height: 100%; background: var(--accent); transition: width .1s linear; }
+.sec-pick .row { padding: 10px 0; }
+.sec-pick .n { font: 500 13px var(--mono); color: var(--accent); width: 22px; }
+.sec-pick .off .n, .sec-pick .off b { color: var(--ink3); }
+
+/* Discover */
+.hscroll { display: flex; gap: 12px; overflow-x: auto; padding: 0 20px 4px; scrollbar-width: none; }
+.hscroll::-webkit-scrollbar { display: none; }
+.dcard { flex: 0 0 auto; width: 150px; text-align: left; }
+.dcard .cov { width: 150px; height: 190px; border-radius: 12px; padding: 0 12px 12px; gap: 6px; }
+.dcard .cov .band { margin: 0 -12px 10px; height: 52%; padding: 12px; display: flex; align-items: flex-end; }
+.dcard .cov .band::after { display: none; }
+.dcard .cov .band strong { font: 600 14px/1.2 var(--serif); color: var(--tf); }
+.dcard .cov .ln { height: 3px; }
+.dcard b { display: block; font-size: 13.5px; margin-top: 8px; line-height: 1.3; }
+.dcard span { font: 12px var(--mono); color: var(--ink3); }
+
+/* Settings */
+.fontrow { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); width: 100%; text-align: left; }
+.fontrow:first-child { border-top: 0; }
+.fontrow .rt { flex: 1; min-width: 0; }
+.fontrow .rt b { display: block; font-size: 17px; font-weight: 500; }
+.fontrow .rt span { display: block; font-size: 12px; color: var(--ink3); font-family: var(--sans); }
+.preview { margin: 0 20px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.preview .reader { padding: 0 0 0 4px; }
+
+@media (max-width: 1060px) {
+  .stage { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .stage-side { max-width: 560px; }
+  .intro, .sec-head, .sys, .dirs { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .type-row { grid-template-columns: 110px minmax(0, 1fr); }
+  .card { padding: 18px; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 36px; }
+  .pg-nav { display: none; }
+  .stage > .phone { zoom: .82; }
+  .pal { grid-template-columns: 1fr; }
+  .jump { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="pg-top">
+  <div class="wrap">
+    <div class="wordmark" id="wm"></div>
+    <span class="wm-note">working name</span>
+    <nav class="pg-nav">
+      <a href="#prototype">Prototype</a>
+      <a href="#screens">All screens</a>
+      <a href="#system">Design system</a>
+      <a href="#store">Icon and store</a>
+    </nav>
+    <div class="seg" role="group" aria-label="Theme">
+      <button type="button" data-theme-set="light">Light</button>
+      <button type="button" data-theme-set="dark">Dark</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <p class="kicker">Product exploration · November 2026</p>
+      <h1>A calm place to listen to papers</h1>
+      <p class="lead">A mobile app that reads academic papers, chapters and articles aloud. You add a PDF, a link or a few photographed pages, choose the sections you want, and listen while the sentence being read is highlighted in the text. Citations, footnotes and the reference list are skipped unless you turn them back on.</p>
+    </div>
+    <div class="notes">
+      <p>This page is a clickable demo of the planned app, built from the teardown of listening.com. Nothing here is a working product: the paper, its authors and results, the library titles, the voices and the discovery content are sample text written for this demo.</p>
+      <p>Playback is simulated with a timer at about 165 words a minute times the chosen speed. You can also let your browser's built-in voice read the sample, which shows the timing but not the voice quality a cloud voice would have.</p>
+      <p>Prices on the paywall are placeholders.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="prototype">
+    <div class="stage">
+      <div class="phone" id="live"></div>
+      <div class="stage-side">
+        <p class="kicker">Prototype</p>
+        <h2>Try it</h2>
+        <p style="color:var(--ink2);margin:0">Everything inside the phone responds to taps. The buttons below jump straight to a screen, and the theme switch at the top changes the app and this page together.</p>
+        <div class="jump" id="jump"></div>
+        <h3>Things to try</h3>
+        <ul class="tries">
+          <li>Press play in the reader and watch the highlight move through the sample paper. Tap any sentence to jump there.</li>
+          <li>Open the sections list in the reader and turn Methods off. Playback goes straight from the introduction to the results.</li>
+          <li>Change the speed or the voice from the player, or the reading font from Settings.</li>
+          <li>Tap the camera shutter on the scan screen a few times, then Done, to see a scan being processed.</li>
+        </ul>
+        <label class="opt"><input type="checkbox" id="deviceVoice"> Read the sample aloud with this browser's voice</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="screens">
+    <div class="sec-head">
+      <div><p class="kicker">Screens</p><h2>Every screen in one place</h2></div>
+      <p>The same screens as the prototype, frozen at a useful moment. Click one to open it in the phone above.</p>
+    </div>
+    <div class="screens" id="grid"></div>
+  </section>
+
+  <section class="sec" id="system">
+    <div class="sec-head">
+      <div><p class="kicker">Design system</p><h2>Reading room</h2></div>
+      <p>Calm surfaces, a deep library green, a serif for the text you listen to and a plain sans for the controls around it. The full write-up, with the reasons and the weak spots, is in <code class="mono">.docs/design-system.md</code>.</p>
+    </div>
+    <div class="sys" id="sys"></div>
+  </section>
+
+  <section class="sec" id="store">
+    <div class="sec-head">
+      <div><p class="kicker">Icon and store</p><h2>How it would look on the App Store</h2></div>
+      <p>The icon is a page whose middle line becomes a sound wave. Store screenshots use real screens with one plain sentence each, in the green, a light stone and the night palette.</p>
+    </div>
+    <div class="appicons" id="appicons"></div>
+    <div style="height:36px"></div>
+    <div class="store" id="storeshots"></div>
+  </section>
+
+  <section class="sec" id="directions">
+    <div class="sec-head">
+      <div><p class="kicker">Directions</p><h2>Two directions, one chosen</h2></div>
+      <p>Both were sketched against the same brief: long sessions, light and dark, and clearly apart from LingerCam, the voice journal and lumischool.</p>
+    </div>
+    <div class="dirs" id="dirs"></div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">Sample text throughout: the paper "Sleep spindles predict overnight retention of word pairs in adolescents", its authors, figures, citations and results are made up for this demo, as are every library and discovery title and every voice name. Fonts load from Google Fonts; without a connection the page falls back to system fonts.</div></footer>
+
+<script>
+"use strict";
+
+/* ---------- Icons ---------- */
+const P = {
+  home: '<path d="M4 10.5 12 4l8 6.5V19.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  compass: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  library: '<path d="M5 4.5h3v15H5zM10.5 4.5h3v15h-3zM15.8 5.6l2.8-.8 3.2 14.4-2.8.8z"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  upload: '<path d="M12 15V4.5M7.5 9 12 4.5 16.5 9M5 14.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4.5"/>',
+  scan: '<path d="M4 8.5V5a1 1 0 0 1 1-1h3.5M15.5 4H19a1 1 0 0 1 1 1v3.5M20 15.5V19a1 1 0 0 1-1 1h-3.5M8.5 20H5a1 1 0 0 1-1-1v-3.5M8 9h8M8 12h8M8 15h5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7.5 8 5.5 8-5.5"/>',
+  paste: '<path d="M9 3.5h6v3H9zM7.5 5H6a1 1 0 0 0-1 1v13.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1.5M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
+  drive: '<path d="M9 4h6l6 10.5-3 5H6l-3-5zM3 14.5h18M9 4l6 10.5M15 4 9 14.5"/>',
+  box: '<path d="m4 7.5 8-4 8 4-8 4zM4 7.5v8.5l8 4.5 8-4.5V7.5M12 11.5v9"/>',
+  more: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
+  dots: '<circle cx="12" cy="5.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor"/>',
+  play: '<path d="M8 5.6v12.8a.9.9 0 0 0 1.4.8l10-6.4a.9.9 0 0 0 0-1.6l-10-6.4A.9.9 0 0 0 8 5.6z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z" fill="currentColor" stroke="none"/>',
+  prev: '<path d="M6 5.5v13"/><path d="M18 6.4v11.2a.6.6 0 0 1-.9.5L9 12.5a.6.6 0 0 1 0-1l8.1-5.6a.6.6 0 0 1 .9.5z" fill="currentColor" stroke="none"/>',
+  next: '<path d="M18 5.5v13"/><path d="M6 6.4v11.2a.6.6 0 0 0 .9.5l8.1-5.6a.6.6 0 0 0 0-1L6.9 5.9a.6.6 0 0 0-.9.5z" fill="currentColor" stroke="none"/>',
+  prevsec: '<path d="M11 6.5v11l-7-5.5zM20 6.5v11l-7-5.5z" fill="currentColor" stroke="none"/>',
+  nextsec: '<path d="M13 6.5v11l7-5.5zM4 6.5v11l7-5.5z" fill="currentColor" stroke="none"/>',
+  chevL: '<path d="m15 5-7 7 7 7"/>', chevD: '<path d="m5 9 7 7 7-7"/>', chevR: '<path d="m9 5 7 7-7 7"/>', chevU: '<path d="m5 15 7-7 7 7"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  list: '<path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/>',
+  type: '<path d="M3.5 18 8.5 6l5 12M5.2 14h6.6M15.5 13a2.5 2.5 0 0 1 5 0v5M20.5 15.2c-3.2-.4-5 .4-5 1.6 0 .8.7 1.4 1.8 1.4 1.8 0 3.2-1.2 3.2-3"/>',
+  voice: '<circle cx="9" cy="8.5" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M17.5 7a5 5 0 0 1 0 6.5M20 4.5a8.5 8.5 0 0 1 0 11.5"/>',
+  gauge: '<path d="M4.5 17.5a8 8 0 1 1 15 0M12 13.5l3.5-4.5"/>',
+  moon: '<path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/>',
+  note: '<path d="M7 4h10v16l-5-3.5L7 20z"/>',
+  pen: '<path d="M5 19h4L19.5 8.5a2.1 2.1 0 0 0-3-3L6 16z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  folder: '<path d="M3.5 7a1 1 0 0 1 1-1h4.6l2 2h8.4a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  file: '<path d="M7 3.5h7l4.5 4.5v12a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5zM14 3.5V8h4.5"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5a13 13 0 0 1 0 17M12 3.5a13 13 0 0 0 0 17"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
+  cloud: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 11a3.75 3.75 0 0 1-.5 7.5z"/>',
+  zotero: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h7l-7 7h7"/>',
+  image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/>',
+  flash: '<path d="M13 3 5.5 13H11l-1 8 7.5-10H12z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  heart: '<path d="M12 19.5s-7.5-4.6-7.5-10a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.4-7.5 10-7.5 10z"/>',
+  share: '<path d="M12 4v11M8 7.5 12 3.5l4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/>',
+  skip: '<path d="M4 12h9M10 8l4 4-4 4M18 6v12"/>',
+  sort: '<path d="M7 5v14M4 8l3-3 3 3M17 19V5M14 16l3 3 3-3"/>',
+  flag: '<path d="M5 21V4.5M5 5h11l-2 4 2 4H5"/>'
+};
+const ic = (n, c = "ico") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const MARK = (bg, page, ink, wave, size) => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="${bg === "none" ? 0 : 22}" fill="${bg}"/><rect x="27" y="18" width="46" height="64" rx="7" fill="${page}"/><path d="M36 33h28M36 67h18" stroke="${ink}" stroke-width="4.2" stroke-linecap="round"/><path d="M36 50c3-6 5-6 7 0s4 6 7 0 4-6 7 0 4 6 7 0" fill="none" stroke="${wave}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function centerCur(rd, scale) { const el = rd && rd.querySelector(".s.cur"); if (!el) return; rd.scrollTop += (el.getBoundingClientRect().top - rd.getBoundingClientRect().top) / scale - 150; }
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+/* ---------- Sample paper (made up for this demo) ---------- */
+const PAPER = {
+  title: "Sleep spindles predict overnight retention of word pairs in adolescents",
+  authors: "R. Okonjo, M. Halvorsen and T. Iida",
+  venue: "Sample paper · 9 pages · PDF",
+  sections: [
+    { id: "abstract", n: "", label: "Abstract", paras: [[
+      "Sleep spindles are short bursts of 11 to 16 Hz activity that appear during non-rapid eye movement sleep.",
+      "We asked whether spindle density during a single night predicts how many word pairs adolescents remember the next morning.",
+      "Forty-two participants aged 13 to 17 learned 60 word pairs in the evening, slept in the lab, and were tested again after waking.",
+      "Spindle density over central sites correlated with overnight retention, and the effect held after controlling for total sleep time."
+    ]] },
+    { id: "intro", n: "1", label: "Introduction", paras: [[
+      "Memory for newly learned material is often better after a night of sleep than after the same time spent awake [[Arden & Polk, 2019]].",
+      "One proposed mechanism is the replay of recent experience during deep sleep, with spindles acting as windows in which the cortex can store what is replayed [[Lindqvist et al., 2021; Moreau, 2022]].",
+      "Most of this work has been done with young adults.^1"
+    ], [
+      "Adolescents sleep differently.",
+      "Their slow-wave activity declines across the teenage years, and spindle characteristics change with it [[Haddad & Kim, 2020]].",
+      "It is therefore not obvious that the adult relationship between spindles and memory holds at this age, so we tested it in a single overnight session."
+    ]] },
+    { id: "methods", n: "2", label: "Methods", paras: [[
+      "We recruited 42 adolescents from two secondary schools [[see Table 1]].",
+      "None reported a sleep disorder, and all kept a regular schedule for one week before the session, confirmed by wrist actigraphy."
+    ], [
+      "In the evening, participants studied 60 pairs of unrelated nouns, such as harbour and violin, until they recalled at least 60 percent correctly.",
+      "They then slept for up to nine hours while we recorded EEG from 19 scalp sites.",
+      "Spindles were detected automatically in stage N2 and N3 sleep using a wavelet method described previously [[14]].",
+      "Recall was tested 30 minutes after waking."
+    ]] },
+    { id: "results", n: "3", label: "Results", paras: [[
+      "Participants slept for an average of 7.6 hours.",
+      "Overnight retention, defined as morning recall divided by evening recall, averaged 94 percent [[Figure 2]]."
+    ], [
+      "Spindle density at central electrodes was positively related to retention, with a correlation of 0.48.",
+      "The relationship remained after adding total sleep time and age as covariates, and it was weaker at frontal sites.^2"
+    ]] },
+    { id: "discussion", n: "4", label: "Discussion", paras: [[
+      "These results suggest that the link between spindles and overnight memory is already present in adolescence.",
+      "Because we measured a single night, we cannot say whether teenagers with more spindles remember more in general, or whether the spindles on that night mattered for that material."
+    ], [
+      "A design that compares nights with and without learning in the same person would separate those explanations.",
+      "Until then, the finding is best read as a correlation in a modest sample."
+    ]] }
+  ],
+  footnotes: ["Two earlier studies included participants under 18 but did not analyse them separately.", "Frontal results are reported in the supplementary material."],
+  refs: ["Arden, L. and Polk, S. (2019). Sleep and the retention of paired associates. Sample Journal of Memory, 12(3), 201 to 214.",
+    "Haddad, N. and Kim, J. (2020). Spindle development across adolescence. Sample Sleep Review, 8, 44 to 59.",
+    "Lindqvist, A., Ruiz, P. and Chen, W. (2021). Replay and cortical storage during sleep. Sample Neuroscience Letters, 3, 1 to 18.",
+    "Moreau, C. (2022). Windows for consolidation. Sample Annual Review, 5, 77 to 102."]
+};
+// Flatten into sentences with words.
+const SENT = [];
+PAPER.sections.forEach((sec, si) => sec.paras.forEach((para, pi) => para.forEach(raw => {
+  const segs = raw.split(/(\[\[.*?\]\]|\^\d+)/).filter(Boolean);
+  for (let k = 1; k < segs.length - 1; k++) {
+    const m = segs[k].startsWith("[[") && segs[k + 1].match(/^[.,;:]/);
+    if (m) { segs[k - 1] = segs[k - 1].replace(/\s+$/, "") + m[0]; segs[k + 1] = segs[k + 1].slice(1); }
+  }
+  const words = [];
+  segs.forEach(sg => { if (!sg.startsWith("[[") && !sg.startsWith("^")) sg.split(/\s+/).filter(Boolean).forEach(w => words.push(w)); });
+  SENT.push({ i: SENT.length, sec: sec.id, si, pi, segs, words, text: words.join(" ") });
+})));
+const SEC_WORDS = Object.fromEntries(PAPER.sections.map(s => [s.id, SENT.filter(x => x.sec === s.id).reduce((a, x) => a + x.words.length, 0)]));
+
+/* ---------- Data (made up) ---------- */
+const DOCS = [
+  { id: "p1", title: PAPER.title, short: "Sleep spindles and overnight memory", tint: "t-sage", folder: "thesis", src: "PDF" },
+  { id: "p2", title: "A practical guide to mixed-effects models", tint: "t-slate", folder: "methods", src: "PDF", min: 41, prog: .3 },
+  { id: "p4", title: "Week 6 reading: theories of justice", tint: "t-ochre", folder: "psyc", src: "Scan", min: 18, prog: .65 },
+  { id: "p6", title: "Working memory capacity: a review", tint: "t-plum", folder: "thesis", src: "PDF", min: 56, prog: .1 },
+  { id: "p3", title: "Tree canopy and summer heat in mid-sized cities", tint: "t-clay", folder: "psyc", src: "Link", min: 22, prog: 0 },
+  { id: "p5", title: "How the printed index changed reading", tint: "t-stone", folder: "news", src: "Email", min: 12, prog: 1 }
+];
+const FOLDERS = [
+  { id: "thesis", name: "Thesis: sleep and memory", tint: "t-sage" },
+  { id: "psyc", name: "PSYC 412 readings", tint: "t-ochre" },
+  { id: "methods", name: "Methods", tint: "t-slate" },
+  { id: "news", name: "Newsletters", tint: "t-stone" }
+];
+const VOICES = [
+  { id: "maren", name: "Maren", desc: "US English · warm, even pace", tint: "t-sage" },
+  { id: "theo", name: "Theo", desc: "British English · low, measured", tint: "t-slate" },
+  { id: "priya", name: "Priya", desc: "Indian English · bright, clear", tint: "t-ochre" },
+  { id: "kofi", name: "Kofi", desc: "Ghanaian English · relaxed", tint: "t-clay" },
+  { id: "ada", name: "Ada", desc: "US English · crisp, quick", tint: "t-plum" },
+  { id: "lin", name: "Lin", desc: "Australian English · soft", tint: "t-stone" }
+];
+const FONTS = [
+  { id: "serif", name: "Source Serif", note: "Default. Made for long reading", css: "'Source Serif 4', Georgia, serif" },
+  { id: "sans", name: "Geist", note: "Plain sans, same as the interface", css: "'Geist', system-ui, sans-serif" },
+  { id: "atkinson", name: "Atkinson Hyperlegible", note: "Distinct letter shapes for low vision", css: "'Atkinson Hyperlegible Next', system-ui, sans-serif" },
+  { id: "lexend", name: "Lexend", note: "Wide spacing, can help some readers", css: "'Lexend', system-ui, sans-serif" },
+  { id: "dyslexic", name: "OpenDyslexic", note: "Downloads when chosen · not loaded in this demo", css: "'OpenDyslexic', 'Comic Sans MS', system-ui, sans-serif" }
+];
+
+/* ---------- State ---------- */
+const BASE = () => ({
+  screen: "home", stack: [], sheet: null, playing: false, si: 9, wi: 4, speed: 1.2, voice: "maren",
+  font: "serif", size: 19, lh: 1.6, hl: "both",
+  skip: { cites: true, notes: true, refs: true, captions: true, headers: true },
+  sec: { abstract: true, intro: true, methods: true, results: true, discussion: true },
+  onb: 0, topics: ["papers"], plan: "year", scan: 2, flash: false, proc: 100, procSrc: "scan",
+  folder: null, toast: null, follow: true, liked: ["p1", "p4"], url: "https://example.org/papers/sleep-spindles.pdf", saved: 0
+});
+let S = BASE();
+
+const wpm = st => 165 * st.speed;
+const active = st => SENT.filter(x => st.sec[x.sec]);
+const totalWords = st => active(st).reduce((a, x) => a + x.words.length, 0);
+const doneWords = st => active(st).filter(x => x.i < st.si).reduce((a, x) => a + x.words.length, 0) + (st.sec[SENT[st.si].sec] ? st.wi : 0);
+const fmt = m => { const s = Math.max(0, Math.round(m * 60)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const durMin = (st, words) => words / wpm(st);
+const docMin = (d, st) => d.id === "p1" ? totalWords(st) / wpm(st) : d.min / st.speed;
+const docProg = (d, st) => d.id === "p1" ? doneWords(st) / Math.max(1, totalWords(st)) : d.prog;
+const voice = st => VOICES.find(v => v.id === st.voice);
+const secOf = st => PAPER.sections.find(s => s.id === SENT[st.si].sec);
+
+/* ---------- Pieces ---------- */
+const statusBar = () => `<div class="island"></div><div class="status"><span>9:41</span><span class="st-r">
+  <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+  <svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.6c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .8 10.4 10.4 0 0 0 .8 3.7L2 5c1.6-1.5 3.7-2.4 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.7 6.7 0 0 0 8 4.4c-1.8 0-3.4.7-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zm0 3.5c.5 0 1 .2 1.3.5L8 11.6 6.7 10.2c.3-.3.8-.5 1.3-.5z"/></svg>
+  <svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="24.6" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".45"/></svg>
+  </span></div>`;
+const cover = (tint, w, h) => `<div class="cov ${tint}" style="width:${w}px;height:${h}px"><i class="band"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i></div>`;
+const tg = on => `<i class="tg ${on ? "on" : ""}"></i>`;
+
+function miniPlayer(st) {
+  const sec = secOf(st), left = durMin(st, totalWords(st) - doneWords(st));
+  const p = doneWords(st) / Math.max(1, totalWords(st)) * 100;
+  return `<div class="mp ${st.playing ? "is-playing" : ""}">
+    <i class="mp-line" data-bind="mpline" style="width:${p}%"></i>
+    <button class="rt" data-go="reader" style="display:flex;gap:11px;align-items:center;min-width:0">${cover("t-sage", 34, 44)}
+      <span style="min-width:0;display:block"><b>${esc(DOCS[0].short)}</b><span class="mpm" data-bind="mpmeta">§${sec.n} ${sec.label} · ${fmt(left)} left</span></span></button>
+    <button class="ibtn" data-act="prev" aria-label="Previous sentence" style="color:var(--ink2)">${ic("prev", "ico-s")}</button>
+    <button class="pp" data-act="toggle" aria-label="${st.playing ? "Pause" : "Play"}">${ic(st.playing ? "pause" : "play", "ico-s")}</button>
+  </div>`;
+}
+function tabBar(cur) {
+  const t = (id, label, icon) => `<button class="tab ${cur === id ? "on" : ""}" data-tab="${id}">${ic(icon)}<span>${label}</span></button>`;
+  return `<nav class="tabs">${t("home", "Home", "home")}${t("discover", "Discover", "compass")}
+    <button class="tab" data-sheet="add" aria-label="Add"><span class="tab-add">${ic("plus")}</span></button>
+    ${t("library", "Library", "library")}${t("settings", "Settings", "sliders")}</nav>`;
+}
+const withDock = (st, tab, body) => `<div class="body">${body}<div style="height:16px"></div></div><div class="dock">${miniPlayer(st)}${tabBar(tab)}</div>`;
+
+function docRow(d, st) {
+  const isP = d.id === "p1", prog = docProg(d, st), m = docMin(d, st);
+  const left = isP ? m * (1 - prog) : m * (1 - prog);
+  const meta = isP && (st.playing || prog > 0)
+    ? `<span class="playing-tag ${st.playing ? "is-playing" : ""}" style="display:inline-flex;gap:6px;align-items:center"><i class="eq"><i></i><i></i><i></i></i>${st.playing ? "Playing" : "Paused"}</span><span class="mono">${fmt(left)} left</span>`
+    : prog >= 1 ? `<span>${ic("check", "ico-s")} Finished</span><span class="mono">${Math.round(m)} min</span>`
+    : prog > 0 ? `<span class="mono">${Math.round(left)} min left</span><span>· ${d.src}</span>` : `<span class="mono">${Math.round(m)} min</span><span>· ${d.src}</span>`;
+  return `<div class="row">${cover(d.tint, 38, 50)}
+    <button class="rt" data-go="${isP ? "reader" : ""}" style="text-align:left"><b>${esc(d.title)}</b><span>${meta}</span>
+    ${prog > 0 && prog < 1 ? `<div class="prog"><i style="width:${prog * 100}%"></i></div>` : ""}</button>
+    <button class="act ${st.liked.includes(d.id) ? "on" : ""}" data-like="${d.id}" aria-label="Save">${ic("heart", "ico-s")}</button>
+    <button class="act" aria-label="More">${ic("dots", "ico-s")}</button></div>`;
+}
+
+/* ---------- Screens ---------- */
+const SCREENS = {};
+
+SCREENS.home = st => withDock(st, "home", `
+  <div class="topbar" style="padding-left:20px"><div class="wordmark" style="font-size:18px">${MARK("var(--accent)", "var(--bg)", "var(--ink3)", "var(--accent)", 26)}<span>readaloud</span></div>
+    <span style="flex:1"></span><button class="ibtn" aria-label="Search">${ic("search")}</button><button class="ibtn" data-sheet="account" aria-label="Account">${ic("user")}</button></div>
+  <div class="sect-h" style="margin-top:8px"><span class="label">Add something to listen to</span></div>
+  <div class="tiles">
+    <button class="tile" data-go="link" data-mode="file"><span class="ti">${ic("upload")}</span><span><b>Upload a file</b><span class="ts">PDF, Word, EPUB</span></span></button>
+    <button class="tile" data-go="scan"><span class="ti">${ic("scan")}</span><span><b>Scan pages</b><span class="ts">Use your camera</span></span></button>
+    <button class="tile" data-go="link" data-mode="link"><span class="ti">${ic("link")}</span><span><b>Paste a link</b><span class="ts">Web page or PDF</span></span></button>
+    <button class="tile" data-sheet="email"><span class="ti">${ic("mail")}</span><span><b>Forward an email</b><span class="ts">Newsletters, articles</span></span></button>
+  </div>
+  <div class="minis">
+    <button class="mini" data-sheet="paste">${ic("paste")}Paste text</button>
+    <button class="mini" data-go="link" data-mode="file">${ic("drive")}Google Drive</button>
+    <button class="mini" data-go="link" data-mode="file">${ic("box")}Dropbox</button>
+    <button class="mini" data-sheet="add">${ic("more")}More</button>
+  </div>
+  <div class="sect-h"><span class="label">Continue listening</span><a data-tab="library">See all</a></div>
+  <div class="rows">${DOCS.slice(0, 4).map(d => docRow(d, st)).join("")}</div>`);
+
+SCREENS.library = st => {
+  if (st.folder) {
+    const f = FOLDERS.find(x => x.id === st.folder), items = DOCS.filter(d => d.folder === f.id);
+    return withDock(st, "library", `<div class="topbar"><button class="ibtn" data-act="unfolder" aria-label="Back">${ic("chevL")}</button><span class="tt"></span><button class="ibtn">${ic("dots")}</button></div>
+      <div class="big-title">${esc(f.name)}</div><div class="sub" style="margin:0 20px 14px">${items.length} items · ${Math.round(items.reduce((a, d) => a + docMin(d, st), 0))} min</div>
+      <div class="rows">${items.map(d => docRow(d, st)).join("")}</div>`);
+  }
+  return withDock(st, "library", `
+    <div class="topbar" style="padding-left:20px"><span class="tt"></span><button class="ibtn" aria-label="Sort">${ic("sort")}</button><button class="ibtn" data-toast="New folder created" aria-label="New folder">${ic("plus")}</button></div>
+    <div class="big-title">Library</div>
+    <div class="search">${ic("search", "ico-s")}<span>Search titles and text</span></div>
+    <div class="sect-h"><span class="label">Folders</span><a data-toast="New folder created">New folder</a></div>
+    <div class="rows">${FOLDERS.map(f => {
+      const items = DOCS.filter(d => d.folder === f.id);
+      return `<button class="row" data-folder="${f.id}"><span class="fold ${f.tint}">${ic("folder", "ico-s")}</span><span class="rt"><b>${esc(f.name)}</b><span class="mono">${items.length} items · ${Math.round(items.reduce((a, d) => a + docMin(d, st), 0))} min</span></span><span style="color:var(--ink3)">${ic("chevR", "ico-s")}</span></button>`;
+    }).join("")}</div>
+    <div class="sect-h"><span class="label">All files</span><span class="sub">Recent first</span></div>
+    <div class="rows">${DOCS.map(d => docRow(d, st)).join("")}</div>`);
+};
+
+SCREENS.discover = st => {
+  const card = (t, title, m, src) => `<button class="dcard"><div class="cov ${t}"><i class="band"><strong>${title}</strong></i><i class="ln"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i></div><b>${title}</b><span>${m} min · ${src}</span></button>`;
+  return withDock(st, "discover", `
+    <div class="topbar"></div>
+    <div class="big-title">Discover</div>
+    <div class="search">${ic("search", "ico-s")}<span>Search open-access papers</span></div>
+    <div class="hscroll" style="margin-top:14px">${["For you", "Neuroscience", "Climate", "Machine learning", "Economics", "History"].map((c, i) => `<button class="chip ${i === 0 ? "on" : ""}">${c}</button>`).join("")}</div>
+    <div class="sect-h"><span class="label">Under 15 minutes</span><a>See all</a></div>
+    <div class="hscroll">${card("t-slate", "What a p-value does and does not tell you", 9, "Explainer")}${card("t-ochre", "Reading a methods section quickly", 12, "Explainer")}${card("t-plum", "Notes on writing a literature review", 14, "Essay")}</div>
+    <div class="sect-h"><span class="label">Open access in neuroscience</span><a>More</a></div>
+    <div class="rows">${[["t-sage", "Napping and recall in older adults", 23], ["t-clay", "Light exposure at night and sleep onset", 31], ["t-stone", "A short history of the EEG", 18]].map(([t, n, m]) => `<div class="row">${cover(t, 38, 50)}<div class="rt"><b>${n}</b><span class="mono">${m} min · open access</span></div><button class="act" data-toast="Added to your library">${ic("plus", "ico-s")}</button></div>`).join("")}</div>`);
+};
+
+SCREENS.settings = st => {
+  const f = FONTS.find(x => x.id === st.font);
+  return withDock(st, "settings", `
+    <div class="topbar"></div><div class="big-title">Settings</div>
+    <div class="sect-h"><span class="label">Reading font</span></div>
+    <div class="preview hl-both" style="--rfont:${f.css};--rsize:${st.size}px;--rlh:${st.lh}"><div class="reader"><span class="s cur"><span class="w">Spindles</span> <span class="w on">are</span> <span class="w">short</span> <span class="w">bursts</span> <span class="w">of</span> <span class="w">activity</span> <span class="w">during</span> <span class="w">sleep.</span></span> They may help store what was learned.</div></div>
+    <div class="group" style="margin-top:10px">${FONTS.map(x => `<button class="fontrow" data-font="${x.id}"><span class="rt"><b style="font-family:${x.css}">${x.name}</b><span>${x.note}</span></span><span class="radio ${st.font === x.id ? "on" : ""}">${st.font === x.id ? ic("check", "ico-s") : ""}</span></button>`).join("")}</div>
+    <div class="group" style="margin-top:10px">
+      <div class="opt-row"><span class="rt"><b>Text size</b></span><button class="ibtn" data-act="size-">${ic("type", "ico-s")}</button><span class="mono" style="width:28px;text-align:center">${st.size}</span><button class="ibtn" data-act="size+">${ic("type")}</button></div>
+      <div class="opt-row"><span class="rt"><b>Line spacing</b></span><span class="seg">${[["1.45", "Tight"], ["1.6", "Normal"], ["1.8", "Loose"]].map(([v, l]) => `<button data-lh="${v}" aria-pressed="${String(st.lh) === v}">${l}</button>`).join("")}</span></div>
+      <div class="opt-row"><span class="rt"><b>Highlight</b><span>What follows the voice</span></span><span class="seg">${[["both", "Word"], ["sent", "Sentence"], ["off", "Off"]].map(([v, l]) => `<button data-hl="${v}" aria-pressed="${st.hl === v}">${l}</button>`).join("")}</span></div>
+    </div>
+    <div class="sect-h"><span class="label">Appearance</span></div>
+    <div class="group"><div class="opt-row"><span class="rt"><b>Theme</b><span>Dark is easier at night</span></span><span class="seg"><button data-theme-set="light" aria-pressed="${theme() === "light"}">Light</button><button data-theme-set="dark" aria-pressed="${theme() === "dark"}">Dark</button></span></div></div>
+    <div class="sect-h"><span class="label">Skip while reading</span></div>
+    <div class="group">${skipRows(st)}</div>
+    <div class="sect-h"><span class="label">Listening</span></div>
+    <div class="group">
+      <button class="opt-row" data-sheet="voice"><span class="rt"><b>Voice</b></span><span class="sub">${voice(st).name}</span>${ic("chevR", "ico-s")}</button>
+      <button class="opt-row" data-sheet="speed"><span class="rt"><b>Speed</b></span><span class="mono sub">${st.speed.toFixed(2)}×</span>${ic("chevR", "ico-s")}</button>
+      <button class="opt-row" data-go="onboard"><span class="rt"><b>Replay the introduction</b></span>${ic("chevR", "ico-s")}</button>
+    </div>
+    <div class="sect-h"><span class="label">Account</span></div>
+    <div class="group">
+      <button class="opt-row" data-go="paywall"><span class="rt"><b>Plan</b><span>Free trial, 5 days left</span></span>${ic("chevR", "ico-s")}</button>
+      <div class="opt-row"><span class="rt"><b>Cancel any time</b><span>Subscriptions are managed in your App Store account. This screen links straight to it.</span></span></div>
+      <button class="opt-row"><span class="rt"><b>Report a mispronounced word</b></span>${ic("flag", "ico-s")}</button>
+    </div>`);
+};
+const SKIPS = [["cites", "Inline citations", "Such as (Arden & Polk, 2019) or [14]"], ["notes", "Footnotes", "Markers and the notes themselves"], ["refs", "Reference list", "The bibliography at the end"], ["captions", "Figure and table captions", "Read only if you turn this off"], ["headers", "Page headers and numbers", "Running titles, journal names"]];
+const skipRows = st => SKIPS.map(([k, l, d]) => `<button class="opt-row" data-skip="${k}"><span class="rt"><b>${l}</b><span>${d}</span></span>${tg(st.skip[k])}</button>`).join("");
+
+/* Reader */
+function readerHTML(st, opts = {}) {
+  let out = "", fnCount = 0;
+  if (!opts.noHead) out += `<div class="meta">${PAPER.venue}</div><h1 class="pt">${esc(PAPER.title)}</h1><div class="au">${PAPER.authors}</div>`;
+  PAPER.sections.forEach(sec => {
+    const on = st.sec[sec.id];
+    out += `<div class="sh"><span class="n">${sec.n ? "§" + sec.n : "§"}</span>${sec.label}<span class="off">${on ? fmt(durMin(st, SEC_WORDS[sec.id])) : "Skipped"}</span></div>`;
+    if (!on) { out += `<button class="skipped-sec" data-secon="${sec.id}">${ic("skip", "ico-s")}<span style="flex:1;text-align:left">${sec.label} is skipped. Tap to listen to it.</span></button>`; return; }
+    sec.paras.forEach((para, pi) => {
+      const sents = SENT.filter(x => x.sec === sec.id && x.pi === pi);
+      const cur = sents.some(x => x.i === st.si);
+      out += `<p class="${cur ? "cur" : ""}">` + sents.map(x => {
+        let k = 0;
+        const inner = x.segs.map(sg => {
+          if (sg.startsWith("[[")) return st.skip.cites ? ` <span class="ct" title="Skipped">${esc(sg.slice(2, -2))}</span>` : ` ${sg.slice(2, -2).split(/\s+/).map(w => `<span class="w x">${esc(w)}</span>`).join(" ")}`;
+          if (sg.startsWith("^")) { fnCount++; return `<span class="fn" title="Footnote, skipped">${sg.slice(1)}</span>`; }
+          return sg.split(/(\s+)/).map(t => /^\s+$/.test(t) || !t ? t : `<span class="w${x.i === st.si && k === st.wi ? " on" : ""}" data-k="${k++}">${esc(t)}</span>`).join("");
+        }).join("");
+        return `<span class="s${x.i === st.si ? " cur" : ""}" data-s="${x.i}">${inner}</span> `;
+      }).join("") + `</p>`;
+    });
+  });
+  if (!opts.noTail) {
+    out += `<div class="fns">${PAPER.footnotes.map((f, i) => `<div><span class="fn">${i + 1}</span> ${esc(f)}</div>`).join("")}<div style="margin-top:6px">Footnotes are skipped while listening.</div></div>`;
+    out += `<div class="sh"><span class="n">§</span>References<span class="off">${st.skip.refs ? "Skipped" : "Read aloud"}</span></div><ol class="refs">${PAPER.refs.map(r => `<li>${esc(r)}</li>`).join("")}</ol>`;
+  }
+  return out;
+}
+function readerVars(st) { const f = FONTS.find(x => x.id === st.font); return `--rfont:${f.css};--rsize:${st.size}px;--rlh:${st.lh}`; }
+function scrubber(st) {
+  const tot = totalWords(st), done = doneWords(st);
+  let acc = 0; const ticks = [];
+  PAPER.sections.forEach(s => { if (!st.sec[s.id]) return; if (acc > 0) ticks.push(acc / tot * 100); acc += SEC_WORDS[s.id]; });
+  const p = done / Math.max(1, tot) * 100;
+  return `<div class="scrub"><div class="tr"><i class="fl" data-bind="fill" style="width:${p}%"></i>${ticks.map(t => `<i class="tk" style="left:${t}%"></i>`).join("")}</div><i class="kn" data-bind="knob" style="left:${p}%"></i></div>
+    <div class="times"><span data-bind="el">${fmt(durMin(st, done))}</span><span data-bind="sec">§${secOf(st).n} ${secOf(st).label}</span><span data-bind="rem">−${fmt(durMin(st, tot - done))}</span></div>`;
+}
+SCREENS.reader = st => `
+  <div class="topbar"><button class="ibtn" data-back aria-label="Back">${ic("chevD")}</button>
+    <span class="tt" style="text-align:center"><b style="font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(DOCS[0].short)}</b><span class="sub">Thesis: sleep and memory</span></span>
+    <button class="ibtn" data-sheet="sections" aria-label="Sections">${ic("list")}</button><button class="ibtn" data-sheet="display" aria-label="Text and display">${ic("type")}</button></div>
+  <div class="body hl-${st.hl}" data-reader style="${readerVars(st)}"><div class="reader">${readerHTML(st)}</div></div>
+  ${!st.follow && st.playing ? `<button class="chip follow on" data-act="follow">${ic("chevD", "ico-s")}Back to the current sentence</button>` : ""}
+  <div class="rdock"><button class="grab" data-go="player" aria-label="Open player">${ic("chevU", "ico-s")}</button>${scrubber(st)}
+    <div class="ctrl"><button class="speed-chip" data-sheet="speed" data-bind="speed">${st.speed.toFixed(2).replace(/0$/, "")}×</button>
+      <button class="ibtn" data-act="prev" aria-label="Previous sentence">${ic("prev")}</button>
+      <button class="play" data-act="toggle" aria-label="${st.playing ? "Pause" : "Play"}">${ic(st.playing ? "pause" : "play")}</button>
+      <button class="ibtn" data-act="next" aria-label="Next sentence">${ic("next")}</button>
+      <button class="ibtn" data-act="save" aria-label="Save this sentence to notes">${ic("note")}</button></div></div>`;
+
+SCREENS.player = st => {
+  const v = voice(st), s = SENT[st.si];
+  return `<div class="topbar"><button class="ibtn" data-back aria-label="Close">${ic("chevD")}</button><span class="tt" style="text-align:center"><span class="label">Now playing</span></span><button class="ibtn" aria-label="More">${ic("dots")}</button></div>
+  <div class="body fp">
+    <div class="cov lg t-sage"><i class="band"><small>Thesis: sleep and memory</small><strong>Sleep spindles and overnight memory</strong></i><i class="ln"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i></div>
+    <div class="fp-t"><b>${esc(PAPER.title)}</b><span>${PAPER.authors}</span></div>
+    <div class="now"><span class="label" data-bind="sec2">§${secOf(st).n} ${secOf(st).label}</span><span data-bind="now">${esc(s.text)}</span></div>
+    <div class="pad" style="margin-top:16px">${scrubber(st)}</div>
+    <div class="fp-ctrl">
+      <button class="ibtn" data-act="prevsec" aria-label="Previous section">${ic("prevsec")}</button>
+      <button class="ibtn" data-act="prev" aria-label="Previous sentence">${ic("prev")}</button>
+      <button class="play" data-act="toggle" aria-label="${st.playing ? "Pause" : "Play"}">${ic(st.playing ? "pause" : "play")}</button>
+      <button class="ibtn" data-act="next" aria-label="Next sentence">${ic("next")}</button>
+      <button class="ibtn" data-act="nextsec" aria-label="Next section">${ic("nextsec")}</button>
+    </div>
+    <div class="fp-row">
+      <button data-sheet="speed"><b>${st.speed.toFixed(2)}×</b>Speed</button>
+      <button data-sheet="voice"><span class="vo ${v.tint}" style="width:22px;height:22px;font-size:11px">${v.name[0]}</span>${v.name}</button>
+      <button data-toast="Sleep timer set for 30 minutes">${ic("moon", "ico-s")}Sleep timer</button>
+      <button data-sheet="sections">${ic("list", "ico-s")}Sections</button>
+    </div>
+    <div style="height:40px"></div>
+  </div>`;
+};
+
+/* Add flows */
+SCREENS.scan = st => `<div class="cam">${statusBar().replace('class="status"', 'class="status" style="color:#fff"')}
+    <div class="cam-top" style="top:50px"><button class="ibtn" data-back aria-label="Close">${ic("x")}</button><span style="font-weight:600">Scan pages</span><button class="ibtn" aria-label="Flash">${ic("flash")}</button></div>
+    <div class="paper"><i class="h"></i>${Array.from({ length: 18 }, (_, i) => `<i class="${i === 8 ? "g" : ""}" style="width:${[96, 100, 92, 98, 100, 70][i % 6]}%"></i>`).join("")}</div>
+    <div class="edge"></div>
+    <div class="hint"><b>Page found. Hold still or tap the shutter.</b></div>
+    ${st.flash ? '<div class="flash"></div>' : ""}
+  </div>
+  <div class="cam-bot"><div class="thumbs">${Array.from({ length: st.scan }, (_, i) => `<i>${i === st.scan - 1 ? `<span>${st.scan}</span>` : ""}</i>`).join("") || '<span style="font-size:13px;color:#a8b4ae;align-self:center">Pages you take appear here.</span>'}</div>
+    <div class="shutter-row"><button class="ibtn" style="color:#fff" aria-label="Choose from photos">${ic("image")}</button>
+      <button class="shutter" data-act="shoot" aria-label="Take photo"><i></i></button>
+      <button class="chip on" data-act="scandone" ${st.scan ? "" : "disabled"} style="background:#86d1b2;border-color:#86d1b2;color:#0b1a14">Done · ${st.scan}</button></div></div>`;
+
+SCREENS.link = st => {
+  const file = st.mode === "file";
+  return `<div class="topbar"><button class="ibtn" data-back aria-label="Back">${ic("chevL")}</button><span class="tt"></span></div>
+  <div class="body">
+    <div class="big-title">${file ? "Upload a file" : "Paste a link"}</div>
+    <p class="ob-p" style="margin-bottom:18px">${file ? "Choose a PDF, Word document or EPUB. Scanned PDFs work too; we read the text from the page images." : "A web page, an article or a direct link to a PDF. Pages behind a login may not open; upload the file instead."}</p>
+    ${file ? "" : `<div class="field focus">${ic("link", "ico-s")}<input value="${esc(st.url)}" aria-label="Link"></div><div class="pad" style="margin-top:12px"><button class="btn" data-act="addlink">Add to library</button></div>`}
+    <div class="sect-h"><span class="label">${file ? "Choose from" : "Or choose a file"}</span></div>
+    <div class="group">${[["file", "Files on this phone"], ["cloud", "iCloud Drive"], ["drive", "Google Drive"], ["box", "Dropbox"], ["zotero", "Zotero library"]].map(([i, l]) => `<button class="opt-row" data-act="addlink">${ic(i)}<span class="rt"><b>${l}</b></span>${ic("chevR", "ico-s")}</button>`).join("")}</div>
+    <div class="sect-h"><span class="label">Recent downloads</span></div>
+    <div class="rows">${[["sleep-spindles-adolescents.pdf", "2.1 MB · Today"], ["mixed-models-guide.pdf", "4.8 MB · Yesterday"], ["ch3-field-notes.docx", "380 KB · 3 Nov"]].map(([n, m]) => `<button class="row" data-act="addlink"><span class="fold t-stone">${ic("file", "ico-s")}</span><span class="rt"><b>${n}</b><span class="mono">${m}</span></span></button>`).join("")}</div>
+  </div>`;
+};
+
+SCREENS.processing = st => {
+  const p = st.proc;
+  if (p < 100) {
+    const steps = st.procSrc === "scan" ? ["Uploading 3 pages", "Reading the text on each page", "Finding sections", "Marking citations and references"] : ["Downloading the PDF", "Reading the text", "Finding sections", "Marking citations and references"];
+    const idx = Math.min(3, Math.floor(p / 25));
+    return `<div class="topbar"><button class="ibtn" data-back aria-label="Close">${ic("x")}</button></div>
+    <div class="body"><div class="big-title">Preparing your ${st.procSrc === "scan" ? "pages" : "paper"}</div>
+      <p class="ob-p">Most papers take under a minute. You can leave this screen; we'll let you know when it's ready.</p>
+      <div class="bigprog"><i style="width:${p}%"></i></div>
+      <div class="steps">${steps.map((s, i) => `<div class="step ${i < idx ? "done" : i === idx ? "cur" : ""}"><span class="dot">${i < idx ? ic("check", "ico-s") : ""}</span>${s}</div>`).join("")}</div>
+      <div class="group" style="margin-top:22px"><div class="opt-row"><span class="rt"><b>If a page can't be read</b><span>We mark it in the text and keep the rest, so nothing goes missing without you seeing it.</span></span></div></div>
+    </div>`;
+  }
+  const total = totalWords(st);
+  return `<div class="topbar"><button class="ibtn" data-back aria-label="Close">${ic("x")}</button></div>
+  <div class="body">
+    <div class="big-title">Choose what to hear</div>
+    <p class="ob-p">We found 5 sections and a reference list. Turn off anything you want to skip. You can change this later from the reader.</p>
+    <div class="group sec-pick" style="margin-top:16px">${PAPER.sections.map(s => `<button class="opt-row ${st.sec[s.id] ? "" : "off"}" data-sec="${s.id}"><span class="n">${s.n ? "§" + s.n : "§"}</span><span class="rt"><b>${s.label}</b><span class="mono">${fmt(durMin(st, SEC_WORDS[s.id]))}</span></span>${tg(st.sec[s.id])}</button>`).join("")}</div>
+    <div class="sect-h"><span class="label">Skip while reading</span></div>
+    <div class="group">${skipRows(st).replace(/<span>Such as[^<]*<\/span>/, "<span>12 found in this paper</span>")}</div>
+    <div style="height:110px"></div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;padding:16px 20px 38px;background:linear-gradient(transparent,var(--bg) 30%)"><button class="btn" data-act="startlisten">Start listening · ${Math.max(1, Math.round(durMin(st, total)))} min</button></div>`;
+};
+
+/* Onboarding and paywall */
+SCREENS.onboard = st => {
+  const dots = `<div class="ob-dots">${[0, 1, 2, 3].map(i => `<i class="${i <= st.onb ? "on" : ""}"></i>`).join("")}</div>`;
+  const foot = (label, extra = "") => `<div class="ob-foot"><button class="btn" data-act="obnext">${label}</button>${extra}</div>`;
+  let body = "";
+  if (st.onb === 0) body = `<div class="body"><div class="ob-h">Listen to the papers you need to read</div>
+    <p class="ob-p">Add a PDF, a link or photos of printed pages. A natural voice reads it while the sentence it's on stays highlighted.</p>
+    <div class="demo-card"><div class="label" style="margin-bottom:10px">Sample paper · §1 Introduction</div><div class="reader hl-both" style="--rsize:17px"><p class="cur"><span class="s">Memory for newly learned material is often better after a night of sleep.</span> <span class="s cur"><span class="w">One</span> <span class="w">proposed</span> <span class="w on">mechanism</span> <span class="w">is</span> <span class="w">the</span> <span class="w">replay</span> <span class="w">of</span> <span class="w">recent</span> <span class="w">experience</span> <span class="w">during</span> <span class="w">deep</span> <span class="w">sleep</span></span> <span class="ct">Lindqvist et al., 2021</span></p></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12.5px;color:var(--ink3)">${ic("skip", "ico-s")}Citations like the one above are skipped.</div></div></div>
+    ${foot("Continue", `<button class="btn ghost">I already have an account</button>`)}`;
+  if (st.onb === 1) body = `<div class="body"><div class="ob-h">What will you listen to?</div><p class="ob-p">This sets which parts we skip by default. Choose as many as you like.</p>
+    <div class="pick">${[["papers", "Research papers"], ["text", "Textbooks and chapters"], ["articles", "Articles and essays"], ["news", "Email newsletters"], ["work", "Reports for work"], ["books", "Books"]].map(([k, l]) => `<button class="chip ${st.topics.includes(k) ? "on" : ""}" data-topic="${k}">${st.topics.includes(k) ? ic("check", "ico-s") : ""}${l}</button>`).join("")}</div></div>${foot("Continue")}`;
+  if (st.onb === 2) body = `<div class="body"><div class="ob-h">Choose a voice</div><p class="ob-p">Tap a voice to hear a sample. You can change it any time from the player.</p>
+    <div class="group" style="margin-top:20px">${VOICES.slice(0, 5).map(v => `<button class="opt-row" data-voice="${v.id}"><span class="vo ${v.tint}">${v.name[0]}</span><span class="rt"><b>${v.name}</b><span>${v.desc}</span></span><span class="radio ${st.voice === v.id ? "on" : ""}">${st.voice === v.id ? ic("check", "ico-s") : ""}</span></button>`).join("")}</div></div>${foot("Continue")}`;
+  if (st.onb === 3) body = `<div class="body"><div class="ob-h">What should we skip?</div><p class="ob-p">Most people skip these in papers. The text stays on screen either way.</p>
+    <div class="group" style="margin-top:20px">${skipRows(st)}</div></div>${foot("Continue")}`;
+  return `<div class="topbar" style="min-height:40px">${st.onb > 0 ? `<button class="ibtn" data-act="obback" aria-label="Back">${ic("chevL")}</button>` : `<span style="width:40px"></span>`}<span class="tt"></span><button class="link" style="padding:0 10px" data-go="paywall">Skip</button></div>${dots}${body}`;
+};
+
+SCREENS.paywall = st => `<div class="topbar"><span class="tt"></span><button class="ibtn" data-go="home" data-reset aria-label="Close">${ic("x")}</button></div>
+  <div class="body">
+    <div class="ob-h" style="margin-top:4px">Try everything free for 7 days</div>
+    <p class="ob-p">Unlimited documents, every voice, speeds up to 4×, scanning and offline listening.</p>
+    <div class="tl"><div><b>Today</b><span>Full access starts. You won't be charged.</span></div><div><b>Day 5</b><span>We send a reminder before the trial ends.</span></div><div><b>Day 7</b><span>Your plan starts unless you cancel before then.</span></div></div>
+    <div class="plans">
+      <button class="plan ${st.plan === "year" ? "on" : ""}" data-plan="year"><span class="radio">${st.plan === "year" ? ic("check", "ico-s") : ""}</span><span class="rt"><b>Yearly <span class="tag">Placeholder</span></b><span>7 days free, then billed once a year</span></span><span class="pr">$59.99<small>$5.00 a month</small></span></button>
+      <button class="plan ${st.plan === "month" ? "on" : ""}" data-plan="month"><span class="radio">${st.plan === "month" ? ic("check", "ico-s") : ""}</span><span class="rt"><b>Monthly</b><span>7 days free, then monthly</span></span><span class="pr">$9.99<small>a month</small></span></button>
+    </div>
+  </div>
+  <div class="ob-foot"><button class="btn" data-go="home" data-reset>Start free trial</button><button class="btn ghost" data-go="home" data-reset>Continue with 3 free documents</button>
+    <div style="text-align:center;font-size:12px;color:var(--ink3)">Restore purchase · Terms · Privacy</div></div>`;
+
+/* ---------- Sheets ---------- */
+const SHEETS = {};
+SHEETS.add = st => `<h3>Add to your library</h3><p class="sub" style="margin:0 0 14px">Everything you add is read aloud and kept in Library.</p>
+  <div class="group" style="margin:0">${[["upload", "Upload a file", "link", "file"], ["scan", "Scan pages", "scan"], ["link", "Paste a link", "link", "link"], ["mail", "Forward an email", ""], ["paste", "Paste text", ""], ["drive", "Google Drive", "link", "file"], ["box", "Dropbox", "link", "file"], ["zotero", "Zotero", "link", "file"], ["cloud", "iCloud Drive", "link", "file"]].map(([i, l, go, m]) => `<button class="opt-row" ${go ? `data-go="${go}"` : `data-sheet="${i === "mail" ? "email" : "paste"}"`} ${m ? `data-mode="${m}"` : ""}>${ic(i)}<span class="rt"><b>${l}</b></span>${ic("chevR", "ico-s")}</button>`).join("")}</div>`;
+SHEETS.email = () => `<h3>Forward an email</h3><p class="ob-p" style="margin:6px 0 16px">Send any newsletter or article to your private address. It shows up in Library within a minute.</p>
+  <div class="field" style="margin:0"><span class="mono" style="flex:1;font-size:14px">you.k4p9@inbox.readaloud.app</span><button class="link" data-toast="Address copied">Copy</button></div><p class="sub" style="margin-top:10px">Sample address. Only mail from your own email address is accepted.</p>`;
+SHEETS.paste = () => `<h3>Paste text</h3><div class="field" style="margin:14px 0;height:150px;align-items:flex-start;padding-top:12px;color:var(--ink3)">Paste or type here</div><button class="btn" data-act="addlink">Add to library</button>`;
+SHEETS.account = () => `<h3>Your account</h3><p class="sub" style="margin:0 0 14px">Signed in with Apple. Sample account.</p><div class="group" style="margin:0"><button class="opt-row" data-go="paywall"><span class="rt"><b>Plan</b><span>Free trial, 5 days left</span></span>${ic("chevR", "ico-s")}</button><button class="opt-row" data-go="onboard"><span class="rt"><b>See the introduction again</b></span>${ic("chevR", "ico-s")}</button></div>`;
+SHEETS.speed = st => {
+  const pct = (st.speed - .5) / 3.5 * 100, rem = durMin(st, totalWords(st) - doneWords(st));
+  return `<h3>Speed</h3><p class="sub" style="margin:0">Changes apply right away. The voice keeps its pitch.</p>
+  <div class="speed-read">${st.speed.toFixed(2)}<small>×</small></div>
+  <p style="text-align:center;margin:0 0 18px;color:var(--ink3);font-size:13px">About ${Math.round(wpm(st))} words a minute · finishes in ${fmt(rem)}</p>
+  <div class="stepper"><button class="ibtn" data-act="slower" aria-label="Slower">−</button><input class="range" type="range" min="0.5" max="4" step="0.05" value="${st.speed}" data-range="speed" style="--p:${pct}%"><button class="ibtn" data-act="faster" aria-label="Faster">+</button></div>
+  <div class="presets">${[0.8, 1, 1.2, 1.5, 1.8, 2, 2.5, 3].map(v => `<button class="${Math.abs(st.speed - v) < .001 ? "on" : ""}" data-speed="${v}">${v}×</button>`).join("")}</div>`;
+};
+SHEETS.voice = st => `<h3>Voice</h3><p class="sub" style="margin:0 0 12px">Tap the play button to hear a sample.</p>
+  <div style="display:flex;gap:8px;margin-bottom:8px;overflow-x:auto">${["All", "US", "UK", "India", "Africa", "Australia"].map((c, i) => `<button class="chip ${i === 0 ? "on" : ""}">${c}</button>`).join("")}</div>
+  <div>${VOICES.map(v => `<button class="opt-row" data-voice="${v.id}"><span class="vo lg ${v.tint}">${v.name[0]}</span><span class="rt"><b>${v.name}</b><span>${v.desc}</span></span><span class="ibtn" style="width:34px;height:34px;border:1px solid var(--line2)" data-toast="Playing a sample of ${v.name}">${ic("play", "ico-s")}</span><span class="radio ${st.voice === v.id ? "on" : ""}" style="margin-left:6px">${st.voice === v.id ? ic("check", "ico-s") : ""}</span></button>`).join("")}</div>`;
+SHEETS.sections = st => `<h3>Sections</h3><p class="sub" style="margin:0 0 12px">Tap a section to jump there. Turn one off to skip it.</p>
+  <div class="sec-pick">${PAPER.sections.map(s => {
+    const first = SENT.find(x => x.sec === s.id), cur = SENT[st.si].sec === s.id;
+    return `<div class="opt-row ${st.sec[s.id] ? "" : "off"}"><span class="n">${s.n ? "§" + s.n : "§"}</span><button class="rt" data-jump="${first.i}" style="text-align:left"><b style="${cur ? "color:var(--accent)" : ""}">${s.label}${cur ? " · playing" : ""}</b><span class="mono">${fmt(durMin(st, SEC_WORDS[s.id]))}</span></button><button data-sec="${s.id}" aria-label="Include ${s.label}">${tg(st.sec[s.id])}</button></div>`;
+  }).join("")}<div class="opt-row off"><span class="n">§</span><span class="rt"><b>References</b><span>Skipped. Change in Settings.</span></span></div></div>`;
+SHEETS.display = st => `<h3>Text and display</h3><div class="group" style="margin:14px 0 0">${FONTS.slice(0, 4).map(x => `<button class="fontrow" data-font="${x.id}"><span class="rt"><b style="font-family:${x.css}">${x.name}</b></span><span class="radio ${st.font === x.id ? "on" : ""}">${st.font === x.id ? ic("check", "ico-s") : ""}</span></button>`).join("")}</div>
+  <div class="group" style="margin:10px 0 0"><div class="opt-row"><span class="rt"><b>Text size</b></span><button class="ibtn" data-act="size-">${ic("type", "ico-s")}</button><span class="mono" style="width:28px;text-align:center">${st.size}</span><button class="ibtn" data-act="size+">${ic("type")}</button></div>
+  <div class="opt-row"><span class="rt"><b>Theme</b></span><span class="seg"><button data-theme-set="light" aria-pressed="${theme() === "light"}">Light</button><button data-theme-set="dark" aria-pressed="${theme() === "dark"}">Dark</button></span></div></div>`;
+
+/* ---------- Render ---------- */
+function render(st) {
+  const fn = SCREENS[st.screen];
+  const dark = st.screen === "scan";
+  let html = `<div class="scr ${dark ? "dark-ui" : ""}">${dark ? "" : statusBar()}${fn(st)}`;
+  if (st.sheet) html += `<div class="scrim" data-close></div><div class="sheet">${SHEETS[st.sheet](st)}</div>`;
+  if (st.toast) html += `<div class="toast">${ic("check", "ico-s")}<span>${esc(st.toast)}</span></div>`;
+  return html + `<i class="homebar"></i></div>`;
+}
+
+/* ---------- Live phone ---------- */
+const live = document.getElementById("live");
+function draw(keepScroll = true) {
+  const rd = live.querySelector("[data-reader]"), y = rd ? rd.scrollTop : 0;
+  const sh = live.querySelector(".sheet"), sy = sh ? sh.scrollTop : 0;
+  const bd = live.querySelector(".body:not([data-reader])"), by = bd ? bd.scrollTop : 0;
+  const prevScreen = live.dataset.screen;
+  live.innerHTML = render(S);
+  live.dataset.screen = S.screen;
+  if (keepScroll && prevScreen === S.screen) {
+    const r2 = live.querySelector("[data-reader]"); if (r2) r2.scrollTop = y;
+    const s2 = live.querySelector(".sheet"); if (s2) s2.scrollTop = sy;
+    const b2 = live.querySelector(".body:not([data-reader])"); if (b2) b2.scrollTop = by;
+  } else if (S.screen === "reader") { scrollToCur(false); }
+  const r3 = live.querySelector("[data-reader]");
+  if (r3) { const stop = () => { if (S.playing) { S.follow = false; showFollow(); } }; r3.addEventListener("wheel", stop, { passive: true }); r3.addEventListener("touchmove", stop, { passive: true }); }
+  document.querySelectorAll("#jump button").forEach(b => b.setAttribute("aria-current", String(b.dataset.j === jumpKey())));
+}
+function showFollow() { if (!live.querySelector(".follow") && S.screen === "reader") draw(); }
+function jumpKey() { if (S.screen === "onboard") return "onboard" + S.onb; if (S.screen === "link") return "link-" + S.mode; if (S.screen === "processing") return S.proc < 100 ? "proc" : "pick"; if (S.sheet && ["speed", "voice", "sections"].includes(S.sheet)) return S.sheet; return S.screen; }
+function scrollToCur(smooth = true) {
+  const rd = live.querySelector("[data-reader]"), el = rd && rd.querySelector(".s.cur");
+  if (!el) return;
+  const top = el.getBoundingClientRect().top - rd.getBoundingClientRect().top + rd.scrollTop - rd.clientHeight * .32;
+  rd.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "auto" });
+}
+function go(screen, extra = {}) { S.stack.push(S.screen); Object.assign(S, { screen, sheet: null }, extra); draw(false); }
+function back() { S.screen = S.stack.pop() || "home"; S.sheet = null; draw(false); }
+let toastT;
+function toast(msg) { S.toast = msg; clearTimeout(toastT); draw(); toastT = setTimeout(() => { S.toast = null; draw(); }, 1800); }
+
+/* Playback */
+let timer = null;
+const nextActive = (i, dir = 1) => { let j = i + dir; while (j >= 0 && j < SENT.length && !S.sec[SENT[j].sec]) j += dir; return j >= 0 && j < SENT.length ? j : -1; };
+function ensureActive() { if (!S.sec[SENT[S.si].sec]) { const j = nextActive(S.si); S.si = j < 0 ? nextActive(-1) : j; S.wi = 0; } }
+function tick() {
+  if (!S.playing) return;
+  const s = SENT[S.si];
+  if (S.wi < s.words.length - 1) { S.wi++; update(); timer = setTimeout(tick, 60000 / wpm(S) * (/[,;:]$/.test(s.words[S.wi - 1]) ? 1.5 : 1)); return; }
+  const j = nextActive(S.si);
+  if (j < 0) { S.playing = false; S.si = nextActive(-1); S.wi = 0; draw(); toast("Finished. The reference list was skipped."); return; }
+  const secChange = SENT[j].sec !== s.sec;
+  S.si = j; S.wi = 0; update(true);
+  timer = setTimeout(tick, 60000 / wpm(S) * (secChange ? 4 : 2));
+}
+function play() { ensureActive(); S.playing = true; S.follow = true; clearTimeout(timer); if (useVoice()) speakFrom(); else timer = setTimeout(tick, 60000 / wpm(S)); draw(); }
+function pause() { S.playing = false; clearTimeout(timer); if (window.speechSynthesis) speechSynthesis.cancel(); draw(); }
+function jump(i) { S.si = i; S.wi = 0; clearTimeout(timer); if (window.speechSynthesis) speechSynthesis.cancel(); S.follow = true; if (S.playing) { if (useVoice()) speakFrom(); else timer = setTimeout(tick, 60000 / wpm(S) * 2); } draw(); scrollToCur(); }
+function update(sentChanged) {
+  const root = live;
+  root.querySelectorAll(".w.on").forEach(e => e.classList.remove("on"));
+  if (sentChanged) {
+    root.querySelectorAll(".s.cur").forEach(e => e.classList.remove("cur"));
+    root.querySelectorAll(".reader p.cur").forEach(e => e.classList.remove("cur"));
+    const se = root.querySelector(`.s[data-s="${S.si}"]`);
+    if (se) { se.classList.add("cur"); se.parentElement.classList.add("cur"); }
+    if (S.follow) scrollToCur();
+  }
+  const w = root.querySelector(`.s[data-s="${S.si}"] .w[data-k="${S.wi}"]`); if (w) w.classList.add("on");
+  const tot = totalWords(S), done = doneWords(S), p = done / Math.max(1, tot) * 100, sec = secOf(S);
+  root.querySelectorAll('[data-bind="fill"]').forEach(e => e.style.width = p + "%");
+  root.querySelectorAll('[data-bind="knob"]').forEach(e => e.style.left = p + "%");
+  root.querySelectorAll('[data-bind="mpline"]').forEach(e => e.style.width = p + "%");
+  root.querySelectorAll('[data-bind="el"]').forEach(e => e.textContent = fmt(durMin(S, done)));
+  root.querySelectorAll('[data-bind="rem"]').forEach(e => e.textContent = "−" + fmt(durMin(S, tot - done)));
+  root.querySelectorAll('[data-bind="sec"],[data-bind="sec2"]').forEach(e => e.textContent = `§${sec.n} ${sec.label}`);
+  root.querySelectorAll('[data-bind="mpmeta"]').forEach(e => e.textContent = `§${sec.n} ${sec.label} · ${fmt(durMin(S, tot - done))} left`);
+  root.querySelectorAll('[data-bind="now"]').forEach(e => e.textContent = SENT[S.si].text);
+}
+/* Optional browser voice */
+const useVoice = () => document.getElementById("deviceVoice").checked && "speechSynthesis" in window;
+function speakFrom() {
+  speechSynthesis.cancel();
+  const s = SENT[S.si], u = new SpeechSynthesisUtterance(s.text);
+  u.rate = Math.min(2, S.speed); u.lang = "en-US";
+  const offs = []; let o = 0; s.words.forEach(w => { offs.push(o); o += w.length + 1; });
+  u.onboundary = e => { if (e.name && e.name !== "word") return; let k = 0; while (k + 1 < offs.length && offs[k + 1] <= e.charIndex) k++; S.wi = k; update(); };
+  u.onend = () => { if (!S.playing || SENT[S.si] !== s) return; const j = nextActive(S.si); if (j < 0) { pause(); return; } S.si = j; S.wi = 0; update(true); speakFrom(); };
+  speechSynthesis.speak(u);
+}
+
+/* Processing animation */
+let procT;
+function startProc(src) {
+  clearInterval(procT); go("processing", { proc: 0, procSrc: src });
+  procT = setInterval(() => { if (S.screen !== "processing") { clearInterval(procT); return; } S.proc = Math.min(100, S.proc + 2); draw(); if (S.proc >= 100) clearInterval(procT); }, 60);
+}
+
+/* Events */
+live.addEventListener("click", e => {
+  const t = e.target.closest("button,[data-close],[data-s],a,[data-toast]");
+  if (!t || !live.contains(t)) return;
+  const d = t.dataset;
+  if (d.toast && !d.voice) { e.stopPropagation(); toast(d.toast); return; }
+  if (d.close !== undefined) { S.sheet = null; draw(); return; }
+  if (d.s !== undefined && t.classList.contains("s")) { jump(+d.s); return; }
+  if (d.back !== undefined) { back(); return; }
+  if (d.reset !== undefined) { S.stack = []; }
+  if (d.tab) { S.stack = []; S.folder = null; S.screen = d.tab; S.sheet = null; draw(false); return; }
+  if (d.go) { go(d.go, d.mode ? { mode: d.mode } : {}); if (d.go === "onboard") { S.onb = 0; draw(false); } return; }
+  if (d.sheet) { S.sheet = d.sheet; draw(); return; }
+  if (d.folder) { S.folder = d.folder; draw(false); return; }
+  if (d.like) { S.liked = S.liked.includes(d.like) ? S.liked.filter(x => x !== d.like) : S.liked.concat(d.like); draw(); return; }
+  if (d.font) { S.font = d.font; draw(); return; }
+  if (d.lh) { S.lh = +d.lh; draw(); return; }
+  if (d.hl) { S.hl = d.hl; draw(); return; }
+  if (d.themeSet) { setTheme(d.themeSet); return; }
+  if (d.skip) { S.skip[d.skip] = !S.skip[d.skip]; draw(); return; }
+  if (d.sec) { S.sec[d.sec] = !S.sec[d.sec]; if (!Object.values(S.sec).some(Boolean)) S.sec[d.sec] = true; ensureActive(); draw(); return; }
+  if (d.secon) { S.sec[d.secon] = true; draw(); return; }
+  if (d.jump) { S.sheet = null; jump(+d.jump); return; }
+  if (d.speed) { S.speed = +d.speed; draw(); return; }
+  if (d.voice) { S.voice = d.voice; if (S.sheet === "voice") S.sheet = null; draw(); return; }
+  if (d.topic) { S.topics = S.topics.includes(d.topic) ? S.topics.filter(x => x !== d.topic) : S.topics.concat(d.topic); draw(); return; }
+  if (d.plan) { S.plan = d.plan; draw(); return; }
+  const a = d.act;
+  if (!a) return;
+  if (a === "toggle") S.playing ? pause() : play();
+  else if (a === "prev") { const j = S.wi > 2 ? S.si : nextActive(S.si, -1); jump(j < 0 ? S.si : j); }
+  else if (a === "next") { const j = nextActive(S.si); if (j >= 0) jump(j); }
+  else if (a === "prevsec" || a === "nextsec") {
+    const order = PAPER.sections.filter(s => S.sec[s.id]).map(s => s.id), ci = order.indexOf(SENT[S.si].sec);
+    const target = order[Math.max(0, Math.min(order.length - 1, ci + (a === "nextsec" ? 1 : -1)))];
+    jump(SENT.find(x => x.sec === target).i);
+  }
+  else if (a === "save") { S.saved++; toast("Saved to notes: “" + SENT[S.si].text.slice(0, 48) + "…”"); }
+  else if (a === "follow") { S.follow = true; draw(); scrollToCur(); }
+  else if (a === "slower" || a === "faster") { S.speed = Math.round(Math.min(4, Math.max(.5, S.speed + (a === "faster" ? .05 : -.05))) * 100) / 100; draw(); }
+  else if (a === "size-" || a === "size+") { S.size = Math.min(26, Math.max(15, S.size + (a === "size+" ? 1 : -1))); draw(); }
+  else if (a === "unfolder") { S.folder = null; draw(false); }
+  else if (a === "shoot") { S.scan++; S.flash = true; draw(); setTimeout(() => { S.flash = false; draw(); }, 360); }
+  else if (a === "scandone") startProc("scan");
+  else if (a === "addlink") { S.sheet = null; startProc("link"); }
+  else if (a === "startlisten") { S.stack = ["home"]; S.screen = "reader"; S.si = nextActive(-1); S.wi = 0; draw(false); play(); }
+  else if (a === "obnext") { if (S.onb < 3) { S.onb++; draw(false); } else go("paywall"); }
+  else if (a === "obback") { S.onb = Math.max(0, S.onb - 1); draw(false); }
+});
+live.addEventListener("input", e => {
+  if (e.target.dataset.range === "speed") {
+    S.speed = Math.round(+e.target.value * 100) / 100;
+    e.target.style.setProperty("--p", (S.speed - .5) / 3.5 * 100 + "%");
+    const r = live.querySelector(".speed-read"); if (r) r.innerHTML = S.speed.toFixed(2) + "<small>×</small>";
+  }
+});
+live.addEventListener("change", e => { if (e.target.dataset.range) draw(); });
+
+/* ---------- Theme ---------- */
+const theme = () => document.documentElement.getAttribute("data-theme");
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem("ra-theme", t); } catch (e) {}
+  document.querySelectorAll(".pg-top [data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
+  draw(); buildGrid(); buildStore(); buildMark();
+}
+document.querySelectorAll(".pg-top [data-theme-set]").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
+
+/* ---------- Jump list ---------- */
+const JUMPS = [
+  ["First run"], ["onboard0", "Welcome", "What the app does"], ["onboard2", "Choose a voice", "Onboarding step 3"], ["paywall", "Paywall", "Trial and plans"],
+  ["Everyday"], ["home", "Home", "Add and continue"], ["reader", "Reader", "Synced highlight"], ["player", "Player", "Full controls"], ["speed", "Speed", "0.5× to 4×"], ["voice", "Voice", "Six sample voices"], ["sections", "Sections", "Jump or skip"],
+  ["Adding"], ["scan", "Scan pages", "Camera with edges"], ["link-link", "Paste a link", "Or pick a file"], ["proc", "Processing", "Progress steps"], ["pick", "Choose sections", "And what to skip"],
+  ["Elsewhere"], ["library", "Library", "Folders and files"], ["discover", "Discover", "Open-access reading"], ["settings", "Settings", "Reading fonts"]
+];
+function openJump(k) {
+  clearInterval(procT);
+  const keep = { speed: S.speed, voice: S.voice, font: S.font, size: S.size, lh: S.lh, hl: S.hl, skip: S.skip, sec: S.sec, si: S.si, wi: S.wi, playing: S.playing, liked: S.liked, topics: S.topics, plan: S.plan };
+  if (S.playing) { clearTimeout(timer); if (window.speechSynthesis) speechSynthesis.cancel(); }
+  S = Object.assign(BASE(), keep, snapshot(k).st, { playing: false, stack: snapshot(k).stack || ["home"] });
+  draw(false);
+  if (k === "reader") scrollToCur(false);
+}
+const jumpEl = document.getElementById("jump");
+jumpEl.innerHTML = JUMPS.map(j => j.length === 1 ? `<div class="jump-group">${j[0]}</div>` : `<button type="button" data-j="${j[0]}"><b>${j[1]}</b><span>${j[2]}</span></button>`).join("");
+jumpEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) openJump(b.dataset.j); });
+
+/* ---------- Snapshots for the grid ---------- */
+function snapshot(k) {
+  const m = {
+    onboard0: { screen: "onboard", onb: 0 }, onboard1: { screen: "onboard", onb: 1 }, onboard2: { screen: "onboard", onb: 2 }, paywall: { screen: "paywall" },
+    home: { screen: "home" }, add: { screen: "home", sheet: "add" }, reader: { screen: "reader" }, player: { screen: "player" },
+    speed: { screen: "player", sheet: "speed" }, voice: { screen: "player", sheet: "voice" }, sections: { screen: "reader", sheet: "sections" },
+    scan: { screen: "scan" }, "link-link": { screen: "link", mode: "link" }, proc: { screen: "processing", proc: 62, procSrc: "scan" }, pick: { screen: "processing", proc: 100 },
+    library: { screen: "library" }, folder: { screen: "library", folder: "thesis" }, discover: { screen: "discover" }, settings: { screen: "settings" },
+    readerDark: { screen: "reader" }
+  };
+  return { st: m[k] || { screen: k }, stack: ["home"] };
+}
+const GRID = [
+  ["onboard0", "Welcome", "Shows the highlight and a skipped citation before asking for anything."],
+  ["onboard1", "What you read", "Sets default skipping. Multi-select."],
+  ["onboard2", "Choose a voice", "Initials instead of stock portraits."],
+  ["paywall", "Paywall", "A dated trial timeline and a free path. Prices are placeholders."],
+  ["home", "Home", "Four large sources, four small ones, then continue listening."],
+  ["add", "Add sheet", "The centre button lists every source."],
+  ["scan", "Scan pages", "Detected page edges, page count and Done."],
+  ["link-link", "Paste a link", "A link field, file sources and recent downloads."],
+  ["proc", "Processing", "Named steps instead of a bare spinner."],
+  ["pick", "Choose what to hear", "Sections with times, and what to skip."],
+  ["reader", "Reader", "Sentence wash, word underline and a margin rule on the paragraph."],
+  ["sections", "Sections in the reader", "Jump to a section or switch it off mid-listen."],
+  ["player", "Player", "Cover, the sentence being read, section ticks on the scrubber."],
+  ["speed", "Speed", "0.5× to 4× in 0.05 steps, with the finish time."],
+  ["voice", "Voice", "Six sample voices across accents."],
+  ["library", "Library", "Folders with counts and total time, then all files."],
+  ["folder", "Folder", "A folder's items and running time."],
+  ["discover", "Discover", "Open-access papers by topic. Planned, content is sample."],
+  ["settings", "Settings", "Reading font with live preview, size, spacing, highlight."]
+];
+function buildGrid() {
+  const g = document.getElementById("grid");
+  g.innerHTML = GRID.map(([k, t, d]) => {
+    const st = Object.assign(BASE(), { si: 9, wi: 4 }, snapshot(k).st);
+    if (k === "reader" || k === "sections") { st.si = 8; st.wi = 6; st.playing = true; }
+    return `<figure class="shot" data-k="${k}"><div class="shot-frame"><div class="phone">${render(st)}</div></div><figcaption><b>${t}</b><span>${d}</span></figcaption></figure>`;
+  }).join("");
+  // Scroll grid readers to the highlighted sentence.
+  g.querySelectorAll(".shot [data-reader]").forEach(rd => centerCur(rd, .62));
+}
+document.getElementById("grid").addEventListener("click", e => {
+  const f = e.target.closest(".shot"); if (!f) return;
+  const k = f.dataset.k;
+  openJump(k === "folder" ? "library" : k);
+  if (k === "folder") { S.folder = "thesis"; draw(false); }
+  if (k === "onboard1") { S.screen = "onboard"; S.onb = 1; draw(false); }
+  document.getElementById("prototype").scrollIntoView({ behavior: "smooth" });
+});
+
+/* ---------- Design system section ---------- */
+const LIGHT = [["bg", "#f3f4ef", "Page"], ["surface", "#fbfbf8", "Cards, sheets"], ["sunk", "#e8eae3", "Tracks, wells"], ["ink", "#17201c", "Text · 15.1 on bg"], ["ink2", "#46534d", "Secondary · 7.3"], ["ink3", "#66726c", "Tertiary · 4.5"], ["accent", "#1e5a49", "Library green · 7.3"], ["wash", "#d7e9dc", "Current sentence · ink 13.2"], ["skip", "#76807b", "Skipped text · 3.7"], ["note", "#8a5a12", "Notes, tags · 5.4"]];
+const DARK = [["bg", "#0f1513", "Page"], ["surface", "#161e1b", "Cards, sheets"], ["raised", "#1d2622", "Mini player"], ["read", "#d3dbd6", "Reading text · 13.1"], ["ink2", "#a8b4ae", "Secondary · 8.6"], ["ink3", "#86928c", "Tertiary · 5.7"], ["accent", "#86d1b2", "Mint · 10.4"], ["wash", "#1d3a30", "Current sentence · ink 10.3"], ["skip", "#66716c", "Skipped text · 3.6"], ["note", "#e0b262", "Notes, tags · 9.4"]];
+function buildSys() {
+  const pal = (name, rows, bg, fg) => `<div class="pal-col" style="background:${bg};color:${fg}"><h3>${name}</h3>${rows.map(([n, h, u]) => `<div class="sw"><i style="background:${h}"></i><span><b>${n}</b> <code>${h}</code></span><em>${u.split(" · ")[1] || ""}</em></div>`).join("")}</div>`;
+  const icons = ["home", "compass", "library", "sliders", "upload", "scan", "link", "mail", "paste", "play", "pause", "prev", "next", "list", "type", "voice", "moon", "note", "skip", "folder", "search", "check", "heart", "flag"];
+  const st = Object.assign(BASE(), { si: 1, wi: 3 });
+  document.getElementById("sys").innerHTML = `
+  <div class="card span2"><h3>Palette and contrast</h3><p>Contrast ratios are WCAG 2.x against the page background unless noted. Body and secondary text pass AA at 4.5:1 or better in both themes; tertiary text sits at 4.5 in light. Skipped citations are deliberately quieter at about 3.6:1, which is AA for large text and for non-text marks only, because they are not read aloud.</p>
+    <div class="pal">${pal("Light", LIGHT, "#f3f4ef", "#17201c")}${pal("Dark", DARK, "#0f1513", "#e6ece8")}</div></div>
+  <div class="card"><h3>Type</h3><p>Geist for the interface, Geist Mono for times, speeds and section numbers, Source Serif 4 for the text being read.</p>
+    <div class="type-row"><small>Display · Serif 600 30</small><span style="font:600 30px/1.1 var(--serif);letter-spacing:-.015em">Choose what to hear</span></div>
+    <div class="type-row"><small>Reading · Serif 400 19/1.6</small><span style="font:19px/1.6 var(--serif)">Spindles are short bursts of activity during sleep.</span></div>
+    <div class="type-row"><small>Body · Geist 400 15</small><span>Turn off anything you want to skip.</span></div>
+    <div class="type-row"><small>Row title · Geist 600 15</small><span style="font-weight:600">Working memory capacity: a review</span></div>
+    <div class="type-row"><small>Label · Mono 500 11.5</small><span class="mono" style="font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)">Continue listening</span></div>
+    <div class="type-row"><small>Data · Mono 500 14</small><span class="mono">§2 Methods · 1.20× · −2:03</span></div></div>
+  <div class="card"><h3>Reading fonts</h3><p>The reader offers five faces. OpenDyslexic downloads on demand in the app and is not loaded here.</p>
+    ${FONTS.slice(0, 4).map(f => `<div class="type-row"><small>${f.name}</small><span style="font-family:${f.css};font-size:18px;line-height:1.5">Recall was tested 30 minutes after waking.</span></div>`).join("")}</div>
+  <div class="card"><h3>Spacing, radius and elevation</h3>
+    <table class="spec"><tr><th>Token</th><th>Value</th><th>Use</th></tr>
+      <tr><td>space</td><td>4, 8, 12, 16, 20, 28</td><td>20 px screen gutter, 10 px between tiles</td></tr>
+      <tr><td>r-xs / r-sm</td><td>6 / 10</td><td>Document covers, small tiles</td></tr>
+      <tr><td>r-md</td><td>14</td><td>Source tiles, grouped lists</td></tr>
+      <tr><td>r-btn</td><td>16</td><td>Primary buttons, mini player</td></tr>
+      <tr><td>r-sheet</td><td>28</td><td>Bottom sheets</td></tr>
+      <tr><td>pill</td><td>999</td><td>Chips, speed chip, play button</td></tr>
+      <tr><td>elevation</td><td>one level</td><td>Only the mini player and sheets cast a shadow</td></tr></table></div>
+  <div class="card"><h3>Components</h3><p>Built from the same tokens as the screens above.</p>
+    <div class="comp-row" style="margin-bottom:14px"><button class="btn" style="width:auto">Start listening · 3 min</button><button class="btn sec2" style="width:auto">Not now</button></div>
+    <div class="comp-row" style="margin-bottom:14px"><span class="chip on">${ic("check", "ico-s")}Research papers</span><span class="chip">Books</span><span class="speed-chip">1.2×</span><span class="vo t-sage">M</span>${tg(true)}${tg(false)}</div>
+    <div style="background:var(--bg);border-radius:14px;padding:6px 0;border:1px solid var(--line)"><div class="rows">${docRow(DOCS[1], st)}</div></div>
+    <div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:16px 18px;border:1px solid var(--line)"><div class="reader hl-both" style="padding:0 0 0 14px;--rsize:17px"><p class="cur"><span class="s">Participants slept for an average of 7.6 hours.</span> <span class="s cur"><span class="w">Overnight</span> <span class="w on">retention</span> <span class="w">averaged</span> <span class="w">94</span> <span class="w">percent</span></span> <span class="ct">Figure 2</span></p></div></div></div>
+  <div class="card"><h3>Icons</h3><p>24 px grid, 1.7 px stroke, round caps and joins. Play, pause and skip are filled so the transport reads at a glance.</p>
+    <div class="icons">${icons.map(n => `<div>${ic(n)}<span>${n}</span></div>`).join("")}</div></div>
+  <div class="card span2"><h3>Motion</h3><p>Motion only confirms what changed. The sentence wash fades in over 250 ms; the word underline moves with each word; sheets rise 40 px over 320 ms on a soft ease-out. Nothing loops except the small level meter on the playing item. With Reduce Motion on, all of it becomes an instant change and the reader stops auto-scrolling smoothly.</p>
+    <table class="spec"><tr><th>Event</th><th>Duration</th><th>Curve</th></tr>
+      <tr><td>Sentence wash</td><td>250 ms</td><td>cubic-bezier(.2,.7,.2,1)</td></tr><tr><td>Word underline</td><td>120 ms</td><td>linear</td></tr><tr><td>Sheet in</td><td>320 ms</td><td>cubic-bezier(.2,.7,.2,1)</td></tr><tr><td>Press</td><td>120 ms, scale .98</td><td>same</td></tr><tr><td>Reader follow scroll</td><td>native smooth scroll</td><td>keeps the sentence at 32% height</td></tr></table></div>`;
+}
+function buildMark() { document.getElementById("wm").innerHTML = MARK("var(--accent)", "var(--bg)", "var(--ink3)", "var(--accent)", 26) + "<span>readaloud</span>"; }
+function buildStore() {
+  document.getElementById("appicons").innerHTML = [
+    ["Default", MARK("#1e5a49", "#f3f4ef", "#8fa79c", "#1e5a49", 120)],
+    ["Dark", MARK("#0f1513", "#1d2622", "#5f6b66", "#86d1b2", 120)],
+    ["Tinted", MARK("#1a1d1c", "#3a403d", "#6c7570", "#d9dedb", 120)],
+    ["Small, 60 px", MARK("#1e5a49", "#f3f4ef", "#8fa79c", "#1e5a49", 60)]
+  ].map(([l, s]) => `<figure>${s}<span>${l}</span></figure>`).join("");
+  const stp = Object.assign(BASE(), { si: 8, wi: 6, playing: true });
+  const shot = (cls, h, p, st) => `<div class="store-shot ${cls}"><h4>${h}</h4><p>${p}</p><div class="phone">${render(st)}</div></div>`;
+  document.getElementById("storeshots").innerHTML =
+    shot("", "Listen to the papers you need to read", "PDFs, links, email and scanned pages.", Object.assign({}, stp, { screen: "home" })) +
+    shot("alt", "Follow along, one sentence at a time", "The text you hear stays highlighted.", Object.assign({}, stp, { screen: "reader" })) +
+    shot("", "Citations and references are skipped", "Turn any of it back on in a tap.", Object.assign({}, stp, { screen: "processing", proc: 100 })) +
+    shot("night", "Comfortable at night", "A dark theme made for long sessions.", Object.assign({}, stp, { screen: "player" })) +
+    shot("alt", "Choose the voice and the speed", "From 0.5× to 4× without changing pitch.", Object.assign({}, stp, { screen: "player", sheet: "speed", speed: 1.5 }));
+  // The night shot must render in dark tokens regardless of the page theme.
+  const night = document.querySelector(".store-shot.night .phone"); if (night) night.setAttribute("data-theme", "dark");
+  document.querySelectorAll(".store-shot .phone [data-reader]").forEach(rd => centerCur(rd, .6));
+}
+function buildDirs() {
+  document.getElementById("dirs").innerHTML = `
+  <div class="card"><h3>A. Reading room <span class="chosen">Chosen</span></h3>
+    <div class="dir-sw"><i style="background:#f3f4ef">#f3f4ef</i><i style="background:#1e5a49;color:#fff">#1e5a49</i><i style="background:#d7e9dc">#d7e9dc</i><i style="background:#0f1513;color:#e6ece8">#0f1513</i><i style="background:#86d1b2">#86d1b2</i></div>
+    <p>A cool stone page and a deep library green, with a serif for the text and a plain sans for the controls. The section sign and a thin rule in the margin are the only marks. It reads as scholarly without imitating paper, and the green keeps it apart from the reference's navy and blue, LingerCam's night film, the voice journal's red on squared paper and lumischool's crayon.</p></div>
+  <div class="card"><h3>B. Graphite</h3>
+    <div class="dir-sw"><i style="background:#f1f1ef">#f1f1ef</i><i style="background:#1b1c1e;color:#fff">#1b1c1e</i><i style="background:#c9e265">#c9e265</i><i style="background:#2a2b2e;color:#ddd">#2a2b2e</i><i style="background:#8a8d93;color:#fff">#8a8d93</i></div>
+    <p>Near-monochrome graphite with one lime signal, monospaced numbers everywhere and a waveform as the main motif. It looks precise, but the lime is hard to keep accessible on light backgrounds, the waveform motif is what most TTS apps already use, and it feels like a developer tool more than a place to read for an hour.</p></div>`;
+}
+
+/* ---------- Init ---------- */
+document.querySelectorAll(".pg-top [data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === theme())));
+buildMark(); draw(false); buildGrid(); buildSys(); buildStore(); buildDirs();
+document.getElementById("deviceVoice").addEventListener("change", () => { if (S.playing) { pause(); play(); } });
+</script>
+</body>
+</html>
