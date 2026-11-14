@@ -1102,3 +1102,67 @@ Left for later builders:
 - **Checked** on "Readaloud iPhone 17 Pro" as the researcher, light and dark, against
   `index.html` rendered in Chrome: masthead, rules, sources, Continue with real papers and the mini
   player match. Tab switching and the add sheet open. Routes for every screen already existed.
+
+### 14 November 2026: sign-in, onboarding, the paywall, Folders, Discover and Settings
+
+Built on `build/v1-account-library`, from the kit on `build/v1`.
+
+- **Sign-in** (`sign-in.tsx`) now uses the kit: `Field`, `Button`, `SectionLabel` and `OptionRow`
+  rows with the account's initial for the dev-only "Demo accounts" picker. The back button shows
+  only on the code step, since sign-in is the first screen when signed out.
+- **Onboarding** (`onboarding.tsx`) is the four steps with the dots. Topics set the skips through
+  `skipsForTopics` when the person leaves the topics step having changed them. The last step saves
+  topics, voice and skips, then opens the paywall; the paywall sets `onboarded` when it closes
+  either way. With the current guards onboarding is only reachable signed in, so Welcome's "I
+  already have an account" signs out to the sign-in screen. `replay` opens the same screen in a
+  native page sheet from Settings and from the account sheet, saves on its last step and closes;
+  a `Modal` is used because the onboarding route is guarded to accounts that aren't onboarded.
+- **Paywall** (`paywall.tsx`) has three states: the trial offer as drawn, with dates from
+  `trialTimeline` ("Today · 14 Nov") and the day 5 copy change; "Choose a plan" after a trial has
+  been used (no trial wording, "Not now" instead of the free path); and "You have full access"
+  during a trial or plan. The guideline 3.1.2 terms sit under the plans. Starting a trial
+  schedules the day 5 local notification (`trial-reminder.ts`). Restore, Terms and Privacy work.
+- **Folders** (`library.tsx`): masthead counted from the library, folders with Roman numerals,
+  open folders listing their papers, "New folder", and "Recently added" with "Show all". A
+  long-press on a folder renames or deletes it; on a paper it moves it (`native-prompts.ts`, the
+  system action sheet and text prompt). Open folders are remembered per account on the phone in
+  `expo-sqlite/kv-store` (`open-folders.ts`), not in synced settings, because `ReadingSettings`
+  has no field for them and core isn't this builder's.
+- **Discover** (`discover.tsx`) reads arXiv's API through `packages/arxiv`. "Under 15 minutes"
+  keeps papers whose comment gives 4 pages or fewer, since `listeningMinutes` makes 6 pages about
+  22 minutes. Listings are cached for ten minutes, because arXiv answered 429 to this Mac during
+  testing. Adding starts an arXiv ingest with `trackJob`, shows a spinner, then a check and "Added
+  to your library"; `plan_limit` opens the paywall. Search replaces the lists with results.
+- **Settings** (`settings.tsx`): every row in the design, then Restore purchase, Your account,
+  Sign out and Delete account (both confirmed), and "Developer tools" in development builds. Theme
+  has a third option, Auto, so the person can return to following the system, as the 13 November
+  decision describes. OpenDyslexic shows "Not available yet" and keeps the current font.
+  "Report a mispronounced word" says it isn't available yet. "Cancel any time" opens
+  `manageUrl()`.
+- **Account sheet** (`account-sheet.tsx`): "Signed in as <email>.", Plan and "See the
+  introduction again".
+- **Dev tools** (`dev-tools.tsx`) restyled with the kit; behaviour unchanged.
+- New files: `section-label.tsx` (the design's `.sect-h`), `initial.tsx`, `reading-fonts.ts`,
+  `reading-sample.tsx` (Welcome's demo card and the Settings preview), `skip-rows.ts`,
+  `plan-status.ts` (`useEntitlement`, `planLine`, `restorePurchases`), `voice-choices.ts` (slot
+  names and accents until `voices-device.ts` answers, and `playVoiceSample`), `status-backdrop.tsx`,
+  `native-prompts.ts`, `open-folders.ts`, `trial-reminder.ts`.
+
+Checked on "Readaloud account-library" (iPhone 17 Pro, iOS 26.5, Metro on 8157), light and dark,
+against `index.html` rendered in Chrome: the new account through all four onboarding steps and the
+paywall to Home; the researcher's Folders, a paper moved by long-press, Settings top to bottom,
+the account sheet and the replayed introduction; the maths account's expired paywall, a Discover
+add refused by the plan, the stub's yearly plan bought, and the same paper added live from
+arXiv; sign-out and sign-in by email and code.
+
+For the merge step and other builders:
+
+- **Kit:** `PageThumbnail`'s `stripe` shadows `width`, so the text columns draw at about a third
+  of their width (Discover's cards show it). Renaming its `width` parameter fixes it.
+  `FolderRow`'s dotted leader doesn't render: iOS draws a dotted border only when all four sides
+  have it. `ContentsRow` and `FolderPaperRow` take no `onLongPress`; `library.tsx` wraps them in a
+  `Pressable` with the row's touches off.
+- **Voices:** onboarding's samples call `backend.voices.sample`, which rejects until the playback
+  builder's `voices-device.ts` exists; the screen shows the error in a toast.
+- **Home** (`home.tsx`) could use `StatusBackdrop` so the list doesn't scroll under the clock.
+- Not built here: the `readaloud://dev/<account>` deep link, which needs a route in `app/`.

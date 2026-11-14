@@ -24,6 +24,7 @@ import { useJobs, useLibraryItems } from "./library.ts";
 import { PageThumbnail } from "./page-thumbnail.tsx";
 import { SectionLabel } from "./section-label.tsx";
 import { trackJob } from "./sync.ts";
+import { StatusBackdrop } from "./status-backdrop.tsx";
 import { Toast, useToast } from "./toast.tsx";
 import { Display } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
@@ -35,8 +36,10 @@ import { usePalette } from "./use-palette.ts";
 
 const FOR_YOU = "For you";
 const CATEGORIES = ["cs.CL", "cs.LG", "stat.ML", "q-bio.NC", "econ.EM"];
-const LISTING_SIZE = 60;
+const LISTING_SIZE = 100;
 const SHORT_CARDS = 6;
+/** Four pages is about 15 minutes at the pace `listeningMinutes` assumes. */
+const SHORT_PAGES = 4;
 const NEW_ROWS = 3;
 const MORE_ROWS = 5;
 const REQUEST = { userAgent: `${BRAND.name}/0.1` };
@@ -82,13 +85,25 @@ function useLibraryCategories(): string[] | null {
     return found !== null && found.ids === ids ? found.categories : null;
 }
 
+// arXiv asks clients to go easy on its API, so each listing is kept for a while.
+const CACHE_MS = 10 * 60_000;
+const listings = new Map<string, { at: number; entries: ArxivEntry[] }>();
+
+async function cachedNewest(key: string): Promise<ArxivEntry[]> {
+    const cached = listings.get(key);
+    if (cached !== undefined && Date.now() - cached.at < CACHE_MS) return cached.entries;
+    const entries = await newestIn(key.split(","), LISTING_SIZE, REQUEST);
+    listings.set(key, { at: Date.now(), entries });
+    return entries;
+}
+
 function useListing(categories: readonly string[] | null, attempt: number): Listing {
     const key = categories?.join(",") ?? null;
     const [state, setState] = useState<{ key: string; listing: Listing } | null>(null);
     useEffect(() => {
         if (key === null) return;
         let live = true;
-        newestIn(key.split(","), LISTING_SIZE, REQUEST).then(
+        cachedNewest(key).then(
             (entries) => {
                 if (live) setState({ key, listing: { status: "ready", entries } });
             },
@@ -129,7 +144,7 @@ export function Discover() {
     const categories = chip === FOR_YOU ? forYou : [chip];
     const listing = useListing(categories, attempt);
     const short = useMemo(
-        () => (listing.status === "ready" ? shortReads(listing.entries) : []),
+        () => (listing.status === "ready" ? shortReads(listing.entries, SHORT_PAGES) : []),
         [listing],
     );
 
@@ -215,11 +230,10 @@ export function Discover() {
         return "add";
     };
 
-    const row = (entry: ArxivEntry, first: boolean) => (
+    const row = (entry: ArxivEntry) => (
         <EntryRow
             key={entry.arxivId}
             entry={entry}
-            first={first}
             state={addState(entry)}
             onAdd={() => {
                 add(entry).catch(() => undefined);
@@ -273,7 +287,7 @@ export function Discover() {
                             onRetry={runSearch}
                         >
                             {search.listing.status === "ready"
-                                ? search.listing.entries.map((entry, i) => row(entry, i === 0))
+                                ? search.listing.entries.map((entry) => row(entry))
                                 : null}
                         </ListingBody>
                     </>
@@ -315,7 +329,7 @@ export function Discover() {
                             onRetry={() => setAttempt(attempt + 1)}
                         >
                             {allShort ? (
-                                short.map((entry, i) => row(entry, i === 0))
+                                short.map((entry) => row(entry))
                             ) : (
                                 <ScrollView
                                     horizontal
@@ -347,7 +361,7 @@ export function Discover() {
                                 : {})}
                         />
                         {listing.status === "ready" ? (
-                            newest.slice(0, newCount).map((entry, i) => row(entry, i === 0))
+                            newest.slice(0, newCount).map((entry) => row(entry))
                         ) : listing.status === "loading" ? null : (
                             <Text style={[styles.note, { color: palette.ink3 }]}>
                                 {listing.message}
@@ -356,6 +370,7 @@ export function Discover() {
                     </>
                 )}
             </ScrollView>
+            <StatusBackdrop />
             <Toast state={toast} bottom={24} />
         </View>
     );
@@ -431,18 +446,16 @@ function AddMark({
 
 function EntryRow({
     entry,
-    first,
     state,
     onAdd,
 }: {
     entry: ArxivEntry;
-    first: boolean;
     state: "added" | "adding" | "add";
     onAdd: () => void;
 }) {
     const palette = usePalette();
     return (
-        <View style={[styles.row, { borderTopColor: palette.line }, first && styles.firstRow]}>
+        <View style={[styles.row, { borderTopColor: palette.line }]}>
             <View style={styles.rowText}>
                 <Text numberOfLines={2} style={[styles.rowTitle, { color: palette.ink }]}>
                     {entry.title}
@@ -526,7 +539,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 22,
         borderTopWidth: 1,
     },
-    firstRow: {},
     rowText: { flex: 1, minWidth: 0 },
     rowTitle: { fontFamily: FONT.serifMedium, fontSize: 16, lineHeight: 21 },
     rowNote: { fontFamily: FONT.sans, fontSize: 12, marginTop: 1 },

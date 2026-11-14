@@ -1,6 +1,6 @@
 import type { ReadingSettings } from "@readaloud/core/library-sync";
 import { isServiceError } from "@readaloud/core/service-error";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,6 +20,7 @@ import { Segmented } from "./segmented.tsx";
 import { deleteAccount, signOut, useSession } from "./session.ts";
 import { updateSettings, useSettings } from "./settings.ts";
 import { SKIP_ROWS } from "./skip-rows.ts";
+import { StatusBackdrop } from "./status-backdrop.tsx";
 import { Toast, useToast } from "./toast.tsx";
 import { Toggle } from "./toggle.tsx";
 import { Display } from "./type.tsx";
@@ -61,13 +62,6 @@ export function Settings() {
     const voices = useVoiceChoices();
     const toast = useToast();
     const [replaying, setReplaying] = useState(false);
-    const { replay } = useLocalSearchParams<{ replay?: string }>();
-    // The account sheet asks for the introduction through a route parameter.
-    const showReplay = replaying || replay === "1";
-    const closeReplay = () => {
-        setReplaying(false);
-        if (replay !== undefined) router.setParams({ replay: undefined });
-    };
     const [busy, setBusy] = useState<"restore" | "out" | "delete" | null>(null);
     const voice = voiceNamed(voices, settings.voiceId);
     const size = readingSize(settings);
@@ -261,7 +255,7 @@ export function Settings() {
                     <OptionRow
                         first
                         title="Equations"
-                        note={`Read in words, such as "softmax of Q K transpose"`}
+                        note="Read in words, such as “softmax of Q K transpose”"
                         leading={<Icon name="sigma" color={palette.ink} size={ICON_SIZE.small} />}
                     />
                     <OptionRow
@@ -373,14 +367,15 @@ export function Settings() {
                     </>
                 ) : null}
             </ScrollView>
+            <StatusBackdrop />
             <Toast state={toast} bottom={24} />
             <Modal
-                visible={showReplay}
+                visible={replaying}
                 animationType="slide"
                 presentationStyle="pageSheet"
-                onRequestClose={closeReplay}
+                onRequestClose={() => setReplaying(false)}
             >
-                <Onboarding replay onClose={closeReplay} />
+                <Onboarding replay onClose={() => setReplaying(false)} />
             </Modal>
         </View>
     );
@@ -396,7 +391,7 @@ const styles = StyleSheet.create({
     stepper: { flexDirection: "row", alignItems: "center" },
     stepGlyph: { fontFamily: FONT.sans, fontSize: 18 },
     sizeValue: {
-        width: 34,
+        width: 40,
         textAlign: "center",
         fontFamily: FONT.sans,
         fontSize: 15,

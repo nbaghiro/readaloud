@@ -24,6 +24,7 @@ import { useOpenFolders } from "./open-folders.ts";
 import { SectionHead } from "./section-head.tsx";
 import { useSession } from "./session.ts";
 import { useSettings } from "./settings.ts";
+import { StatusBackdrop } from "./status-backdrop.tsx";
 import { Toast, useToast } from "./toast.tsx";
 import { Masthead } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
@@ -245,6 +246,7 @@ export function Library() {
                     ) : null}
                 </View>
             </ScrollView>
+            <StatusBackdrop />
             <Toast state={toast} bottom={24} />
         </View>
     );

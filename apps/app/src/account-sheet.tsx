@@ -1,5 +1,7 @@
 import { router } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { Modal, StyleSheet, View } from "react-native";
+import { Onboarding } from "./onboarding.tsx";
 import { OptionRow } from "./option-row.tsx";
 import { planLine, useEntitlement } from "./plan-status.ts";
 import { useSession } from "./session.ts";
@@ -9,6 +11,7 @@ import { SheetPage } from "./sheet-page.tsx";
 export function AccountSheet() {
     const session = useSession();
     const entitlement = useEntitlement();
+    const [replaying, setReplaying] = useState(false);
     const email = session.status === "signedIn" ? session.email : "";
     return (
         <SheetPage title="Your account" subtitle={`Signed in as ${email}.`}>
@@ -26,12 +29,17 @@ export function AccountSheet() {
                 <OptionRow
                     title="See the introduction again"
                     chevron
-                    onPress={() => {
-                        router.back();
-                        router.navigate({ pathname: "/settings", params: { replay: "1" } });
-                    }}
+                    onPress={() => setReplaying(true)}
                 />
             </View>
+            <Modal
+                visible={replaying}
+                animationType="slide"
+                presentationStyle="pageSheet"
+                onRequestClose={() => setReplaying(false)}
+            >
+                <Onboarding replay onClose={() => setReplaying(false)} />
+            </Modal>
         </SheetPage>
     );
 }

@@ -134,7 +134,10 @@ export function Paywall() {
               : FULL_ACCESS;
 
     const STEP_TEXT = {
-        start: { title: "Today", note: "Full access starts. You won't be charged." },
+        start:
+            mode === "trial"
+                ? { title: "Today", note: "Full access starts. You won't be charged." }
+                : { title: "Trial started", note: "Full access. You haven't been charged." },
         reminder: { title: "Reminder", note: "A notification before the trial ends." },
         renewal: { title: "Plan starts", note: "Unless you cancel before then." },
     } as const;
@@ -233,7 +236,11 @@ export function Paywall() {
                         />
                         <Button
                             kind="ghost"
-                            label={`Continue with ${FREE_DOCUMENT_LIMIT} free documents`}
+                            label={
+                                mode === "trial"
+                                    ? `Continue with ${FREE_DOCUMENT_LIMIT} free documents`
+                                    : "Not now"
+                            }
                             onPress={close}
                         />
                     </>
