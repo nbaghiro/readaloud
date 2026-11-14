@@ -53,7 +53,7 @@ export function ReaderDock({
             >
                 <Icon name="chevU" color={palette.ink3} size={ICON_SIZE.small} />
             </Pressable>
-            <SectionStrip cells={cells} />
+            <SectionStrip cells={cells} playing={playing} />
             <View style={styles.controls}>
                 <Pressable
                     accessibilityRole="button"
@@ -64,7 +64,11 @@ export function ReaderDock({
                         { borderColor: palette.line2, opacity: pressed ? 0.6 : 1 },
                     ]}
                 >
-                    <Text style={[styles.speedText, { color: palette.ink }]}>
+                    <Text
+                        numberOfLines={1}
+                        maxFontSizeMultiplier={DOCK_SCALE}
+                        style={[styles.speedText, { color: palette.ink }]}
+                    >
                         {speed.toFixed(2)}×
                     </Text>
                 </Pressable>
@@ -73,6 +77,8 @@ export function ReaderDock({
                 <IconButton icon="next" label="Next sentence" onPress={onNext} />
                 <Text
                     accessibilityLabel={`${remaining.replace("−", "")} left`}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={DOCK_SCALE}
                     style={[styles.remaining, { color: palette.ink2 }]}
                 >
                     {remaining}
@@ -81,6 +87,9 @@ export function ReaderDock({
         </View>
     );
 }
+
+/** The dock's numbers stay on one line at every text size. */
+const DOCK_SCALE = 1.2;
 
 const styles = StyleSheet.create({
     dock: { borderTopWidth: 1, paddingTop: 8, paddingHorizontal: 18 },
@@ -100,7 +109,7 @@ const styles = StyleSheet.create({
     },
     speed: {
         minWidth: 60,
-        height: 34,
+        minHeight: 34,
         borderRadius: 3,
         borderWidth: 1,
         paddingHorizontal: 10,
@@ -109,7 +118,7 @@ const styles = StyleSheet.create({
     },
     speedText: { fontFamily: FONT.sansMedium, fontSize: 13.5, fontVariant: ["tabular-nums"] },
     remaining: {
-        width: 60,
+        minWidth: 60,
         textAlign: "right",
         fontFamily: FONT.sans,
         fontSize: 13,

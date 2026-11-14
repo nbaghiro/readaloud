@@ -6,7 +6,7 @@ import { formatClock } from "@readaloud/core/timing";
 import type { Voice } from "@readaloud/core/voices";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { backend } from "./backend.ts";
 import { IconButton, PlayButton } from "./button.tsx";
@@ -21,7 +21,7 @@ import { Scrubber } from "./scrubber.tsx";
 import { SectionStrip } from "./section-strip.tsx";
 import { useSettings } from "./settings.ts";
 import { TopBar } from "./top-bar.tsx";
-import { Label, SmallCaps } from "./type.tsx";
+import { CHROME_SCALE, Label, SmallCaps } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
 
 const QUOTE_LINES = 4;
@@ -99,6 +99,7 @@ export function Player() {
     const settings = useSettings();
     const position = useReadingPosition();
     const [voice, setVoice] = useState<Voice | null>(null);
+    const { fontScale } = useWindowDimensions();
 
     useEffect(() => {
         let live = true;
@@ -151,10 +152,20 @@ export function Player() {
                 <DoubleRule style={styles.double} />
                 <View style={styles.article}>
                     <View style={styles.articleText}>
-                        <Text style={[styles.kicker, { color: palette.accent }]}>
+                        <Text
+                            numberOfLines={2}
+                            maxFontSizeMultiplier={CHROME_SCALE}
+                            style={[styles.kicker, { color: palette.accent }]}
+                        >
                             {position.section}
                         </Text>
-                        <Text style={[styles.title, { color: palette.ink }]}>{doc.title}</Text>
+                        <Text
+                            numberOfLines={4}
+                            maxFontSizeMultiplier={CHROME_SCALE}
+                            style={[styles.title, { color: palette.ink }]}
+                        >
+                            {doc.title}
+                        </Text>
                         <Text style={[styles.byline, { color: palette.ink2 }]}>
                             {authorLine(doc)}
                         </Text>
@@ -173,15 +184,20 @@ export function Player() {
                         { borderTopColor: palette.rule, borderBottomColor: palette.rule },
                     ]}
                 >
-                    <Text
-                        testID="now-sentence"
-                        numberOfLines={QUOTE_LINES}
-                        adjustsFontSizeToFit
-                        minimumFontScale={0.6}
-                        style={[styles.quoteText, { color: palette.ink }]}
+                    {/* A steady 20 pt quote in a box of fixed height, so the transport stays put;
+                        a sentence longer than the box scrolls inside it. */}
+                    <ScrollView
+                        key={playback.at?.sentenceId ?? "none"}
+                        style={{ height: QUOTE_LINES * 28 * fontScale }}
+                        nestedScrollEnabled
                     >
-                        <NowSentence doc={doc} at={playback.at} size={20} />
-                    </Text>
+                        <Text
+                            testID="now-sentence"
+                            style={[styles.quoteText, { color: palette.ink }]}
+                        >
+                            <NowSentence doc={doc} at={playback.at} size={20} />
+                        </Text>
+                    </ScrollView>
                     <SmallCaps
                         testID="now-place"
                         size={12}
@@ -199,7 +215,7 @@ export function Player() {
                     </SmallCaps>
                 </View>
                 <View style={styles.strip}>
-                    <SectionStrip cells={position.cells} />
+                    <SectionStrip cells={position.cells} playing={playing} />
                 </View>
                 <View style={styles.scrubber}>
                     <Scrubber
@@ -291,8 +307,7 @@ const styles = StyleSheet.create({
         borderTopWidth: 1,
         borderBottomWidth: 1,
     },
-    // A fixed height keeps the transport still while sentences of different lengths go by.
-    quoteText: { fontFamily: FONT.serif, fontSize: 20, lineHeight: 28, height: QUOTE_LINES * 28 },
+    quoteText: { fontFamily: FONT.serif, fontSize: 20, lineHeight: 28 },
     quoteMeta: { marginTop: 8 },
     citation: { fontFamily: FONT.sansMedium, textDecorationLine: "line-through" },
     strip: { marginTop: 16, marginHorizontal: 22 },

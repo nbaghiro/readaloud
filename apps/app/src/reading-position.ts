@@ -38,6 +38,7 @@ export function stripCells(
     return doc.sections.map((section, index) => ({
         id: section.id,
         short: section.short,
+        title: section.title,
         state: !isSectionOn(selection, section.id)
             ? "off"
             : index === currentIndex

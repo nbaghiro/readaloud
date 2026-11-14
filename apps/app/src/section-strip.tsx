@@ -1,3 +1,4 @@
+import { countOf } from "@readaloud/core/number-words";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Rect } from "react-native-svg";
@@ -8,6 +9,8 @@ export type StripCell = {
     id: string;
     /** "Abs", "1", "A". */
     short: string;
+    /** "Empirical Evaluation", for VoiceOver. */
+    title: string;
     state: "done" | "current" | "todo" | "off";
 };
 
@@ -15,10 +18,16 @@ export type StripCell = {
  * One cell per section: done and current cells in ink blue, skipped cells hatched, with the
  * section numbers under them and the current one marked.
  */
-export function SectionStrip({ cells }: { cells: readonly StripCell[] }) {
+export function SectionStrip({
+    cells,
+    playing,
+}: {
+    cells: readonly StripCell[];
+    playing: boolean;
+}) {
     const palette = usePalette();
     return (
-        <View>
+        <View accessible accessibilityLabel={stripLabel(cells, playing)}>
             <View style={styles.row}>
                 {cells.map((cell) =>
                     cell.state === "off" ? (
@@ -44,6 +53,7 @@ export function SectionStrip({ cells }: { cells: readonly StripCell[] }) {
                         <Text
                             key={cell.id}
                             numberOfLines={1}
+                            maxFontSizeMultiplier={1}
                             style={[
                                 styles.label,
                                 on && styles.labelOn,
@@ -57,6 +67,21 @@ export function SectionStrip({ cells }: { cells: readonly StripCell[] }) {
             </View>
         </View>
     );
+}
+
+/** "Sections: 4 of 13, Empirical Evaluation, playing; 1 section skipped". */
+function stripLabel(cells: readonly StripCell[], playing: boolean): string {
+    const on = cells.filter((cell) => cell.state !== "off");
+    const index = on.findIndex((cell) => cell.state === "current");
+    const current = on[index];
+    const skipped = cells.length - on.length;
+    const parts = [
+        current === undefined
+            ? `Sections: ${countOf(on.length, "section")}`
+            : `Sections: ${index + 1} of ${on.length}, ${current.title}, ${playing ? "playing" : "paused"}`,
+    ];
+    if (skipped > 0) parts.push(`${countOf(skipped, "section")} skipped`);
+    return parts.join("; ");
 }
 
 function Hatched({ color }: { color: string }) {
