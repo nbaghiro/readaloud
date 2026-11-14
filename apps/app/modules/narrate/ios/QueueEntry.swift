@@ -8,6 +8,9 @@ final class QueueEntry {
     let file: AVAudioFile
     let utterances: [UtteranceTime]
     let durationMs: Int
+    /// Estimated time in the section before this item, and the section's length, at 1x.
+    let sectionOffsetMs: Int
+    let sectionMs: Int
     var skip: Set<String>
 
     var sampleRate: Double { file.processingFormat.sampleRate }
@@ -16,11 +19,11 @@ final class QueueEntry {
         ItemPlan(utterances: utterances, durationMs: durationMs, skip: skip)
     }
 
-    init(key: String, sectionId: String, title: String, audioFile: String, timingsFile: String, skip: [String]) throws {
+    init(
+        key: String, sectionId: String, title: String, audioFile: String, utterances: [UtteranceTime],
+        skip: [String], sectionOffsetMs: Int, sectionMs: Int
+    ) throws {
         guard FileManager.default.fileExists(atPath: audioFile),
-            let data = FileManager.default.contents(atPath: timingsFile)
-        else { throw NarrateFailure.missingAudio }
-        guard let utterances = try? JSONDecoder().decode([UtteranceTime].self, from: data),
             let file = try? AVAudioFile(forReading: URL(fileURLWithPath: audioFile))
         else { throw NarrateFailure.missingAudio }
         guard file.processingFormat == AudioSink.format else {
@@ -32,6 +35,8 @@ final class QueueEntry {
         self.file = file
         self.utterances = utterances
         self.durationMs = Timings.ms(frames: file.length, sampleRate: file.processingFormat.sampleRate)
+        self.sectionOffsetMs = sectionOffsetMs
+        self.sectionMs = sectionMs
         self.skip = Set(skip)
     }
 

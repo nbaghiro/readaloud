@@ -145,28 +145,31 @@ enum Timeline {
     }
 
     /// Time into the section and its length, counting only what plays, for Now Playing.
+    /// `offsetMs` is the time in the section before the run's first queued item and `sectionMs`
+    /// the section's estimated length, so the clock covers parts that aren't queued.
     static func sectionClock(
-        _ plans: [ItemPlan], sections: [String], item: Int, ms: Int
+        _ plans: [ItemPlan], sections: [String], item: Int, ms: Int, offsetMs: Int = 0,
+        sectionMs: Int = 0
     ) -> (elapsedMs: Int, durationMs: Int) {
         let run = sectionRun(sections, item: item)
-        var elapsed = 0
-        var duration = 0
+        var elapsed = offsetMs
+        var duration = offsetMs
         for index in run {
             let total = playedMs(plans[index], before: Int.max)
             duration += total
             if index < item { elapsed += total }
             if index == item { elapsed += playedMs(plans[index], before: ms) }
         }
-        return (elapsed, duration)
+        return (elapsed, max(duration, sectionMs))
     }
 
-    /// Where a time into the section falls: an item and a moment in it. Past the end, the end of
-    /// the section's last item.
+    /// Where a time into the section falls: an item and a moment in it. Before the queued audio,
+    /// the start of the run's first item; past it, the end of the run's last item.
     static func sectionPosition(
-        _ plans: [ItemPlan], sections: [String], item: Int, elapsedMs: Int
+        _ plans: [ItemPlan], sections: [String], item: Int, elapsedMs: Int, offsetMs: Int = 0
     ) -> (item: Int, ms: Int) {
         let run = sectionRun(sections, item: item)
-        var left = max(elapsedMs, 0)
+        var left = max(elapsedMs - offsetMs, 0)
         for index in run {
             if let ms = ms(plans[index], afterPlayed: left) { return (index, ms) }
             left -= playedMs(plans[index], before: Int.max)

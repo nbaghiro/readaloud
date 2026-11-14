@@ -62,6 +62,17 @@ enum TimelineTests {
         let back = Timeline.sectionPosition(parts, sections: sections, item: 1, elapsedMs: 6000)
         expect(back.item, 1, "a seek lands in the later part")
         expect(back.ms, 1000, "at the same moment")
+        let whole = Timeline.sectionClock(
+            parts, sections: sections, item: 1, ms: 1000, offsetMs: 30000, sectionMs: 90000)
+        expect(whole.elapsedMs, 36000, "elapsed counts the section before the queued parts")
+        expect(whole.durationMs, 90000, "duration is the section's estimated length")
+        let into = Timeline.sectionPosition(
+            parts, sections: sections, item: 1, elapsedMs: 36000, offsetMs: 30000)
+        expect(into.item, 1, "a seek with an offset lands in the later part")
+        expect(into.ms, 1000, "at the same moment, offset removed")
+        let early = Timeline.sectionPosition(
+            parts, sections: sections, item: 1, elapsedMs: 1000, offsetMs: 30000)
+        expect(early.item, 0, "a seek before the queued audio lands on its start")
 
         let plans = [first, second]
         func step(_ item: Int, _ u: Int, _ elapsed: Int, _ unit: StepUnit, _ delta: Int) -> Cursor? {

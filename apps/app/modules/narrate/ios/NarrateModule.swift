@@ -14,13 +14,29 @@ struct RenderOptionsRecord: Record {
     @Field var utterances: [UtteranceRecord] = []
 }
 
+struct WordTimingRecord: Record {
+    @Field var startMs: Double = 0
+    @Field var endMs: Double = 0
+    @Field var start: Double = 0
+    @Field var length: Double = 0
+}
+
+struct UtteranceTimingRecord: Record {
+    @Field var id: String = ""
+    @Field var startMs: Double = 0
+    @Field var endMs: Double = 0
+    @Field var words: [WordTimingRecord] = []
+}
+
 struct QueueItemRecord: Record {
     @Field var key: String = ""
     @Field var sectionId: String = ""
     @Field var audioFile: String = ""
-    @Field var timingsFile: String = ""
+    @Field var utterances: [UtteranceTimingRecord] = []
     @Field var skip: [String] = []
     @Field var title: String = ""
+    @Field var sectionOffsetMs: Double = 0
+    @Field var sectionMs: Double = 0
 }
 
 struct NowPlayingRecord: Record {
@@ -165,9 +181,19 @@ public class NarrateModule: Module {
     }
 
     private static func entry(_ item: QueueItemRecord) throws -> QueueEntry {
-        try QueueEntry(
+        let utterances = item.utterances.map { utterance in
+            UtteranceTime(
+                id: utterance.id, startMs: Int(utterance.startMs), endMs: Int(utterance.endMs),
+                words: utterance.words.map {
+                    WordTime(
+                        startMs: Int($0.startMs), endMs: Int($0.endMs), start: Int($0.start),
+                        length: Int($0.length))
+                })
+        }
+        return try QueueEntry(
             key: item.key, sectionId: item.sectionId, title: item.title,
-            audioFile: path(item.audioFile), timingsFile: path(item.timingsFile), skip: item.skip)
+            audioFile: path(item.audioFile), utterances: utterances, skip: item.skip,
+            sectionOffsetMs: Int(item.sectionOffsetMs), sectionMs: Int(item.sectionMs))
     }
 
     private static func meta(_ record: NowPlayingRecord) -> NowPlayingMeta {

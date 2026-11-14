@@ -359,8 +359,9 @@ toMarkerCallback:)`. Buffers are converted to 22.05 kHz mono and appended to one
   utterance. A cancelled or failed render deletes its folder.
 - **Playback.** `AVAudioEngine` with an `AVAudioPlayerNode` into an `AVAudioUnitTimePitch`, so the
   rate goes from 0.5 to 4 with the pitch kept and changes apply without a gap. Each queue item is
-  scheduled as segments that leave out the time ranges of its `skip` utterances. The module reads
-  each item's `timings.json` and emits `utterance` and `word` as playback crosses their start
+  scheduled as segments that leave out the time ranges of its `skip` utterances. Each queue item
+  carries its `utterances` (the `NarrationAudio.utterances` the narration service returned), so
+  the player never reads a timings file and a cloud voice plays the same way. The module emits `utterance` and `word` as playback crosses their start
   times (from the player node's sample time), and `progress` about four times a second.
 - **Queue.** Items play in order across sections; `append` adds items while playing, so JavaScript
   can render the next section while the current one plays. `step("sentence", ±1)` and
@@ -374,7 +375,12 @@ toMarkerCallback:)`. Buffers are converted to 22.05 kHz mono and appended to one
   the rate. `MPRemoteCommandCenter`: play, pause, toggle, next track (next sentence), previous track
   (previous sentence), change playback position (seek within the current item) and change playback
   rate (0.75, 1, 1.25, 1.5, 2, 3). Headphone double and triple presses arrive as next and previous
-  track. Each command is carried out natively and then reported as a `remote` event.
+  track. Each command is carried out natively and then reported as a `remote` event. A play
+  after the queue has played to its end isn't carried out: it's reported with `atEnd: true`, and
+  JavaScript either waits for the next part or starts the paper over. Now Playing's elapsed time
+  and duration cover the whole section, from each item's `sectionOffsetMs` and `sectionMs`
+  (estimated from word counts), though only a few parts are queued at a time; a lock screen scrub
+  lands inside the queued audio.
 - **Interruptions.** On an interruption that begins (a call, Siri, another app's audio), playback
   pauses with reason `interruption`. When it ends with `shouldResume`, playback resumes; otherwise
   it stays paused. A media services reset rebuilds the engine and reloads the queue at the current

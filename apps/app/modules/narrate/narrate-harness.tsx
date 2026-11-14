@@ -238,9 +238,11 @@ export function NarrateHarness() {
             key: result.key,
             sectionId: SAMPLE[index]?.id ?? "",
             audioFile: result.audioFile,
-            timingsFile: result.timingsFile,
+            utterances: result.utterances,
             skip: skipCaptions ? CAPTIONS : [],
             title: SAMPLE[index]?.title ?? "",
+            sectionOffsetMs: 0,
+            sectionMs: result.durationMs,
         });
         try {
             await Narrate.load({

@@ -50,11 +50,18 @@ export type QueueItem = {
     key: string;
     sectionId: string;
     audioFile: string;
-    timingsFile: string;
+    /** The sentence and word timings that came with the audio. */
+    utterances: UtteranceTiming[];
     /** Utterance ids to play past: captions, footnotes and references while they're skipped. */
     skip: string[];
     /** The section's title, for Now Playing ("2 Method"). */
     title: string;
+    /**
+     * The estimated time at 1x in the section before this item, and the section's estimated
+     * length, so Now Playing shows the whole section while only some of it is queued.
+     */
+    sectionOffsetMs: number;
+    sectionMs: number;
 };
 
 export type NowPlaying = {
@@ -101,8 +108,12 @@ export type NarrateEvents = {
     /** About four times a second while playing, in the current item's timeline. */
     progress: (event: { key: string; positionMs: number; durationMs: number }) => void;
     itemChange: (event: { key: string; sectionId: string }) => void;
-    /** A lock screen, Control Center or headphone command the module has already carried out. */
-    remote: (event: { command: RemoteCommand; value?: number }) => void;
+    /**
+     * A lock screen, Control Center or headphone command the module has already carried out.
+     * `atEnd` is set on a play the module didn't carry out because the queue had played to its
+     * end: the app starts over, or plays the next part once it's appended.
+     */
+    remote: (event: { command: RemoteCommand; value?: number; atEnd?: boolean }) => void;
     interruption: (event: { phase: "began" | "ended"; willResume: boolean }) => void;
     route: (event: {
         reason: "newDevice" | "oldDeviceUnavailable" | "other";

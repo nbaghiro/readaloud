@@ -150,10 +150,9 @@ final class Player {
     func play(reason: String) throws {
         guard !queue.isEmpty else { throw NarrateFailure.nothingLoaded }
         if state == .playing { return }
-        if anchor.item >= queue.count {
-            anchor = normalised(Position(item: 0, frame: 0))
-            guard anchor.item < queue.count else { throw NarrateFailure.nothingLoaded }
-        }
+        // Played to the end: the app decides whether to start over or wait for the next part.
+        anchor = normalised(anchor)
+        guard anchor.item < queue.count else { throw NarrateFailure.nothingLoaded }
         sampleNode.stop()
         try activateSession()
         do {
@@ -272,6 +271,7 @@ final class Player {
     private func restart(at position: Position) {
         halt()
         anchor = position
+        lastKnown = position
         guard position.item < queue.count else { return }
         schedule(items: position.item..<queue.count, startFrame: position.frame)
         node.play()
@@ -347,12 +347,15 @@ final class Player {
         updateNowPlaying()
     }
 
+    /// Where playback is. Once the engine has stopped (iOS stops it before it posts an
+    /// interruption), the node has no render time, so it's the last place the ticker saw.
     private func position() -> Position {
-        guard state == .playing, let renderTime = node.lastRenderTime,
+        let fallback = state == .playing ? lastKnown : anchor
+        guard state == .playing, engine.isRunning, let renderTime = node.lastRenderTime,
             let playerTime = node.playerTime(forNodeTime: renderTime), playerTime.sampleTime >= 0
-        else { return anchor }
+        else { return fallback }
         let frame = playerTime.sampleTime
-        guard let segment = scheduled.last(where: { $0.playerStart <= frame }) else { return anchor }
+        guard let segment = scheduled.last(where: { $0.playerStart <= frame }) else { return fallback }
         let local = frame - segment.playerStart
         if local < segment.count {
             return Position(item: segment.item, frame: segment.fileStart + local)
@@ -440,8 +443,11 @@ final class Player {
         let item = min(at.item, queue.count - 1)
         let entry = queue[item]
         let ms = at.item < queue.count ? entry.ms(frame: at.frame) : entry.durationMs
+        let sections = queue.map(\.sectionId)
+        let first = queue[Timeline.sectionRun(sections, item: item).lowerBound]
         let clock = Timeline.sectionClock(
-            queue.map(\.plan), sections: queue.map(\.sectionId), item: item, ms: ms)
+            queue.map(\.plan), sections: sections, item: item, ms: ms,
+            offsetMs: first.sectionOffsetMs, sectionMs: first.sectionMs)
         nowPlaying.update(
             meta: meta, section: entry.title, elapsedMs: clock.elapsedMs,
             durationMs: clock.durationMs, rate: rate, playing: state == .playing)
@@ -452,7 +458,8 @@ final class Player {
     private func remote(_ action: RemoteAction) -> Bool {
         guard !queue.isEmpty else { return false }
         var value: Double?
-        let command: String
+        var command = ""
+        var atEnd = false
         do {
             switch action {
             case .play:
@@ -460,7 +467,8 @@ final class Player {
                 try play(reason: "remote")
             case .pause:
                 command = "pause"
-                pause(reason: "remote")
+                // Waiting at the end for the next part: the app hears not to play it.
+                if state == .ended { setState(.paused, reason: "remote") } else { pause(reason: "remote") }
             case .toggle:
                 command = "toggle"
                 if state == .playing { pause(reason: "remote") } else { try play(reason: "remote") }
@@ -474,9 +482,11 @@ final class Player {
                 command = "seek"
                 value = seconds
                 let item = min(position().item, queue.count - 1)
+                let sections = queue.map(\.sectionId)
+                let first = queue[Timeline.sectionRun(sections, item: item).lowerBound]
                 let target = Timeline.sectionPosition(
-                    queue.map(\.plan), sections: queue.map(\.sectionId), item: item,
-                    elapsedMs: Int(seconds * 1000))
+                    queue.map(\.plan), sections: sections, item: item,
+                    elapsedMs: Int(seconds * 1000), offsetMs: first.sectionOffsetMs)
                 let entry = queue[target.item]
                 go(to: normalised(Position(item: target.item, frame: entry.frame(ms: target.ms))))
             case .rate(let next):
@@ -484,12 +494,15 @@ final class Player {
                 value = Double(next)
                 setRate(Double(next))
             }
+        } catch let failure as NarrateFailure where failure == .nothingLoaded {
+            atEnd = true
         } catch {
             emit("error", ["message": (error as? NarrateFailure)?.message ?? NarrateFailure.playbackFailed.message])
             return false
         }
         var body: [String: Any] = ["command": command]
         if let value { body["value"] = value }
+        if atEnd { body["atEnd"] = true }
         emit("remote", body)
         return true
     }
@@ -564,6 +577,8 @@ final class Player {
             if resume {
                 do {
                     try play(reason: "interruption")
+                } catch let failure as NarrateFailure where failure == .nothingLoaded {
+                    // Interrupted at the end of the queue; there's nothing to resume.
                 } catch {
                     emit("error", ["message": NarrateFailure.audioBusy.message])
                 }
