@@ -161,8 +161,8 @@ export function AddLink() {
                 <Display>{file ? "Upload a file" : "Paste a link"}</Display>
                 <Text style={[styles.intro, { color: palette.ink2 }]}>
                     {file
-                        ? "Choose a PDF, Word document or EPUB. Scanned PDFs work too; the text is read from the page images."
-                        : "An arXiv or DOI link, a web article, or a direct link to a PDF. Pages behind a login may not open; upload the file instead."}
+                        ? "Reading PDFs, Word documents and EPUBs is coming. For now, paste the paper's arXiv link or its text."
+                        : "An arXiv link or ID. DOIs, web articles and PDF links can't be added in this version yet; you can paste an article's text instead."}
                 </Text>
                 {file ? (
                     note

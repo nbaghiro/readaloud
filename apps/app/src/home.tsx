@@ -24,7 +24,7 @@ const SOURCES: { icon: IconName; title: string; note: string; href: Href }[] = [
     {
         icon: "upload",
         title: "Upload",
-        note: "PDF, Word, EPUB",
+        note: "not in this version yet",
         href: { pathname: "/link", params: { mode: "file" } },
     },
     { icon: "scan", title: "Scan pages", note: "with the camera", href: "/scan" },

@@ -32,8 +32,7 @@ const RENEWAL_TERMS =
     "The plan renews automatically at the price shown until you cancel. Cancel at least a day before it renews in your App Store account settings.";
 const TRIAL_TERMS = `After the free trial, the plan renews automatically at the price shown until you cancel. Cancel at least a day before it renews in your App Store account settings.`;
 
-const FULL_ACCESS =
-    "Unlimited documents, every voice, speeds up to 4×, scanning and offline listening.";
+const FULL_ACCESS = "Unlimited documents, every voice, speeds up to 4× and offline listening.";
 
 /**
  * "trial" offers the free trial; "plans" is a first visit when the chosen plan has no trial for
@@ -146,7 +145,7 @@ export function Paywall() {
         mode === "subscribed"
             ? `${planLine(entitlement)}. ${FULL_ACCESS}`
             : mode === "buy"
-              ? `Your free trial has ended. Papers already in your library stay open. A plan adds unlimited documents, every voice, speeds up to 4× and scanning.`
+              ? `Your free trial has ended. Papers already in your library stay open. A plan adds unlimited documents, every voice and speeds up to 4×.`
               : FULL_ACCESS;
 
     const STEP_TEXT = {

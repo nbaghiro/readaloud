@@ -134,8 +134,8 @@ export function Onboarding({
                     <>
                         <Heading>Listen to the papers you need to read</Heading>
                         <Lead>
-                            Add a PDF, a link or photos of printed pages. A natural voice reads it
-                            while the sentence it&apos;s on stays marked in the text.
+                            Add a paper by its arXiv link, or paste its text. A natural voice reads
+                            it while the sentence it&apos;s on stays marked in the text.
                         </Lead>
                         <View
                             style={[
