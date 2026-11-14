@@ -20,7 +20,7 @@ enum RemoteAction {
 /// The lock screen, Control Center and headphone controls. Next and previous track move by a
 /// sentence, which is also what a headphone double and triple press send.
 final class NowPlaying {
-    static let rates: [Float] = [0.75, 1, 1.25, 1.5, 2, 3]
+    static let rates: [Float] = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4]
 
     var handler: ((RemoteAction) -> Bool)?
 

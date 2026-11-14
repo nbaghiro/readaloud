@@ -48,6 +48,21 @@ enum TimelineTests {
         expect(Timeline.firstPlayed(first, fromMs: 2000), 2000, "a played moment stays")
         expect(Timeline.firstPlayed(first, fromMs: 6300), nil, "past the end")
 
+        expect(Timeline.playedMs(first, before: 4000), 3250, "a skip doesn't count")
+        expect(Timeline.playedMs(first, before: 5000), 3750, "after a skip")
+        expect(Timeline.ms(first, afterPlayed: 3750), 5000, "back from played time")
+        expect(Timeline.ms(first, afterPlayed: 5000), nil, "past the played end")
+
+        let sections = ["S1", "S1", "S2"]
+        let parts = [first, first, second]
+        expect(Timeline.sectionRun(sections, item: 1), 0..<2, "a section's parts")
+        let clock = Timeline.sectionClock(parts, sections: sections, item: 1, ms: 1000)
+        expect(clock.elapsedMs, 6000, "elapsed counts the earlier part")
+        expect(clock.durationMs, 10000, "duration spans the parts")
+        let back = Timeline.sectionPosition(parts, sections: sections, item: 1, elapsedMs: 6000)
+        expect(back.item, 1, "a seek lands in the later part")
+        expect(back.ms, 1000, "at the same moment")
+
         let plans = [first, second]
         func step(_ item: Int, _ u: Int, _ elapsed: Int, _ unit: StepUnit, _ delta: Int) -> Cursor? {
             Timeline.step(plans, from: Cursor(item: item, utterance: u), elapsedMs: elapsed,

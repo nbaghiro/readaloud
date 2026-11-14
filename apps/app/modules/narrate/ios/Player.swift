@@ -1,4 +1,5 @@
 import AVFoundation
+import UIKit
 
 /// What `getStatus` returns, readable from the JavaScript thread while the player runs on main.
 final class StatusBox {
@@ -54,6 +55,8 @@ final class Player {
     private var lastProgressAt: CFTimeInterval = 0
     private var reported: (item: Int, utterance: Int?, word: Int?)?
     private var resumeAfterInterruption = false
+    /// With nothing on screen, the ticker slows down and reports sentences only.
+    private var inBackground = false
     private var observers: [NSObjectProtocol] = []
 
     private let statusBox: StatusBox
@@ -337,6 +340,9 @@ final class Player {
             if state == .ended { setState(.paused, reason: "user") }
         }
         lastKnown = target
+        // Always report the sentence after a move, even when it's the one already playing, so
+        // the app hears that a step back restarted it.
+        reported = reported.map { ($0.item, nil, nil) }
         report(target)
         updateNowPlaying()
     }
@@ -358,7 +364,9 @@ final class Player {
 
     private func startTicker() {
         stopTicker()
-        let timer = Timer(timeInterval: 0.04, repeats: true) { [weak self] _ in self?.tick() }
+        let timer = Timer(timeInterval: inBackground ? 0.25 : 0.04, repeats: true) { [weak self] _ in
+            self?.tick()
+        }
         RunLoop.main.add(timer, forMode: .common)
         ticker = timer
     }
@@ -373,7 +381,7 @@ final class Player {
         lastKnown = at
         report(at)
         let now = CACurrentMediaTime()
-        if now - lastProgressAt >= 0.25, at.item < queue.count {
+        if !inBackground, now - lastProgressAt >= 0.25, at.item < queue.count {
             lastProgressAt = now
             let entry = queue[at.item]
             emit("progress", ["key": entry.key, "positionMs": entry.ms(frame: at.frame), "durationMs": entry.durationMs])
@@ -399,7 +407,7 @@ final class Player {
         if previous?.item != at.item || previous?.utterance != utterance {
             emit("utterance", ["key": entry.key, "sectionId": entry.sectionId, "utteranceId": id])
         }
-        if let word, previous?.item != at.item || previous?.utterance != utterance || previous?.word != word {
+        if !inBackground, let word, previous?.item != at.item || previous?.utterance != utterance || previous?.word != word {
             emit("word", ["key": entry.key, "utteranceId": id, "wordIndex": word])
         }
     }
@@ -431,10 +439,12 @@ final class Player {
         let at = state == .playing ? lastKnown : anchor
         let item = min(at.item, queue.count - 1)
         let entry = queue[item]
-        let elapsed = at.item < queue.count ? entry.ms(frame: at.frame) : entry.durationMs
+        let ms = at.item < queue.count ? entry.ms(frame: at.frame) : entry.durationMs
+        let clock = Timeline.sectionClock(
+            queue.map(\.plan), sections: queue.map(\.sectionId), item: item, ms: ms)
         nowPlaying.update(
-            meta: meta, section: entry.title, elapsedMs: elapsed, durationMs: entry.durationMs,
-            rate: rate, playing: state == .playing)
+            meta: meta, section: entry.title, elapsedMs: clock.elapsedMs,
+            durationMs: clock.durationMs, rate: rate, playing: state == .playing)
     }
 
     // MARK: Remote commands
@@ -464,8 +474,11 @@ final class Player {
                 command = "seek"
                 value = seconds
                 let item = min(position().item, queue.count - 1)
-                let entry = queue[item]
-                go(to: normalised(Position(item: item, frame: entry.frame(ms: Int(seconds * 1000)))))
+                let target = Timeline.sectionPosition(
+                    queue.map(\.plan), sections: queue.map(\.sectionId), item: item,
+                    elapsedMs: Int(seconds * 1000))
+                let entry = queue[target.item]
+                go(to: normalised(Position(item: target.item, frame: entry.frame(ms: target.ms))))
             case .rate(let next):
                 command = "rate"
                 value = Double(next)
@@ -508,12 +521,29 @@ final class Player {
                 queue: .main
             ) { [weak self] _ in self?.rebuild() },
             center.addObserver(
+                forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+            ) { [weak self] _ in self?.setBackground(true) },
+            center.addObserver(
+                forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main
+            ) { [weak self] _ in self?.setBackground(false) },
+            center.addObserver(
                 forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main
             ) { [weak self] note in
                 guard let self, note.object as? AVAudioEngine === self.engine else { return }
                 self.configurationChanged()
             },
         ]
+    }
+
+    private func setBackground(_ value: Bool) {
+        guard inBackground != value else { return }
+        inBackground = value
+        if state == .playing { startTicker() }
+        if !value {
+            // Words weren't reported while away; send the current one again.
+            reported = reported.map { ($0.item, $0.utterance, nil) }
+            report(state == .playing ? position() : anchor)
+        }
     }
 
     private func interrupted(_ note: Notification) {

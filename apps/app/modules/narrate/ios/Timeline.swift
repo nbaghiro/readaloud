@@ -119,6 +119,62 @@ enum Timeline {
         }
     }
 
+    /// Milliseconds that play before `ms` in an item.
+    static func playedMs(_ plan: ItemPlan, before ms: Int) -> Int {
+        playedRanges(plan).reduce(0) { $0 + max(0, min($1.upperBound, ms) - $1.lowerBound) }
+    }
+
+    /// The moment in an item once `played` milliseconds of it have played, or nil past its end.
+    static func ms(_ plan: ItemPlan, afterPlayed played: Int) -> Int? {
+        var left = max(played, 0)
+        for range in playedRanges(plan) {
+            if left < range.count { return range.lowerBound + left }
+            left -= range.count
+        }
+        return nil
+    }
+
+    /// The queued items around `item` that belong to its section, which is split into parts.
+    static func sectionRun(_ sections: [String], item: Int) -> Range<Int> {
+        guard sections.indices.contains(item) else { return item..<item }
+        var lower = item
+        while lower > 0, sections[lower - 1] == sections[item] { lower -= 1 }
+        var upper = item + 1
+        while upper < sections.count, sections[upper] == sections[item] { upper += 1 }
+        return lower..<upper
+    }
+
+    /// Time into the section and its length, counting only what plays, for Now Playing.
+    static func sectionClock(
+        _ plans: [ItemPlan], sections: [String], item: Int, ms: Int
+    ) -> (elapsedMs: Int, durationMs: Int) {
+        let run = sectionRun(sections, item: item)
+        var elapsed = 0
+        var duration = 0
+        for index in run {
+            let total = playedMs(plans[index], before: Int.max)
+            duration += total
+            if index < item { elapsed += total }
+            if index == item { elapsed += playedMs(plans[index], before: ms) }
+        }
+        return (elapsed, duration)
+    }
+
+    /// Where a time into the section falls: an item and a moment in it. Past the end, the end of
+    /// the section's last item.
+    static func sectionPosition(
+        _ plans: [ItemPlan], sections: [String], item: Int, elapsedMs: Int
+    ) -> (item: Int, ms: Int) {
+        let run = sectionRun(sections, item: item)
+        var left = max(elapsedMs, 0)
+        for index in run {
+            if let ms = ms(plans[index], afterPlayed: left) { return (index, ms) }
+            left -= playedMs(plans[index], before: Int.max)
+        }
+        let last = max(run.upperBound - 1, 0)
+        return (last, plans.indices.contains(last) ? plans[last].durationMs : 0)
+    }
+
     private static func sectionStarts(_ all: [Cursor]) -> [Int] {
         all.indices.filter { $0 == 0 || all[$0].item != all[$0 - 1].item }
     }

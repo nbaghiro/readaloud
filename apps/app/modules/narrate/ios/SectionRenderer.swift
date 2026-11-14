@@ -75,11 +75,14 @@ final class SectionRenderer {
             }
         }
 
+        // Each job writes into its own folder and moves it into place when it's done, so a job
+        // that's cancelled or fails never touches another job's files for the same key.
         let fileManager = FileManager.default
+        let work = request.directory.deletingLastPathComponent().appendingPathComponent(
+            ".\(request.directory.lastPathComponent).\(UUID().uuidString)")
         do {
-            try? fileManager.removeItem(at: request.directory)
-            try fileManager.createDirectory(at: request.directory, withIntermediateDirectories: true)
-            let partialAudio = request.directory.appendingPathComponent("audio.partial.m4a")
+            try fileManager.createDirectory(at: work, withIntermediateDirectories: true)
+            let partialAudio = work.appendingPathComponent("audio.m4a")
             let sink = try AudioSink(url: partialAudio)
             var utterances: [UtteranceTime] = []
             for (index, line) in request.lines.enumerated() {
@@ -103,15 +106,18 @@ final class SectionRenderer {
             if job.isCancelled { throw NarrateFailure.cancelled }
             sink.close()
             let durationMs = Timings.ms(frames: sink.framesWritten, sampleRate: AudioSink.sampleRate)
-            try fileManager.moveItem(at: partialAudio, to: audio)
-            let partialTimings = request.directory.appendingPathComponent("timings.partial.json")
-            try JSONEncoder().encode(utterances).write(to: partialTimings)
-            try fileManager.moveItem(at: partialTimings, to: timings)
+            try JSONEncoder().encode(utterances).write(
+                to: work.appendingPathComponent("timings.json"))
+            try lock.withLock {
+                if job.isCancelled { throw NarrateFailure.cancelled }
+                try? fileManager.removeItem(at: request.directory)
+                try fileManager.moveItem(at: work, to: request.directory)
+            }
             return RenderResult(
                 key: request.key, audioFile: audio, timingsFile: timings, durationMs: durationMs,
                 utterances: utterances)
         } catch {
-            try? fileManager.removeItem(at: request.directory)
+            try? fileManager.removeItem(at: work)
             if job.isCancelled { throw NarrateFailure.cancelled }
             if let failure = error as? NarrateFailure { throw failure }
             if Self.isOutOfSpace(error) { throw NarrateFailure.lowSpace }
