@@ -210,13 +210,16 @@ export function SignIn() {
                     ) : null}
                 </View>
 
-                {demoSignIn !== null ? (
+                {__DEV__ && demoSignIn !== null ? (
                     <Text style={[styles.devNote, { color: palette.ink3 }]}>
                         Development build: the code is {demoSignIn.code}.
                     </Text>
                 ) : null}
 
-                {demoSignIn !== null && demoFixtures !== null && step.kind === "email" ? (
+                {__DEV__ &&
+                demoSignIn !== null &&
+                demoFixtures !== null &&
+                step.kind === "email" ? (
                     <>
                         <SectionLabel title="Demo accounts" />
                         <Group>

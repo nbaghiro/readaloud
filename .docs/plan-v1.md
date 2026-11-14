@@ -584,7 +584,10 @@ naming the project, as arXiv asks. It fails with a clear message when a tool is 
 **Never in a release bundle.** Only `src/demo-fixtures.ts` imports `fixtures/demo/index.ts`, inside
 `if (__DEV__)`, which Metro removes from production bundles along with the require. Check it with
 `npx expo export --platform ios` (production is the default; SDK 58 has no `--no-dev`) and a
-search of the output for a fixture title; it's in "Checks" below.
+search of the output for a fixture title; it's in "Checks" below. The same goes for the
+development screens: each `app/dev*` route requires its screen inside `if (__DEV__)`, and the
+sign-in screen's demo picker and code note sit behind `__DEV__`. `apps/app/release-check.sh` runs
+the export and fails on fixture titles or development screen strings; `pnpm check` runs it.
 
 ## Screens and routes
 

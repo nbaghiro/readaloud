@@ -7,8 +7,9 @@
         "start": "expo start --port 8153",
         "ios": "expo run:ios --port 8153 --device \"Readaloud iPhone 17 Pro\"",
         "typecheck": "tsc",
-        "test": "node --test modules/narrate/*.test.ts && sh modules/narrate/ios/test.sh",
-        "flows": "sh flows/run.sh"
+        "test": "node --test modules/narrate/*.test.ts && sh modules/narrate/ios/test.sh && sh release-check.sh",
+        "flows": "sh flows/run.sh",
+        "release-check": "sh release-check.sh"
     },
     "dependencies": {
         "@expo/metro-runtime": "~58.0.15",

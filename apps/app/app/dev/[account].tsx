@@ -1,1 +1,10 @@
-export { DevLink as default } from "@/dev-links.tsx";
+import type { ComponentType } from "react";
+
+// Development builds only: Metro drops the require, and the screen, from a release bundle.
+let Screen: ComponentType = () => null;
+if (__DEV__) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- dev-only, see above
+    Screen = (require("@/dev-links.tsx") as Record<"DevLink", ComponentType>).DevLink;
+}
+
+export default Screen;
