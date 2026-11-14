@@ -9,6 +9,8 @@ export type NarrationUtterance = {
     id: string;
     /** Exactly what's spoken, from the speech functions in core. */
     text: string;
+    /** Silence after it: 250 ms after a sentence, 500 after a paragraph, 800 after a heading. */
+    pauseAfterMs?: number;
 };
 
 export type NarrationRequest = {

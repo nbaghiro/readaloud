@@ -1102,3 +1102,44 @@ Left for later builders:
 - **Checked** on "Readaloud iPhone 17 Pro" as the researcher, light and dark, against
   `index.html` rendered in Chrome: masthead, rules, sources, Continue with real papers and the mini
   player match. Tab switching and the add sheet open. Routes for every screen already existed.
+
+### 14 November 2026: the reader, the player and playback
+
+Built on `build/v1-reader-player`. No playback builder had run, so this branch also built the
+playback pieces the reader needs.
+
+- **Core, additively:** `speech.ts` (`SPEECH_VERSION`, `spokenSentence` with a map from every
+  spoken word back to its span and shown word, `wordAt`, `shownWords`), `tex-display.ts`
+  (`texToRuns`, `isSimpleTex`, `texToText`), `narration-version.ts` (`settingsVersion`, an FNV
+  hash) and `page-estimate.ts` (`estimatePage`, `pagePosition`), with tests, and their exports in
+  core's `package.json`. `NarrationUtterance` gained an optional `pauseAfterMs`, so the pauses
+  (250, 500 and 800 ms) travel with the request.
+- **Playback:** `voice-slots.ts`, `voices-device.ts`, `narration-device.ts` (cache rows in
+  `narration_cache`, pruned to 1 GB) and `playback.ts` (the store, `usePlayback`). Sections render
+  in parts of up to 60 sentences; two parts are kept queued ahead. Captions, footnotes and headers
+  are rendered and played past with `setSkips`; the voice, the citations switch, the references
+  switch and the section selection reload at the current sentence. Words per minute are measured
+  from each voice's renders, pauses included (about 141 for compact Samantha on the simulator).
+  Opening a paper's reader makes it the current paper, pausing another one that was playing.
+- **Reader:** `reader.tsx`, `reader-page.tsx` (one `ScrollView` of rows; sentence positions come
+  from `onTextLayout` lines, so following lands on the line, also inside lists), `reader-dock.tsx`,
+  `math-text.tsx`, `equation.tsx`, `algorithm-block.tsx`, `figure-block.tsx`, `reading-position.ts`
+  (time left, page, strip cells, ticks, section times) and `plan-state.ts`. The sheets, the player
+  and notes as drawn. Tapping a sentence plays from it; holding one saves it and the sentence
+  before it as a note.
+- **Checked** on "Readaloud reader-player" (iOS 26.5, Metro on 8155) as the researcher, light and
+  dark: resume at the saved sentence, play, word and sentence highlight, following and "Back to the
+  current sentence", tap to play, hold to save a note, Sections jump and switch off (collapsed line,
+  hatched cell), speed presets while playing, voice change, sample, the player and notes.
+
+Left for the merge step and later builders:
+
+- `tabs.tsx` (kit) still drives the mini player from `useNowReading`; it can read `usePlayback`
+  and call `toggle` and `stepSentence(-1)`. Home's minutes use 165 words a minute while the reader
+  uses the measured rate, so the two can differ.
+- `root.tsx`: give `notes/[id]` a presentation (it opens from the modal player, and Expo Router
+  warns that it falls back to a modal).
+- Justified text has no hyphenation on iOS, so narrow lines (list items) can space out. A soft
+  hyphen pass with an English pattern package would need a dependency.
+- The sentence wash appears without the 250 ms fade: nested text can't be animated.
+- `readaloud://dev/<account>` isn't routed yet; sign in from the picker.

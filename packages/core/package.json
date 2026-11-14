@@ -31,7 +31,11 @@
         "./stats": "./src/stats.ts",
         "./paste": "./src/paste.ts",
         "./reading-settings": "./src/reading-settings.ts",
-        "./number-words": "./src/number-words.ts"
+        "./number-words": "./src/number-words.ts",
+        "./speech": "./src/speech.ts",
+        "./tex-display": "./src/tex-display.ts",
+        "./narration-version": "./src/narration-version.ts",
+        "./page-estimate": "./src/page-estimate.ts"
     },
     "scripts": {
         "typecheck": "tsc",
