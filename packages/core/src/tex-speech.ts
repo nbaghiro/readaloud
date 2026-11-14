@@ -45,6 +45,16 @@ type Token =
 
 class Unreadable extends Error {}
 
+/** The value of every ellipsis symbol, spoken by context in `speak`. */
+const DOTS = "dot dot dot";
+
+/** "th" in "i^{th}": the superscript as an ordinal ending, or null. */
+function ordinalOf(sup: Atom[] | undefined): string | null {
+    const only = sup?.length === 1 ? sup[0] : undefined;
+    if (only?.k !== "word" || only.sub || only.sup) return null;
+    return /^(?:th|st|nd|rd)$/.test(only.v) ? only.v : null;
+}
+
 const GREEK: Record<string, string> = {
     alpha: "alpha",
     beta: "beta",
@@ -141,13 +151,13 @@ const SYMBOLS: Record<string, string> = {
     hbar: "h bar",
     emptyset: "the empty set",
     varnothing: "the empty set",
-    ldots: "dot dot dot",
-    cdots: "dot dot dot",
-    dots: "dot dot dot",
-    dotsc: "dot dot dot",
-    dotsb: "dot dot dot",
-    vdots: "dot dot dot",
-    ddots: "dot dot dot",
+    ldots: DOTS,
+    cdots: DOTS,
+    dots: DOTS,
+    dotsc: DOTS,
+    dotsb: DOTS,
+    vdots: DOTS,
+    ddots: DOTS,
     top: "transpose",
     intercal: "transpose",
     dagger: "dagger",
@@ -205,6 +215,10 @@ const RELS: Record<string, string> = {
     geqslant: "is greater than or equal to",
     ll: "is much less than",
     gg: "is much greater than",
+    lesssim: "is at most about",
+    gtrsim: "is at least about",
+    lessapprox: "is at most about",
+    gtrapprox: "is at least about",
     approx: "is approximately",
     simeq: "is approximately equal to",
     cong: "is congruent to",
@@ -252,6 +266,7 @@ const RELS: Record<string, string> = {
 
 /** Spoken name and whether brackets after it are its argument ("log of x"). */
 const FUNCTIONS: Record<string, string> = {
+    KLop: "the KL divergence",
     log: "log",
     ln: "natural log",
     lg: "log",
@@ -523,8 +538,8 @@ const CHAR_OPS: Record<string, Base> = {
     "∞": { k: "symbol", v: "infinity" },
     "∂": { k: "symbol", v: "partial" },
     "∇": { k: "symbol", v: "nabla" },
-    "…": { k: "symbol", v: "dot dot dot" },
-    "⋯": { k: "symbol", v: "dot dot dot" },
+    "…": { k: "symbol", v: DOTS },
+    "⋯": { k: "symbol", v: DOTS },
     "∑": { k: "bigop", v: "the sum", integral: false, limit: false },
     "∏": { k: "bigop", v: "the product", integral: false, limit: false },
     "∫": { k: "bigop", v: "the integral", integral: true, limit: false },
@@ -916,7 +931,10 @@ class Parser {
         if (FONTS.has(name)) return asWord(this.argument(), 3);
         if (name === "begin") return this.environment();
         if (name === "end") throw new Unreadable("stray end");
-        throw new Unreadable(`unknown command ${name}`);
+        // An unknown macro with an argument could mean anything; an unknown symbol on its own
+        // shouldn't cost the whole span its reading.
+        if (this.peek()?.t === "open") throw new Unreadable(`unknown command ${name}`);
+        return { k: "symbol", v: "a symbol" };
     }
 
     private environmentName(): string {
@@ -1276,6 +1294,34 @@ function speak(atoms: Atom[]): string {
         if (a === undefined) break;
         const next = atoms[i + 1];
         const more = i + 1 < atoms.length;
+        if (a.k === "symbol" && a.v === DOTS) {
+            // "x sub 1, ..., x sub n" is a range; "a, b, ..." runs on; elsewhere they're dots.
+            let after = i + 1;
+            while (atoms[after]?.k === "punct") after += 1;
+            const listed = out[out.length - 1] === "," && (after > i + 1 || after >= atoms.length);
+            if (listed) {
+                out.pop();
+                out.push(after >= atoms.length ? ", and so on" : "through");
+                i = after;
+                continue;
+            }
+            out.push("dot dot dot");
+            i += 1;
+            continue;
+        }
+        const ordinal = ordinalOf(a.sup);
+        if (ordinal !== null && (a.k === "letter" || a.k === "num" || a.k === "word")) {
+            const word = a.k === "num" ? `${a.v}${ordinal}` : `${a.v}-${ordinal}`;
+            out.push(
+                word,
+                ...scriptWords(
+                    a.sub === undefined ? { k: "num", v: "" } : { k: "num", v: "", sub: a.sub },
+                    more,
+                ),
+            );
+            i += 1;
+            continue;
+        }
         switch (a.k) {
             case "bigop": {
                 if (!a.sub && !a.sup && next?.k === "open") {
@@ -1392,6 +1438,17 @@ function speak(atoms: Atom[]): string {
                 continue;
             case "op":
             case "rel": {
+                // "<<" and ">>" typed as two characters.
+                const twice =
+                    a.k === "rel" &&
+                    next?.k === "rel" &&
+                    next.v === a.v &&
+                    (a.v === "is less than" || a.v === "is greater than");
+                if (twice) {
+                    out.push(a.v === "is less than" ? "is much less than" : "is much greater than");
+                    i += 2;
+                    continue;
+                }
                 const close = a.v === "is less than" ? angleClose(atoms, i) : -1;
                 if (close > 0) {
                     // "<a, b>" is an inner product, not two comparisons.
@@ -1417,7 +1474,10 @@ function speak(atoms: Atom[]): string {
                     i += 1;
                     const close = matching(atoms, i);
                     const inner = atoms.slice(i + 1, close);
-                    out.push(speak(inner));
+                    // "p(\cdot)": the dot is a placeholder for the argument.
+                    const placeholder =
+                        inner.length === 1 && inner[0]?.k === "op" && inner[0].v === "times";
+                    out.push(placeholder ? "dot" : speak(inner));
                     const closing = atoms[close];
                     i = close + 1;
                     if (closing?.sup) out.push(",", ...supWords(closing.sup, i < atoms.length));
@@ -1482,7 +1542,7 @@ export function unreadableEquation(number?: string | null): string {
  */
 export function texToSpeech(tex: string, options: { number?: string | null } = {}): string {
     try {
-        const atoms = new Parser(tokenize(tex)).parseAll();
+        const atoms = new Parser(tokenize(tex.replace(/\.{3}/g, "\\ldots "))).parseAll();
         const text = tidy(speak(atoms));
         if (text === "" || /[\\{}^_]/.test(text)) return unreadableEquation(options.number);
         return text;

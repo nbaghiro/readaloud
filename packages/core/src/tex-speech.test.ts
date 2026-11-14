@@ -133,7 +133,7 @@ describe("texToSpeech", () => {
             ["\\mathrm{Attention}(Q,K,V)", "Attention of Q, K, V"],
             ["\\mathrm{MultiHead}(Q)", "Multi Head of Q"],
             ["\\mathcal{L}_{\\text{simple}}", "L sub simple"],
-            ["\\mathbf{z}=(z_{1},...,z_{n})", "z equals z sub 1, z sub n"],
+            ["\\mathbf{z}=(z_{1},...,z_{n})", "z equals z sub 1 through z sub n"],
             ["2(x+1)", "2 times x plus 1"],
         ]);
     });
@@ -187,4 +187,19 @@ describe("texToSpeech", () => {
     it("reads styled Unicode letters as plain letters", () => {
         expect(texToSpeech("𝑨h(t)")).toBe("A h of t");
     });
+});
+
+describe("ranges, comparisons and placeholders from the demo papers", () => {
+    cases([
+        ["1,...,T", "1 through T"],
+        ["f_{1}(\\theta),...,,f_{T}(\\theta)", "f sub 1 of theta through f sub T of theta"],
+        ["x_1, \\ldots, x_n", "x sub 1 through x sub n"],
+        ["a, b, \\ldots", "a, b, and so on"],
+        ["a+\\cdots+b", "a plus dot dot dot plus b"],
+        ["\\beta<<1", "beta is much less than 1"],
+        ["p(\\cdot)", "p of dot"],
+        ["i^{\\text{th}}", "i-th"],
+        ["x\\lessapprox y", "x is at most about y"],
+        ["x\\weirdmacro y", "x a symbol y"],
+    ]);
 });
