@@ -26,6 +26,12 @@ export function useEntitlement(): Entitlement | null {
     return entitlement;
 }
 
+/** The plan as the store reports it, kept current. Null until it's known. */
+export function usePlanState(): PlanState | null {
+    const entitlement = useEntitlement();
+    return entitlement === null ? null : planState(entitlement);
+}
+
 export function planState(entitlement: Entitlement | null): PlanState {
     return entitlement === null ? "free" : effectiveState(entitlement, Date.now());
 }

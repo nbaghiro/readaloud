@@ -17,7 +17,8 @@ export function numberWord(n: number): string {
     return WORDS[n] ?? String(n);
 }
 
-/** "four in progress", "one paper", "31 papers". */
+/** "no papers", "one paper", "four papers", "31 papers". */
 export function countOf(n: number, one: string, many: string = `${one}s`): string {
+    if (n === 0) return `no ${many}`;
     return `${numberWord(n)} ${n === 1 ? one : many}`;
 }

@@ -1,6 +1,6 @@
 import type { Document, SentenceRef } from "@readaloud/core/document";
 import type { SectionSelection } from "@readaloud/core/library-sync";
-import { estimatePage, pagePosition } from "@readaloud/core/page-estimate";
+import { estimatePage, estimatePageCount, pagePosition } from "@readaloud/core/page-estimate";
 import {
     progressFraction,
     sectionWords,
@@ -111,7 +111,10 @@ export function useReadingPosition(): ReadingPosition | null {
         (line.entries.find((entry) => entry.sentenceId === at?.sentenceId)?.words ?? 0) *
             playback.into;
     const fraction = line.totalWords === 0 ? 0 : Math.min(1, heard / line.totalWords);
-    const pageCount = Math.max(1, doc.pageCount ?? playback.item?.pageCount ?? 1);
+    const pageCount = Math.max(
+        1,
+        doc.pageCount ?? playback.item?.pageCount ?? estimatePageCount(whole?.totalWords ?? 0),
+    );
     const pageFraction = progressFraction(line, at);
     return {
         playback,

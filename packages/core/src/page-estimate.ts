@@ -15,3 +15,11 @@ export function pagePosition(fraction: number, pageCount: number | null): number
     const within = share * pages - Math.floor(share * pages);
     return share >= 1 ? 1 : within;
 }
+
+/** Words per printed page across the demo papers (text only), for papers with no page count. */
+const WORDS_PER_PAGE = 330;
+
+/** A page count from the paper's words, when its source gave none. */
+export function estimatePageCount(words: number): number {
+    return Math.max(1, Math.round(words / WORDS_PER_PAGE));
+}

@@ -1,31 +1,22 @@
-import type { ReadingSettings } from "@readaloud/core/library-sync";
 import { Pressable, StyleSheet, Text, useColorScheme, View } from "react-native";
 import { IconButton } from "./button.tsx";
 import { FONT } from "./fonts.ts";
 import { OptionRow } from "./option-row.tsx";
 import { Radio } from "./radio.tsx";
-import { READING_SIZE, readingFaces } from "./reader-page.tsx";
+import { READING_FONTS, readingFaces, readingSize, SIZE_RANGE } from "./reading-fonts.ts";
 import { Segmented } from "./segmented.tsx";
 import { updateSettings, useSettings } from "./settings.ts";
 import { SheetPage } from "./sheet-page.tsx";
 import { usePalette } from "./use-palette.ts";
 
-const FONTS: readonly { id: ReadingSettings["font"]; name: string }[] = [
-    { id: "garamond", name: "EB Garamond" },
-    { id: "publicSans", name: "Public Sans" },
-    { id: "atkinson", name: "Atkinson Hyperlegible" },
-    { id: "lexend", name: "Lexend" },
-];
-
-const MIN_DELTA = -4;
-const MAX_DELTA = 8;
+const FONTS = READING_FONTS.filter((font) => font.regular !== null);
 
 /** Reading font, text size and theme, from the reader's top bar. */
 export function DisplaySheet() {
     const palette = usePalette();
     const scheme = useColorScheme();
     const settings = useSettings();
-    const size = READING_SIZE + settings.sizeDelta;
+    const size = readingSize(settings);
     const theme =
         settings.theme === "system" ? (scheme === "dark" ? "dark" : "light") : settings.theme;
     return (
@@ -63,10 +54,10 @@ export function DisplaySheet() {
                         <View style={styles.stepper}>
                             <IconButton
                                 label="Smaller"
-                                disabled={settings.sizeDelta <= MIN_DELTA}
+                                disabled={settings.sizeDelta <= SIZE_RANGE.min}
                                 onPress={() =>
                                     updateSettings({
-                                        sizeDelta: Math.max(MIN_DELTA, settings.sizeDelta - 1),
+                                        sizeDelta: Math.max(SIZE_RANGE.min, settings.sizeDelta - 1),
                                     })
                                 }
                             >
@@ -75,10 +66,10 @@ export function DisplaySheet() {
                             <Text style={[styles.size, { color: palette.ink }]}>{size}</Text>
                             <IconButton
                                 label="Larger"
-                                disabled={settings.sizeDelta >= MAX_DELTA}
+                                disabled={settings.sizeDelta >= SIZE_RANGE.max}
                                 onPress={() =>
                                     updateSettings({
-                                        sizeDelta: Math.min(MAX_DELTA, settings.sizeDelta + 1),
+                                        sizeDelta: Math.min(SIZE_RANGE.max, settings.sizeDelta + 1),
                                     })
                                 }
                             >

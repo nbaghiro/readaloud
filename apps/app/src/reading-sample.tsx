@@ -1,7 +1,7 @@
 import type { ReadingSettings } from "@readaloud/core/library-sync";
 import { StyleSheet, Text } from "react-native";
 import { FONT, SERIF_ITALIC } from "./fonts.ts";
-import { readingFamily, readingLineHeight } from "./reading-fonts.ts";
+import { readingFaces, readingLineHeight } from "./reading-fonts.ts";
 import { usePalette } from "./use-palette.ts";
 
 type SampleSettings = Pick<ReadingSettings, "font" | "sizeDelta" | "lineSpacing" | "highlight">;
@@ -13,7 +13,7 @@ type SampleSettings = Pick<ReadingSettings, "font" | "sizeDelta" | "lineSpacing"
  */
 export function ReadingSample({ settings, size }: { settings: SampleSettings; size: number }) {
     const palette = usePalette();
-    const family = readingFamily(settings.font);
+    const face = readingFaces(settings.font).regular;
     const lineHeight = readingLineHeight(settings, size);
     const marked = settings.highlight !== "off";
     const word = settings.highlight === "word";
@@ -21,7 +21,7 @@ export function ReadingSample({ settings, size }: { settings: SampleSettings; si
     return (
         <Text
             accessibilityLabel="Each query attends only to the blocks a router selects. Given queries Q and keys K, the router keeps the top k blocks."
-            style={[styles.text, { fontFamily: family, fontSize: size, lineHeight }]}
+            style={[styles.text, face, { fontSize: size, lineHeight }]}
         >
             <Text style={{ color: palette.ink }}>
                 Each query attends only to the blocks a router selects.{" "}

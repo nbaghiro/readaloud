@@ -1,9 +1,9 @@
 import { canScan, effectiveState } from "@readaloud/core/plan";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Asset } from "expo-asset";
-import { getDocumentAsync } from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
 import { Image } from "expo-image";
+import { launchImageLibraryAsync } from "expo-image-picker";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
@@ -141,10 +141,11 @@ export function Scan() {
             router.push("/paywall");
             return;
         }
-        const result = await getDocumentAsync({
-            type: "image/*",
-            multiple: true,
-            copyToCacheDirectory: true,
+        const result = await launchImageLibraryAsync({
+            mediaTypes: ["images"],
+            allowsMultipleSelection: true,
+            orderedSelection: true,
+            quality: 0.8,
         });
         if (result.canceled) return;
         setPages((list) => [...list, ...result.assets.map((asset) => asset.uri)]);
@@ -284,7 +285,7 @@ export function Scan() {
                 <View style={styles.shutterRow}>
                     <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel="Choose page images from Files"
+                        accessibilityLabel="Choose page photos"
                         hitSlop={6}
                         onPress={() => {
                             choose().catch(failed);

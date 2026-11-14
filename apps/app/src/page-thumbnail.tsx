@@ -30,9 +30,9 @@ export function PageThumbnail({
     const columnTop = first ? 34 : 8;
     const columns = [9, 52].map((left) => ({ left, top: columnTop, bottom: 93, width: 39 }));
     const lines: { x: number; y: number; w: number }[] = [];
-    const stripe = (left: number, width: number, top: number, bottom: number) => {
+    const stripe = (left: number, span: number, top: number, bottom: number) => {
         for (let y = pct(top, height); y + 1.4 <= pct(bottom, height); y += 4.4)
-            lines.push({ x: pct(left, width), y, w: pct(width, width) });
+            lines.push({ x: pct(left, width), y, w: pct(span, width) });
     };
     if (first) stripe(16, 68, 19, 30);
     for (const column of columns) stripe(column.left, column.width, column.top, column.bottom);

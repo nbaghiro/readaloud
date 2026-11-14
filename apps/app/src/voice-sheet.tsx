@@ -9,7 +9,7 @@ import { backend } from "./backend.ts";
 import { Chip } from "./chip.tsx";
 import { FONT } from "./fonts.ts";
 import { Icon, ICON_SIZE } from "./icons.tsx";
-import { usePlanState } from "./plan-state.ts";
+import { usePlanState } from "./plan-status.ts";
 import { Radio } from "./radio.tsx";
 import { updateSettings, useSettings } from "./settings.ts";
 import { SheetPage } from "./sheet-page.tsx";

@@ -2,24 +2,22 @@ import type { Voice } from "@readaloud/core/voices";
 import { useEffect, useState } from "react";
 import { Narrate } from "../modules/narrate/narrate.ts";
 import { backend } from "./backend.ts";
+import { accentName, VOICE_SLOTS } from "./voice-slots.ts";
 
 /**
  * The voice slots as onboarding and Settings show them. Each shows the accent of the voice that
  * plays; until the voices service answers, the slot's preferred accent stands in.
  */
 
-const SLOTS: readonly Voice[] = [
-    slot("theo", "Theo", "en-GB", "British English"),
-    slot("maren", "Maren", "en-US", "US English"),
-    slot("priya", "Priya", "en-IN", "Indian English"),
-    slot("kofi", "Kofi", "en-ZA", "South African English"),
-    slot("ada", "Ada", "en-US", "US English"),
-    slot("lin", "Lin", "en-AU", "Australian English"),
-];
-
-function slot(id: string, name: string, locale: string, accent: string): Voice {
-    return { id, name, locale, accent, available: true, quality: "default", engineVoiceId: null };
-}
+const SLOTS: readonly Voice[] = VOICE_SLOTS.map((slot) => ({
+    id: slot.id,
+    name: slot.name,
+    locale: slot.locale,
+    accent: accentName(slot.locale),
+    available: true,
+    quality: "default",
+    engineVoiceId: null,
+}));
 
 export function useVoiceChoices(): readonly Voice[] {
     const [voices, setVoices] = useState<readonly Voice[]>(SLOTS);

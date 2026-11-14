@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import Svg, { Line } from "react-native-svg";
 import { FONT, SERIF_ITALIC } from "./fonts.ts";
 import { DURATION, EASE, useDuration } from "./motion.ts";
 import { usePalette } from "./use-palette.ts";
@@ -57,7 +58,20 @@ export function FolderRow({
             <Text numberOfLines={1} style={[styles.name, { color: palette.ink }]}>
                 {name}
             </Text>
-            <View style={[styles.leader, { borderBottomColor: palette.ink3 }]} />
+            <View style={styles.leader}>
+                <Svg width="100%" height={3}>
+                    <Line
+                        x1={1}
+                        y1={1.5}
+                        x2="100%"
+                        y2={1.5}
+                        stroke={palette.ink3}
+                        strokeWidth={1.5}
+                        strokeLinecap="round"
+                        strokeDasharray="0.01 3.5"
+                    />
+                </Svg>
+            </View>
             <Text style={[styles.count, { color: palette.ink2 }]}>{count}</Text>
         </Pressable>
     );
@@ -110,11 +124,9 @@ const styles = StyleSheet.create({
     leader: {
         flex: 1,
         minWidth: 12,
-        borderBottomWidth: 1.5,
-        borderStyle: "dotted",
         opacity: 0.6,
         alignSelf: "flex-end",
-        marginBottom: 6,
+        marginBottom: 5,
     },
     count: { fontFamily: FONT.sansMedium, fontSize: 13, fontVariant: ["tabular-nums"] },
     sub: {

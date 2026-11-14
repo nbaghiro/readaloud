@@ -1,5 +1,5 @@
 import type { Folder, LibraryItem, Progress } from "@readaloud/core/library-sync";
-import { countOf, numberWord } from "@readaloud/core/number-words";
+import { countOf } from "@readaloud/core/number-words";
 import { minutes } from "@readaloud/core/timing";
 import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
@@ -142,7 +142,7 @@ export function Library() {
             >
                 <Masthead
                     title="Folders"
-                    left={`${numberWord(folders.length)} ${folders.length === 1 ? "collection" : "collections"}`}
+                    left={countOf(folders.length, "collection")}
                     right={countOf(items.length, "paper")}
                     style={styles.mast}
                 />
@@ -228,7 +228,7 @@ export function Library() {
                                     byline={
                                         current
                                             ? [
-                                                  "Paused",
+                                                  now?.playing ? "Playing" : "Paused",
                                                   ...(now?.section ? [now.section] : []),
                                               ].join(" · ")
                                             : item.byline

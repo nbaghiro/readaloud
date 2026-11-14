@@ -1,5 +1,6 @@
 import type { ReadingSettings } from "@readaloud/core/library-sync";
-import { FONT } from "./fonts.ts";
+import type { TextStyle } from "react-native";
+import { FONT, SERIF_ITALIC } from "./fonts.ts";
 
 /** The reading fonts offered in Settings and the display sheet, with their bundled faces. */
 
@@ -61,9 +62,38 @@ const LINE_SPACING: Record<ReadingSettings["lineSpacing"], number> = {
     loose: 1.7,
 };
 
-/** The family to draw reading text in, falling back to EB Garamond for an unbundled font. */
-export function readingFamily(id: ReadingFontId): string {
-    return READING_FONTS.find((font) => font.id === id)?.regular ?? FONT.serif;
+/** The reading font's faces. OpenDyslexic isn't bundled yet, so it reads in EB Garamond. */
+export function readingFaces(font: ReadingSettings["font"]): {
+    regular: TextStyle;
+    italic: TextStyle;
+    bold: TextStyle;
+} {
+    switch (font) {
+        case "publicSans":
+            return {
+                regular: { fontFamily: FONT.sans },
+                italic: { fontFamily: FONT.sans, fontStyle: "italic" },
+                bold: { fontFamily: FONT.sansSemiBold },
+            };
+        case "atkinson":
+            return {
+                regular: { fontFamily: FONT.atkinson },
+                italic: { fontFamily: FONT.atkinsonItalic, fontStyle: "italic" },
+                bold: { fontFamily: FONT.atkinsonSemiBold },
+            };
+        case "lexend":
+            return {
+                regular: { fontFamily: FONT.lexend },
+                italic: { fontFamily: FONT.lexend, fontStyle: "italic" },
+                bold: { fontFamily: FONT.lexendMedium },
+            };
+        default:
+            return {
+                regular: { fontFamily: FONT.serif },
+                italic: SERIF_ITALIC,
+                bold: { fontFamily: FONT.serifSemiBold },
+            };
+    }
 }
 
 export function readingSize(settings: Pick<ReadingSettings, "sizeDelta">): number {
@@ -74,5 +104,5 @@ export function readingLineHeight(
     settings: Pick<ReadingSettings, "sizeDelta" | "lineSpacing">,
     size: number = readingSize(settings),
 ): number {
-    return Math.round(size * LINE_SPACING[settings.lineSpacing]);
+    return Math.round(size * LINE_SPACING[settings.lineSpacing] * 10) / 10;
 }

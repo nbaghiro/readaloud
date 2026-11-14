@@ -217,7 +217,7 @@ export function SignIn() {
                                     key={account.key}
                                     first={i === 0}
                                     title={account.name ?? "New reader"}
-                                    note={`${account.email}\n${PLAN_LABEL[account.plan](account.planDays ?? 0)} · ${paperCount(account) === 0 ? "no papers" : countOf(paperCount(account), "paper")}`}
+                                    note={`${account.email}\n${PLAN_LABEL[account.plan](account.planDays ?? 0)} · ${countOf(paperCount(account), "paper")}`}
                                     leading={<Initial name={account.name ?? account.key} />}
                                     trailing={
                                         busy === account.key ? (

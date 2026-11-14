@@ -10,6 +10,7 @@ import { ContentsRow } from "./contents-row.tsx";
 import { FONT, SERIF_ITALIC } from "./fonts.ts";
 import { Icon, ICON_SIZE, type IconName } from "./icons.tsx";
 import { useAllProgress, useLibraryItems } from "./library.ts";
+import { StatusBackdrop } from "./status-backdrop.tsx";
 import { useNowReading, type NowReading } from "./now-reading.ts";
 import { SectionHead } from "./section-head.tsx";
 import { useSettings } from "./settings.ts";
@@ -88,100 +89,108 @@ export function Home() {
     };
 
     return (
-        <ScrollView
-            style={{ backgroundColor: palette.bg }}
-            contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 16 }}
-        >
-            <Masthead
-                title={BRAND.wordmark}
-                left="reading list"
-                right={`${numberWord(reading)} in progress`}
-            />
+        <View style={{ flex: 1, backgroundColor: palette.bg }}>
+            <ScrollView
+                style={{ backgroundColor: palette.bg }}
+                contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 16 }}
+            >
+                <Masthead
+                    title={BRAND.wordmark}
+                    left="reading list"
+                    right={`${numberWord(reading)} in progress`}
+                />
 
-            <SectionHead title="Add a paper" />
-            <View style={styles.sources}>
-                {SOURCES.map((source, i) => (
-                    <Pressable
-                        key={source.title}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${source.title}, ${source.note}`}
-                        onPress={() => router.push(source.href)}
-                        style={({ pressed }) => [
-                            styles.source,
-                            i % 2 === 0
-                                ? styles.sourceLeft
-                                : [styles.sourceRight, { borderLeftColor: palette.line }],
-                            { borderBottomColor: palette.line, opacity: pressed ? 0.6 : 1 },
-                        ]}
-                    >
-                        <Icon
-                            name={source.icon}
-                            color={palette.accent}
-                            size={ICON_SIZE.small}
-                            style={styles.sourceIcon}
-                        />
-                        <View style={styles.sourceText}>
-                            <Text style={[styles.sourceTitle, { color: palette.ink }]}>
-                                {source.title}
-                            </Text>
-                            <Text style={[styles.sourceNote, { color: palette.ink3 }]}>
-                                {source.note}
-                            </Text>
-                        </View>
-                    </Pressable>
-                ))}
-            </View>
-            <View style={styles.also}>
-                {ALSO.map((link, i) => (
-                    <View key={link.label} style={styles.alsoItem}>
-                        {i > 0 ? (
-                            <Text style={[styles.alsoText, { color: palette.ink3 }]}>{" · "}</Text>
-                        ) : null}
+                <SectionHead title="Add a paper" />
+                <View style={styles.sources}>
+                    {SOURCES.map((source, i) => (
                         <Pressable
+                            key={source.title}
                             accessibilityRole="button"
-                            hitSlop={8}
-                            onPress={() => router.push(link.href)}
+                            accessibilityLabel={`${source.title}, ${source.note}`}
+                            onPress={() => router.push(source.href)}
+                            style={({ pressed }) => [
+                                styles.source,
+                                i % 2 === 0
+                                    ? styles.sourceLeft
+                                    : [styles.sourceRight, { borderLeftColor: palette.line }],
+                                { borderBottomColor: palette.line, opacity: pressed ? 0.6 : 1 },
+                            ]}
                         >
-                            <Text style={[styles.alsoText, { color: palette.ink2 }]}>
-                                {link.label}
-                            </Text>
+                            <Icon
+                                name={source.icon}
+                                color={palette.accent}
+                                size={ICON_SIZE.small}
+                                style={styles.sourceIcon}
+                            />
+                            <View style={styles.sourceText}>
+                                <Text style={[styles.sourceTitle, { color: palette.ink }]}>
+                                    {source.title}
+                                </Text>
+                                <Text style={[styles.sourceNote, { color: palette.ink3 }]}>
+                                    {source.note}
+                                </Text>
+                            </View>
                         </Pressable>
-                    </View>
-                ))}
-            </View>
+                    ))}
+                </View>
+                <View style={styles.also}>
+                    {ALSO.map((link, i) => (
+                        <View key={link.label} style={styles.alsoItem}>
+                            {i > 0 ? (
+                                <Text style={[styles.alsoText, { color: palette.ink3 }]}>
+                                    {" · "}
+                                </Text>
+                            ) : null}
+                            <Pressable
+                                accessibilityRole="button"
+                                hitSlop={8}
+                                onPress={() => router.push(link.href)}
+                            >
+                                <Text style={[styles.alsoText, { color: palette.ink2 }]}>
+                                    {link.label}
+                                </Text>
+                            </Pressable>
+                        </View>
+                    ))}
+                </View>
 
-            <SectionHead
-                title="Continue"
-                {...(items.length > 0
-                    ? { link: "All papers", onLink: () => router.navigate("/library") }
-                    : {})}
-            />
-            <View style={styles.toc}>
-                {rows.map((item, i) => {
-                    const current = item.id === now?.item.id;
-                    return (
-                        <ContentsRow
-                            key={item.id}
-                            number={i + 1}
-                            title={item.title}
-                            byline={
-                                current
-                                    ? ["Paused", ...(now?.section ? [now.section] : [])].join(" · ")
-                                    : item.byline
-                            }
-                            folio={folio(item)}
-                            current={current}
-                            onPress={() => open(item.id)}
-                        />
-                    );
-                })}
-                {rows.length === 0 ? (
-                    <Text style={[styles.empty, { color: palette.ink3 }]}>
-                        Papers you add will appear here.
-                    </Text>
-                ) : null}
-            </View>
-        </ScrollView>
+                <SectionHead
+                    title="Continue"
+                    {...(items.length > 0
+                        ? { link: "All papers", onLink: () => router.navigate("/library") }
+                        : {})}
+                />
+                <View style={styles.toc}>
+                    {rows.map((item, i) => {
+                        const current = item.id === now?.item.id;
+                        return (
+                            <ContentsRow
+                                key={item.id}
+                                number={i + 1}
+                                title={item.title}
+                                byline={
+                                    current
+                                        ? [
+                                              now?.playing ? "Playing" : "Paused",
+                                              ...(now?.section ? [now.section] : []),
+                                          ].join(" · ")
+                                        : item.byline
+                                }
+                                folio={folio(item)}
+                                current={current}
+                                onPress={() => open(item.id)}
+                            />
+                        );
+                    })}
+                    {rows.length === 0 ? (
+                        <Text style={[styles.empty, { color: palette.ink3 }]}>
+                            Papers you add will appear here.
+                        </Text>
+                    ) : null}
+                </View>
+            </ScrollView>
+            <StatusBackdrop />
+        </View>
     );
 }
 

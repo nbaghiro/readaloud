@@ -72,7 +72,9 @@ export function Processing() {
 
     if (job !== null && job.state === "done" && job.documentId !== null) {
         return (
-            <View style={[styles.page, { backgroundColor: palette.bg }]}>
+            <View
+                style={[styles.page, { backgroundColor: palette.bg, paddingTop: insets.top + 4 }]}
+            >
                 {top}
                 <ChooseSections job={job} documentId={job.documentId} />
             </View>
@@ -80,7 +82,7 @@ export function Processing() {
     }
 
     return (
-        <View style={[styles.page, { backgroundColor: palette.bg }]}>
+        <View style={[styles.page, { backgroundColor: palette.bg, paddingTop: insets.top + 4 }]}>
             {top}
             <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
                 {job === null ? (
@@ -163,8 +165,7 @@ function Ended({ job }: { job: IngestJob }) {
 }
 
 const styles = StyleSheet.create({
-    // A page sheet starts below the status bar, so the top inset is already taken.
-    page: { flex: 1, paddingTop: 8 },
+    page: { flex: 1 },
     bar: { justifyContent: "flex-start" },
     intro: {
         fontFamily: FONT.sans,

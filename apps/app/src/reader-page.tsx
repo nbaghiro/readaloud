@@ -27,6 +27,7 @@ import { Equation } from "./equation.tsx";
 import { FigureImage } from "./figure-block.tsx";
 import { FONT, SERIF_ITALIC } from "./fonts.ts";
 import { MathText } from "./math-text.tsx";
+import { readingFaces, readingLineHeight, readingSize } from "./reading-fonts.ts";
 import { useReduceMotion } from "./motion.ts";
 import { SmallCaps } from "./type.tsx";
 import type { Palette } from "./theme.ts";
@@ -42,10 +43,6 @@ import { usePalette } from "./use-palette.ts";
 
 // ---- Reading style ----------------------------------------------------------------------------
 
-export const READING_SIZE = 18.5;
-
-const LINE_SPACING = { tight: 1.35, normal: 1.5, loose: 1.7 } as const;
-
 export type ReadingStyle = {
     size: number;
     lineHeight: number;
@@ -56,45 +53,11 @@ export type ReadingStyle = {
     highlight: ReadingSettings["highlight"];
 };
 
-/** The reading font's faces. OpenDyslexic isn't bundled yet, so it reads in EB Garamond. */
-export function readingFaces(font: ReadingSettings["font"]): {
-    regular: TextStyle;
-    italic: TextStyle;
-    bold: TextStyle;
-} {
-    switch (font) {
-        case "publicSans":
-            return {
-                regular: { fontFamily: FONT.sans },
-                italic: { fontFamily: FONT.sans, fontStyle: "italic" },
-                bold: { fontFamily: FONT.sansSemiBold },
-            };
-        case "atkinson":
-            return {
-                regular: { fontFamily: FONT.atkinson },
-                italic: { fontFamily: FONT.atkinsonItalic, fontStyle: "italic" },
-                bold: { fontFamily: FONT.atkinsonSemiBold },
-            };
-        case "lexend":
-            return {
-                regular: { fontFamily: FONT.lexend },
-                italic: { fontFamily: FONT.lexend, fontStyle: "italic" },
-                bold: { fontFamily: FONT.lexendMedium },
-            };
-        default:
-            return {
-                regular: { fontFamily: FONT.serif },
-                italic: SERIF_ITALIC,
-                bold: { fontFamily: FONT.serifSemiBold },
-            };
-    }
-}
-
 export function readingStyle(settings: ReadingSettings, palette: Palette): ReadingStyle {
-    const size = READING_SIZE + settings.sizeDelta;
+    const size = readingSize(settings);
     return {
         size,
-        lineHeight: Math.round(size * LINE_SPACING[settings.lineSpacing] * 10) / 10,
+        lineHeight: readingLineHeight(settings, size),
         palette,
         ...readingFaces(settings.font),
         highlight: settings.highlight,

@@ -56,7 +56,7 @@ function kicker(doc: Document): string {
 }
 
 export function Reader() {
-    const { id } = useLocalSearchParams<{ id: string }>();
+    const { id, play: autoplay } = useLocalSearchParams<{ id: string; play?: string }>();
     const palette = usePalette();
     const insets = useSafeAreaInsets();
     const item = useItem(id);
@@ -77,6 +77,7 @@ export function Reader() {
                   },
             { force: true },
         );
+        if (autoplay === "1") play();
         // The library row can change while reading (a sync); only a new body reopens it.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [doc]);

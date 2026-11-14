@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
+import { useNotificationOpens } from "./notification-opens.ts";
 import { useStartup } from "./startup.ts";
 import { usePalette } from "./use-palette.ts";
 
@@ -14,6 +15,7 @@ const SHEET = {
 export function Root() {
     const palette = usePalette();
     const { ready, signedIn, onboarded } = useStartup();
+    useNotificationOpens(ready && signedIn && onboarded);
     if (!ready) return <View style={{ flex: 1, backgroundColor: palette.bg }} />;
     // Expo Router's own fallback picks a route by its sort order, not by declaration, so each
     // guard names where the app opens instead.
@@ -32,10 +34,10 @@ export function Root() {
                     <Stack.Screen name="(tabs)" />
                     <Stack.Screen name="reader/[id]" />
                     <Stack.Screen name="player" options={{ presentation: "modal" }} />
-                    <Stack.Screen name="notes/[id]" />
+                    <Stack.Screen name="notes/[id]" options={{ presentation: "modal" }} />
                     <Stack.Screen name="scan" options={{ presentation: "fullScreenModal" }} />
                     <Stack.Screen name="link" />
-                    <Stack.Screen name="job/[id]" options={{ presentation: "modal" }} />
+                    <Stack.Screen name="job/[id]" options={{ presentation: "fullScreenModal" }} />
                     <Stack.Screen name="sheet/add" options={sheet} />
                     <Stack.Screen name="sheet/email" options={sheet} />
                     <Stack.Screen name="sheet/paste" options={sheet} />
@@ -58,6 +60,9 @@ export function Root() {
                 </Stack.Protected>
                 <Stack.Protected guard={!signedIn} redirectTo={home}>
                     <Stack.Screen name="sign-in" />
+                </Stack.Protected>
+                <Stack.Protected guard={__DEV__}>
+                    <Stack.Screen name="dev/[account]" />
                 </Stack.Protected>
             </Stack>
         </>

@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { IconButton } from "./button.tsx";
 import { FONT } from "./fonts.ts";
 import { wordsPerMinute } from "./playback.ts";
-import { usePlanState } from "./plan-state.ts";
+import { usePlanState } from "./plan-status.ts";
 import { useReadingPosition } from "./reading-position.ts";
 import { updateSettings, useSettings } from "./settings.ts";
 import { SheetPage } from "./sheet-page.tsx";

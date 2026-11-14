@@ -9,6 +9,7 @@ import { deleteAllDocumentFiles, deleteDocumentFiles } from "./document-files.ts
 import { DEV_CODE } from "./fake-account.ts";
 import { deleteServerDatabase } from "./fake-server.ts";
 import { clearAccount, resetLibraryCache, setLibraryAccount } from "./library.ts";
+import { closePlayback } from "./playback.ts";
 import { pullAll, pushNow, startSync, stopSync } from "./sync.ts";
 
 /**
@@ -101,6 +102,7 @@ export async function signIn(email: string, code: string): Promise<void> {
 
 async function finishSignOut(): Promise<void> {
     const current = state;
+    closePlayback();
     stopSync();
     await backend.account.signOut().catch(() => undefined);
     await backend.purchases.identify(null).catch(() => undefined);
@@ -149,6 +151,7 @@ export async function signInAsDemo(key: DemoAccount["key"]): Promise<void> {
 export async function resetToFixtures(): Promise<void> {
     if (!__DEV__) return;
     const demo = currentDemoAccount();
+    closePlayback();
     stopSync();
     await backend.purchases.identify(null).catch(() => undefined);
     setLibraryAccount(null);

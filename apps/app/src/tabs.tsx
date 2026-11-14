@@ -3,7 +3,9 @@ import { router } from "expo-router";
 import { Tabs, type BottomTabBarProps } from "expo-router/tabs";
 import { View } from "react-native";
 import { MiniPlayer } from "./mini-player.tsx";
-import { useNowReading } from "./now-reading.ts";
+import { loadDocument } from "./document-files.ts";
+import { useNowReading, type NowReading } from "./now-reading.ts";
+import { openDocument, play, stepSentence, toggle } from "./playback.ts";
 import { TabBar, type TabItem } from "./tab-bar.tsx";
 import { usePalette } from "./use-palette.ts";
 
@@ -32,26 +34,28 @@ export function TabsLayout() {
 function Dock({ state, navigateToTab }: BottomTabBarProps) {
     const now = useNowReading();
     const current = state.routes[state.index]?.name ?? "index";
-    // Until playback has its own store, every control opens the reader where it left off.
-    const open = () => {
-        if (now !== null) router.push({ pathname: "/reader/[id]", params: { id: now.item.id } });
-    };
+    const openReader = (id: string) => router.push({ pathname: "/reader/[id]", params: { id } });
+    const mini =
+        now === null ? null : (
+            <MiniPlayer
+                meta={[
+                    "now reading",
+                    ...(now.section !== null ? [now.section] : []),
+                    `${formatClock(now.msLeft)} left`,
+                ].join(" · ")}
+                title={now.item.title}
+                playing={now.playing}
+                onOpen={() => openReader(now.item.id)}
+                onPrevious={() => (now.loaded ? stepSentence(-1) : openReader(now.item.id))}
+                onToggle={() => {
+                    if (now.loaded) toggle();
+                    else resume(now).catch(() => openReader(now.item.id));
+                }}
+            />
+        );
     return (
         <View>
-            {now !== null ? (
-                <MiniPlayer
-                    meta={[
-                        "now reading",
-                        ...(now.section !== null ? [now.section] : []),
-                        `${formatClock(now.msLeft)} left`,
-                    ].join(" · ")}
-                    title={now.item.title}
-                    playing={false}
-                    onOpen={open}
-                    onPrevious={open}
-                    onToggle={open}
-                />
-            ) : null}
+            {mini}
             <TabBar
                 tabs={TABS}
                 current={current}
@@ -63,4 +67,12 @@ function Dock({ state, navigateToTab }: BottomTabBarProps) {
             />
         </View>
     );
+}
+
+/** Loads the paper the person was part-way through and plays it from their place. */
+async function resume(now: NowReading): Promise<void> {
+    const doc = await loadDocument(now.item.id);
+    const { title, byline, coverUri, pageCount } = now.item;
+    openDocument(doc, { title, byline, coverUri, pageCount }, { force: true });
+    play();
 }

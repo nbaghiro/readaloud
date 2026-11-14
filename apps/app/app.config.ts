@@ -44,6 +44,11 @@ const config: ExpoConfig = {
         ],
         ["expo-camera", { cameraPermission: CAMERA, recordAudioAndroid: false }],
         "expo-document-picker",
+        // The system photo picker needs no permission; the camera is expo-camera's.
+        [
+            "expo-image-picker",
+            { photosPermission: false, cameraPermission: false, microphonePermission: false },
+        ],
         "expo-notifications",
         "expo-web-browser",
         "expo-asset",

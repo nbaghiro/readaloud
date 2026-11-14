@@ -745,6 +745,7 @@ Added in the setup step, so no builder needs to edit a `package.json`:
 | `expo-document-picker`   | ~58.0.5  | Upload a file (Files, iCloud Drive and other providers)      |
 | `expo-clipboard`         | ~58.0.4  | Copy the forwarding address; paste a link                    |
 | `expo-image`             | ~58.0.18 | Covers and figures, with caching for remote figures          |
+| `expo-image-picker`      | ~58.0.10 | Scan pages: choosing page photos from Photos                 |
 | `expo-notifications`     | ~58.1.9  | The trial reminder and "your paper is ready"                 |
 | `expo-crypto`            | ~58.0.8  | Random bytes for ULIDs, hashes for `settingsVersion`         |
 | `expo-haptics`           | ~58.0.8  | A light tap on play and on saving a note                     |
@@ -786,7 +787,7 @@ their result.
 | first run | `src/sign-in.tsx`, `src/onboarding.tsx`, `src/account-sheet.tsx`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | adding    | `src/fake-ingest.ts`, `src/home.tsx`, `src/add-sheet.tsx`, `src/email-sheet.tsx`, `src/paste-sheet.tsx`, `src/link.tsx`, `src/scan.tsx`, `src/processing.tsx`, `src/discover.tsx`, `src/library.tsx`                                                                                                                                                                                                                                                                                                                                                               |
 | reader    | `src/reader.tsx`, `src/reader-page.tsx`, `src/reader-dock.tsx`, `src/math-text.tsx`, `src/equation.tsx`, `src/algorithm-block.tsx`, `src/figure-block.tsx`, `src/player.tsx`, `src/notes.tsx`, `src/sections-sheet.tsx`, `src/display-sheet.tsx`, `src/speed-sheet.tsx`, `src/voice-sheet.tsx`                                                                                                                                                                                                                                                                     |
-| settings  | `src/settings.tsx`, `src/dev-tools.tsx`, `src/dev-links.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| settings  | `src/settings.tsx`, `src/dev-tools.tsx`, `src/dev-links.tsx`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 The order that keeps builders from waiting on code that doesn't exist yet:
 
@@ -1252,3 +1253,60 @@ For the merge step and other builders:
   builder's `voices-device.ts` exists; the screen shows the error in a toast.
 - **Home** (`home.tsx`) could use `StatusBackdrop` so the list doesn't scroll under the clock.
 - Not built here: the `readaloud://dev/<account>` deep link, which needs a route in `app/`.
+
+### 14 November 2026: merge of the reader, adding, and account and library
+
+Merged `build/v1-reader-player`, `build/v1-add-flow` and `build/v1-account-library` into
+`build/v1`; only this file conflicted. Shared-file changes the builders asked for:
+
+- **Mini player** (`tabs.tsx`) and Home and Folders follow the playback store through
+  `useNowReading`, which now prefers the paper loaded in the player and says whether it's playing.
+  Previous sentence and play act on the loaded paper; when nothing is loaded yet, play loads the
+  paper the person was part-way through and plays it from their place. Home and Folders say
+  "Playing" or "Paused".
+- **Reader** reads `play=1` (from "Start listening") and starts playing once the paper opens.
+- **`root.tsx`**: `notes/[id]` is a modal (it opens from the modal player), `job/[id]` is a full
+  screen modal as drawn (Processing now adds the top inset itself), tapping "Ready to listen"
+  opens the paper (`notification-opens.ts`), and `readaloud://dev/<account>` works in any session
+  state (`dev/[account]`, `dev-links.tsx`; `out` signs out).
+- **Signing out** and "Reset to fixtures" stop playback (`closePlayback`), so a paper from one
+  account no longer keeps playing in the next.
+- **Kit fixes**: `PageThumbnail` no longer shadows its width in `stripe`, and `FolderRow` draws
+  its dotted leader with SVG.
+- **One file per concept**: `plan-state.ts` folded into `plan-status.ts` (`usePlanState`), and the
+  reading fonts, sizes and faces live only in `reading-fonts.ts` (the display sheet, Settings and
+  the reader share them). `voice-choices.ts` builds its fallback from `voice-slots.ts`.
+- **Scan pages** picks photos with `expo-image-picker` (the system picker, no permission needed).
+- **Counts**: `countOf(0, ...)` is "no papers", so Folders reads "no collections" rather than
+  "none collections". Home's "none in progress" is unchanged.
+- **Page count**: a paper whose source gave no page count (most live arXiv papers) gets one from
+  its words (`estimatePageCount`, 330 words a page, measured across the demo papers), so the
+  player no longer says "page 1 of 1".
+
+Checked on "Readaloud iPhone 17 Pro" (iOS 26.5, Metro on 8153, after a clean prebuild):
+
+- New account: picker sign-in, all four onboarding steps (a voice sample played without an
+  error), the first-time paywall, "Continue with 3 free documents", Home with no papers.
+- Added 2401.04088 by link, chose sections, "Start listening" opened the reader already playing.
+  Sections and display sheets, dark theme, the player, the speed sheet (2.5x on the free plan
+  opens the paywall; 2x applied), the voice sheet (locked voices marked "with a plan"), the mini
+  player playing and paused across Home, Discover, Folders and Settings, and resume from the mini
+  player after a relaunch.
+- Paywall in free, trial ("You have full access" with the dated timeline), active and expired
+  ("Choose a plan") through the dev plan switch.
+- Researcher: Mamba reader, holding a sentence saves a note, notes from the player, deleting a
+  note. Systems: FlashAttention-2's algorithm block. Maths (expired): Adam opens at its saved place in the appendix, maths drawn.
+- Processing with "Slow network" showed each timed step, then "Choose what to hear".
+- Scan pages: camera prompt, the drawn page, a photo chosen from Photos.
+
+Still open:
+
+- Home's minutes use 165 words a minute; the reader, player and mini player use the voice's
+  measured rate (about 140 for compact Samantha), so they can differ by a minute or two.
+- No hyphenation on iOS; narrow justified lines (list items) can space out.
+- Algorithm lines scroll sideways rather than wrap, and their maths is Unicode from the fixtures.
+- Holding the same sentence twice saves two notes.
+- Word and EPUB uploads are answered on the link screen; core's `IngestInput` has only PDF files.
+- `react-native-safe-area-context` is 5.10.1 where SDK 58 expects ~5.11.1; it's pinned in the
+  catalog to match Oncesaid and LingerCam.
+- Lock screen, Now Playing, headphone controls and interruptions still need a real iPhone.

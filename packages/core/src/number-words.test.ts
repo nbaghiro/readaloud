@@ -16,5 +16,6 @@ describe("countOf", () => {
         expect(countOf(6, "paper")).toBe("six papers");
         expect(countOf(2, "collection")).toBe("two collections");
         expect(countOf(31, "paper")).toBe("31 papers");
+        expect(countOf(0, "collection")).toBe("no collections");
     });
 });
