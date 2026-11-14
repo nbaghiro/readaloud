@@ -27,6 +27,7 @@ export default tseslint.config(
             "**/node_modules/**",
             "**/dist/**",
             "**/.expo/**",
+            "**/.astro/**",
             "**/ios/**",
             "**/android/**",
             "**/expo-env.d.ts",
@@ -67,6 +68,23 @@ export default tseslint.config(
     {
         files: ["apps/app/metro.config.js"],
         rules: { "@typescript-eslint/no-require-imports": "off" },
+    },
+    {
+        // The site stands alone: it imports nothing from the app or the packages.
+        files: ["apps/site/**"],
+        rules: {
+            "no-restricted-imports": [
+                "error",
+                {
+                    patterns: [
+                        {
+                            regex: "^(@readaloud/|app$|(\\.\\./)+(app|packages)(/|$))",
+                            message: "The site imports nothing from the app or the packages.",
+                        },
+                    ],
+                },
+            ],
+        },
     },
     {
         files: ["packages/core/**"],

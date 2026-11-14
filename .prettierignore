@@ -8,3 +8,5 @@ scripts/.cache/
 # Written before the tooling existed; kept exactly as authored.
 .docs/design-system.md
 .docs/listening-teardown.md
+**/.astro/
+apps/site/public/
