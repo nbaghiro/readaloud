@@ -1,0 +1,222 @@
+---
+import Prose from "../prose.astro";
+import { NAME, PUBLISHER, SUPPORT_EMAIL } from "../site.ts";
+
+const mail = `mailto:${SUPPORT_EMAIL}`;
+---
+
+<Prose
+    title="Privacy policy"
+    description={`What ${NAME} stores about you, why, who processes it for us, and how to delete it.`}
+    effective="14 November 2026"
+>
+    <p>
+        {NAME} is an app for iPhone and Android that reads technical papers aloud, made by{" "}
+        {PUBLISHER} ("we"). This policy explains what we store to make that work, why, who else
+        handles it, and how to remove it. It also covers this website.
+    </p>
+    <p>
+        In short: we keep your account and your library so they're there on any phone you sign in
+        on. We don't show ads, sell personal information, track you across other apps or websites,
+        or use your papers to train models.
+    </p>
+
+    <h2 id="what-we-store">What we store</h2>
+
+    <h3>Your account</h3>
+    <ul>
+        <li>
+            <strong>Email address and name.</strong> You sign in with a six-digit code sent to your
+            email address, so there's no password. We store the address, the name you give, and the
+            code until it's used or expires after ten minutes.
+        </li>
+        <li>
+            <strong>Sessions.</strong> When you sign in, we keep a session token so the app stays
+            signed in. Signing out ends it.
+        </li>
+    </ul>
+
+    <h3>Your library</h3>
+    <ul>
+        <li>
+            <strong>Papers.</strong> For each paper you add: its text as the app reads it, with its
+            title, authors, sections, figures and references, where it came from (an arXiv id, a
+            link, a file, a scan, pasted text or an email), and when you added it.
+        </li>
+        <li>
+            <strong>What you do with them.</strong> Folders, favourites, notes and the sentences
+            they're attached to, how far you've listened, which sections you chose to hear, and
+            whether you've finished.
+        </li>
+        <li>
+            <strong>Settings.</strong> Your reading font, text size and spacing, theme, what to
+            skip, speed, voice, and the topics you chose when you started.
+        </li>
+    </ul>
+    <p>
+        The app keeps a copy of your library on your phone so it works without a connection, and
+        keeps it in step with your account on our servers.
+    </p>
+
+    <h3>Files, photos, links and email you send us</h3>
+    <ul>
+        <li>
+            <strong>PDFs you upload and pages you photograph</strong> are sent to our servers, where
+            the text, sections, equations and figures are read from them. We keep the file with the
+            paper so it can be shown and read again. The camera is used only while you're scanning
+            pages, and only the photos you take or choose are sent.
+        </li>
+        <li>
+            <strong>Links and DOIs.</strong> When you add a web link, a DOI or a link to a PDF, our
+            servers fetch that page or file and read it in the same way. The site it comes from sees
+            a request from our servers, not from your phone.
+        </li>
+        <li>
+            <strong>Forwarded email.</strong> Your account has a private forwarding address. We
+            accept mail to it only from your account's email address and drop anything else. We read
+            each message to add the article or newsletter in it to your library. You can change the
+            address in the app at any time, and the old one stops working.
+        </li>
+        <li>
+            <strong>Pasted text</strong> is turned into a paper on your phone and then saved to your
+            library like any other.
+        </li>
+    </ul>
+
+    <h3>Purchases</h3>
+    <p>
+        Subscriptions are sold by Apple through the App Store and by Google through Google Play, and
+        they process the payment. We never see your card details. RevenueCat, a subscription
+        service, checks each purchase with the store and tells the app what your plan allows. It
+        stores your purchase history, the product, the store, and when your trial or plan started
+        and ends, linked to a random account id rather than your email address.
+    </p>
+
+    <h2 id="what-stays-on-your-phone">What stays on your phone</h2>
+    <ul>
+        <li>
+            <strong>The voice.</strong> Narration is made on your phone, with the voices your phone
+            provides. The text of your papers isn't sent to us or to anyone else to be spoken, and
+            the audio is stored in your phone's cache.
+        </li>
+        <li>
+            <strong>Reminders.</strong> Notifications, such as the reminder two days before a free
+            trial ends, are scheduled by the app on your phone. If you don't allow notifications,
+            none are shown.
+        </li>
+    </ul>
+
+    <h2 id="arxiv">Papers from arXiv</h2>
+    <p>
+        When you add an arXiv paper or browse and search in Discover, the app requests the paper,
+        its details and the listings directly from arXiv (arxiv.org, export.arxiv.org and
+        ar5iv.labs.arxiv.org). arXiv receives your IP address and the papers or search terms
+        requested, as it would from a web browser, and its own privacy policy applies to that. The
+        paper the app reads is then saved to your library as described above.
+    </p>
+
+    <h2 id="how-we-use-it">How we use it</h2>
+    <p>
+        We use this information only to run {NAME}: to sign you in, prepare papers for listening,
+        keep your library in step across your phones, apply your subscription, and answer you when
+        you contact us. We use your email address to send sign-in codes and messages about your
+        account. We don't send marketing email unless you've asked for it.
+    </p>
+    <p>
+        The papers you add are private to your account. We don't share them with other people, use
+        them for advertising, or use them to train models.
+    </p>
+    <p>
+        The app has no ads, no analytics and no crash reporting service, and it doesn't use your
+        phone's advertising identifier.
+    </p>
+
+    <h2 id="processors">Who processes it for us</h2>
+    <ul>
+        <li>
+            <strong>Hosting.</strong> Our servers, database and stored files run with a hosting
+            provider that keeps them on our behalf and doesn't use them for its own purposes.
+        </li>
+        <li>
+            <strong>Email delivery.</strong> An email service delivers sign-in codes.
+        </li>
+        <li>
+            <strong>RevenueCat</strong> checks App Store and Google Play purchases.
+        </li>
+        <li>
+            <strong>Apple and Google</strong> process payments, under their own privacy policies,
+            when you subscribe.
+        </li>
+    </ul>
+    <p>
+        These companies may store and process information in the United States and other countries,
+        wherever you use {NAME} from. We share only what each needs to do its part.
+    </p>
+
+    <h2 id="website">This website</h2>
+    <p>
+        This website doesn't use cookies, analytics or advertising, and loads nothing from other
+        companies: its fonts are served from the site itself. The company that hosts it keeps
+        standard server logs, such as IP addresses and the pages requested, for a short time to keep
+        the site running and secure.
+    </p>
+    <p>
+        If you join the list on the <a href="/get/">get the app</a> page, we store your email
+        address, the phone you chose (iPhone or Android, if you picked one) and the page you signed
+        up from. We use them only to email you when {NAME} is available, and delete them once that
+        email has been sent or when you ask us to.
+    </p>
+
+    <h2 id="how-long">How long we keep it</h2>
+    <p>
+        Your account and library stay until you delete them. Deleting a paper removes its text and
+        any file or photos you uploaded for it. Sign-in codes expire after ten minutes. Copies in
+        backups are removed when those backups expire, within 30 days. RevenueCat and the stores
+        keep their records of purchases as the law and their own policies require.
+    </p>
+
+    <h2 id="deleting">Deleting your data</h2>
+    <p>
+        You can delete any paper from your library, and you can delete your account in the app under
+        Settings, Delete account. That deletes your account, library, notes and settings for good.
+        It doesn't cancel a subscription, which belongs to your App Store or Google Play account;
+        see <a href="/support/#cancel">cancel a subscription</a>. You can also email{" "}
+        <a href={mail}>{SUPPORT_EMAIL}</a> from the address you sign in with and we'll delete the
+        account for you.
+    </p>
+
+    <h2 id="children">Children</h2>
+    <p>
+        {NAME} isn't directed at children under 13, and we don't knowingly collect personal
+        information from them. If you think a child under 13 has given us information, email{" "}
+        <a href={mail}>{SUPPORT_EMAIL}</a> and we'll delete it.
+    </p>
+
+    <h2 id="rights">Your rights</h2>
+    <p>
+        Depending on where you live, you may have the right to access, correct, export or delete
+        your information, or to object to how we use it. Email <a href={mail}>{SUPPORT_EMAIL}</a>{" "}
+        and we'll respond. You can also complain to your local data protection authority.
+    </p>
+
+    <h2 id="changes">Changes</h2>
+    <p>
+        If we change this policy, we'll update the date at the top, and tell you in the app when the
+        change is significant.
+    </p>
+
+    <h2 id="contact">Contact</h2>
+    <p>
+        {NAME} is provided by {PUBLISHER}, a Delaware corporation.
+    </p>
+    <address>
+        {PUBLISHER}
+        <br />
+        Vancouver, British Columbia
+        <br />
+        Canada
+    </address>
+    <p>
+        Email: <a href={mail}>{SUPPORT_EMAIL}</a>
+    </p>
+</Prose>
