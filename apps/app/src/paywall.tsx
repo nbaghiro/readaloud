@@ -9,7 +9,7 @@ import { isServiceError } from "@readaloud/core/service-error";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { backend } from "./backend.ts";
 import { BRAND } from "./brand.ts";
@@ -57,6 +57,7 @@ function modeFor(entitlement: Entitlement | null, offer: Offer | undefined, now:
 export function Paywall() {
     const palette = usePalette();
     const insets = useSafeAreaInsets();
+    const { fontScale } = useWindowDimensions();
     const entitlement = useEntitlement();
     const [offers, setOffers] = useState<Offer[]>([]);
     const [chosen, setChosen] = useState<Offer["period"]>("year");
@@ -157,13 +158,65 @@ export function Paywall() {
         renewal: { title: "Plan starts", note: "Unless you cancel before then." },
     } as const;
 
+    // At accessibility text sizes the buttons and links scroll with the page instead of covering it.
+    const inlineFoot = fontScale > 1.5;
+    const foot = (
+        <View style={[styles.foot, { paddingBottom: inlineFoot ? 16 : insets.bottom + 6 }]}>
+            {mode === "subscribed" ? (
+                <Button label="Done" onPress={close} />
+            ) : (
+                <>
+                    <Button
+                        label={
+                            mode === "trial"
+                                ? "Start free trial"
+                                : chosen === "year"
+                                  ? "Start the yearly plan"
+                                  : "Start the monthly plan"
+                        }
+                        busy={busy === "buy"}
+                        disabled={busy !== null || offers.length === 0}
+                        onPress={() => {
+                            buy().catch(() => undefined);
+                        }}
+                    />
+                    <Button
+                        kind="ghost"
+                        label={
+                            mode === "trial" || mode === "plans"
+                                ? `Continue with ${FREE_DOCUMENT_LIMIT} free documents`
+                                : "Not now"
+                        }
+                        onPress={close}
+                    />
+                </>
+            )}
+            <View style={styles.links}>
+                <FootLink
+                    label={busy === "restore" ? "Restoring…" : "Restore purchase"}
+                    onPress={() => {
+                        if (busy === null) restore().catch(() => undefined);
+                    }}
+                />
+                <Text style={[styles.linkText, { color: palette.ink3 }]}> · </Text>
+                <FootLink label="Terms" onPress={() => openPage(BRAND.termsUrl)} />
+                <Text style={[styles.linkText, { color: palette.ink3 }]}> · </Text>
+                <FootLink label="Privacy" onPress={() => openPage(BRAND.privacyUrl)} />
+            </View>
+        </View>
+    );
+
     return (
         <View style={[styles.page, { backgroundColor: palette.bg }]}>
             <View style={styles.topbar}>
                 <IconButton icon="x" label="Close" onPress={close} />
             </View>
             <ScrollView contentContainerStyle={styles.body}>
-                <Text accessibilityRole="header" style={[styles.heading, { color: palette.ink }]}>
+                <Text
+                    accessibilityRole="header"
+                    maxFontSizeMultiplier={2}
+                    style={[styles.heading, { color: palette.ink }]}
+                >
                     {title}
                 </Text>
                 <Text style={[styles.lead, { color: palette.ink2 }]}>{lead}</Text>
@@ -228,51 +281,10 @@ export function Paywall() {
                         {error}
                     </Text>
                 ) : null}
+                {inlineFoot ? foot : null}
             </ScrollView>
 
-            <View style={[styles.foot, { paddingBottom: insets.bottom + 6 }]}>
-                {mode === "subscribed" ? (
-                    <Button label="Done" onPress={close} />
-                ) : (
-                    <>
-                        <Button
-                            label={
-                                mode === "trial"
-                                    ? "Start free trial"
-                                    : chosen === "year"
-                                      ? "Start the yearly plan"
-                                      : "Start the monthly plan"
-                            }
-                            busy={busy === "buy"}
-                            disabled={busy !== null || offers.length === 0}
-                            onPress={() => {
-                                buy().catch(() => undefined);
-                            }}
-                        />
-                        <Button
-                            kind="ghost"
-                            label={
-                                mode === "trial" || mode === "plans"
-                                    ? `Continue with ${FREE_DOCUMENT_LIMIT} free documents`
-                                    : "Not now"
-                            }
-                            onPress={close}
-                        />
-                    </>
-                )}
-                <View style={styles.links}>
-                    <FootLink
-                        label={busy === "restore" ? "Restoring…" : "Restore purchase"}
-                        onPress={() => {
-                            if (busy === null) restore().catch(() => undefined);
-                        }}
-                    />
-                    <Text style={[styles.linkText, { color: palette.ink3 }]}> · </Text>
-                    <FootLink label="Terms" onPress={() => openPage(BRAND.termsUrl)} />
-                    <Text style={[styles.linkText, { color: palette.ink3 }]}> · </Text>
-                    <FootLink label="Privacy" onPress={() => openPage(BRAND.privacyUrl)} />
-                </View>
-            </View>
+            {inlineFoot ? null : foot}
         </View>
     );
 }
@@ -288,7 +300,7 @@ function message(error: unknown): string {
 function FootLink({ label, onPress }: { label: string; onPress: () => void }) {
     const palette = usePalette();
     return (
-        <Pressable accessibilityRole="link" hitSlop={8} onPress={onPress}>
+        <Pressable accessibilityRole="link" onPress={onPress} style={styles.link}>
             <Text style={[styles.linkText, { color: palette.ink3 }]}>{label}</Text>
         </Pressable>
     );
@@ -438,6 +450,12 @@ const styles = StyleSheet.create({
         borderLeftWidth: 2,
     },
     foot: { paddingTop: 12, paddingHorizontal: 22, gap: 4 },
-    links: { flexDirection: "row", justifyContent: "center", alignItems: "center" },
+    links: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    link: { minHeight: 44, justifyContent: "center" },
     linkText: { fontFamily: FONT.sans, fontSize: 12 },
 });
