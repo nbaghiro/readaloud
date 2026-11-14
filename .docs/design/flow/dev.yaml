@@ -1,0 +1,40 @@
+appId: app.readaloud
+name: The development-only screens
+---
+- runFlow:
+    file: _as.yaml
+    env:
+      ACCOUNT: researcher
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Developer tools.*"
+- scroll
+- tapOn: "Developer tools.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: dev-tools
+- scrollUntilVisible:
+    element: "Narration check.*"
+    centerElement: true
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: dev-tools-data
+- tapOn: "Narration check.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: dev-narrate
+- runFlow: _edge-back.yaml
+- tapOn: "Merge checks.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: dev-checks
+- runFlow: _edge-back.yaml
+- tapOn: "Done"
+- scrollUntilVisible:
+    element: "Reading font"
+    direction: UP
+- tapOn: "Library"

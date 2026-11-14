@@ -1,0 +1,24 @@
+appId: app.readaloud
+name: The paywall in each plan state, then back to the trial
+---
+- runFlow:
+    file: _paywall.yaml
+    env:
+      PLAN: free
+- runFlow:
+    file: _paywall.yaml
+    env:
+      PLAN: trial
+- runFlow:
+    file: _paywall.yaml
+    env:
+      PLAN: active
+- runFlow:
+    file: _paywall.yaml
+    env:
+      PLAN: expired
+- runFlow:
+    file: _as.yaml
+    env:
+      ACCOUNT: researcher
+      PLAN: trial

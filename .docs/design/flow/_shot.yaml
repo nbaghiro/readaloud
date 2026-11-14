@@ -1,0 +1,6 @@
+# Waits for motion to settle, then saves the screen as ${NAME}-${THEME}.
+appId: app.readaloud
+---
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${NAME}-${THEME}

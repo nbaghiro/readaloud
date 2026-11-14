@@ -1,0 +1,85 @@
+appId: app.readaloud
+name: Settings from top to bottom, its prompts, the account sheet and the folder prompts
+---
+- runFlow:
+    file: _as.yaml
+    env:
+      ACCOUNT: researcher
+- tapOn: "Settings"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: settings-1-reading
+- scrollUntilVisible:
+    element: "Appearance"
+    centerElement: true
+- swipe:
+    start: "50%, 50%"
+    end: "50%, 30%"
+    duration: 1500
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: settings-2-skipping
+- scrollUntilVisible:
+    element: "Plan, .*"
+    centerElement: true
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: settings-3-account
+- scrollUntilVisible:
+    element: "Developer tools.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: settings-4-end
+- tapOn: "Report a mispronounced word.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: settings-report-word
+- tapOn: "OK"
+- tapOn: "Your account.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: account
+- swipe:
+    direction: DOWN
+- tapOn: "Sign out.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: settings-sign-out
+- tapOn: "Cancel"
+- tapOn: "Delete account.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: settings-delete-account
+- tapOn: "Cancel"
+# Folder prompts.
+- tapOn: "Folders"
+- tapOn: "New folder"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: folders-new
+- tapOn: "Cancel"
+- longPressOn: "Mamba: Linear.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: folders-move
+- tapOn: "Cancel"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Replay the introduction.*"
+    centerElement: true
+- tapOn: "Replay the introduction.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: onboarding-replay
+- tapOn: "Skip"

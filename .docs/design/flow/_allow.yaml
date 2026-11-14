@@ -1,0 +1,8 @@
+# Answers the system's notification prompt if it shows.
+appId: app.readaloud
+---
+- runFlow:
+    when:
+      visible: ".*Would Like to Send You Notifications"
+    commands:
+      - tapOn: "Allow"

@@ -1,0 +1,101 @@
+appId: app.readaloud
+name: More reader states, notes, Discover and search with the mini player
+---
+- runFlow:
+    file: _as.yaml
+    env:
+      ACCOUNT: researcher
+- runFlow: _speed.yaml
+# A paper that hasn't been started opens on its title page.
+- tapOn: "Folders"
+- tapOn: "Training Compute-Optimal.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: reader-title
+- tapOn: "Back"
+# LoRA has its related work switched off.
+- tapOn: "LoRA: Low-Rank.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- tapOn: "Sections"
+- scrollUntilVisible:
+    element: "Understanding the Low-Rank Updates.*"
+- tapOn: "Understanding the Low-Rank Updates.*"
+- waitForAnimationToEnd
+- swipe:
+    start: "50%, 25%"
+    end: "50%, 77%"
+    duration: 1500
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: reader-skipped-section
+- tapOn: "Back"
+# DDPM: the ruled algorithm, announced rather than read.
+- tapOn: "Library"
+- tapOn: "Denoising Diffusion Probabilistic Models.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- tapOn: "Sections"
+- tapOn: "Diffusion models and denoising.*"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Algorithm 1.*"
+    visibilityPercentage: 60
+    timeout: 60000
+    centerElement: true
+- tapOn: "Algorithm 1.*"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 20000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: reader-algorithm
+- tapOn: "Open player"
+- extendedWaitUntil:
+    visible:
+      id: "now-place"
+    timeout: 10000
+- tapOn: "Notes"
+- extendedWaitUntil:
+    visible: "Ask about the weighting.*"
+    timeout: 10000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: notes
+- tapOn: "Back"
+- tapOn: "Close"
+- tapOn: "Back"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: home
+- tapOn: "Discover"
+- extendedWaitUntil:
+    visible: "Under 15 minutes"
+    timeout: 20000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: discover
+- tapOn: "Search arXiv"
+- inputText: "speculative decoding"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Results for.*"
+    timeout: 20000
+- hideKeyboard
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: discover-search
+- tapOn: "Clear"
+- tapOn: "Pause"

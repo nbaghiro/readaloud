@@ -1,0 +1,8 @@
+# Closes the processing screen, then the link screen under it when there is one.
+appId: app.readaloud
+---
+- tapOn: "Close"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Back"
+    optional: true

@@ -1,0 +1,21 @@
+# Sets the researcher's plan to ${PLAN}, opens the paywall from Settings and saves it.
+appId: app.readaloud
+---
+- runFlow:
+    file: _as.yaml
+    env:
+      ACCOUNT: researcher
+      PLAN: ${PLAN}
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Plan, .*"
+    centerElement: true
+- tapOn: "Plan, .*"
+- extendedWaitUntil:
+    visible: "Restore purchase"
+    timeout: 10000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: paywall-${PLAN}
+- tapOn: "Close"

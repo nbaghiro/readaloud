@@ -1,0 +1,56 @@
+appId: app.readaloud
+name: Onboarding for a new reader, the first paywall and the empty library
+---
+- runFlow:
+    file: _as.yaml
+    env:
+      ACCOUNT: new
+      RESET: "1"
+      PLAN: free
+      WAIT: "Listen to the papers you need to read"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: onboarding-1-welcome
+- tapOn: "Continue"
+- tapOn: "Technical articles"
+- tapOn: "Textbooks and lecture notes"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: onboarding-2-topics
+- tapOn: "Continue"
+- assertVisible: "Choose a voice"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: onboarding-3-voice
+- tapOn: "Continue"
+- assertVisible: "What should be skipped?"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: onboarding-4-skip
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Start free trial"
+    timeout: 10000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: paywall-onboarding
+- tapOn: "Continue with 3 free documents"
+- extendedWaitUntil:
+    visible: "Papers you add will appear here."
+    timeout: 10000
+- runFlow:
+    file: _allow.yaml
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: home-empty
+- tapOn: "Folders"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: folders-empty

@@ -1,0 +1,164 @@
+appId: app.readaloud
+name: Every way to add a paper, processing, choosing what to hear and the errors
+---
+- runFlow:
+    file: _as.yaml
+    env:
+      ACCOUNT: researcher
+      RESET: "1"
+      PLAN: trial
+- runFlow: _speed.yaml
+- tapOn: "Add"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: add
+- tapOn: "Paste a link.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: add-link
+- tapOn: "Link"
+- inputText: "https://doi.org/10.1038/nature14539"
+- tapOn: "Add to library"
+- runFlow:
+    file: _allow.yaml
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: processing-unavailable
+- runFlow: _close.yaml
+# A paper in the fixtures, then a live one fetched from arXiv, which shows its steps for longer.
+- tapOn: "Add"
+- tapOn: "Paste a link.*"
+- tapOn: "Link"
+- inputText: "https://arxiv.org/abs/2307.08691"
+- tapOn: "Add to library"
+- runFlow:
+    file: _allow.yaml
+- extendedWaitUntil:
+    visible: "Choose what to hear"
+    timeout: 60000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: choose
+- scrollUntilVisible:
+    element: "Page headers.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: choose-end
+- runFlow: _close.yaml
+- tapOn: "Add"
+- tapOn: "Paste a link.*"
+- tapOn: "Link"
+- inputText: "2401.04088"
+- tapOn: "Add to library"
+- extendedWaitUntil:
+    visible: ".*, running"
+    timeout: 10000
+- takeScreenshot: processing-${THEME}
+- extendedWaitUntil:
+    visible: "Choose what to hear"
+    timeout: 120000
+- runFlow: _close.yaml
+- tapOn: "Upload.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: add-upload
+- tapOn: "Back"
+- tapOn: "Add"
+- tapOn: "Scan pages.*"
+- extendedWaitUntil:
+    visible: "Take photo"
+    timeout: 10000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: scan
+- tapOn: "Take photo"
+- waitForAnimationToEnd
+- tapOn: "Take photo"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: scan-pages
+- tapOn: "Done.*"
+- extendedWaitUntil:
+    visible: "Preparing your pages|Choose what to hear|Not available yet"
+    timeout: 30000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: processing-scan
+- runFlow: _close.yaml
+- tapOn: "Add"
+- tapOn: "Paste text.*"
+- waitForAnimationToEnd
+- tapOn: "Text to add.*"
+- inputText: "Speculative decoding drafts several tokens with a small model, then checks them in one pass of the large model. Accepted tokens cost no extra passes."
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: paste
+- tapOn: "Add to library"
+- extendedWaitUntil:
+    visible: "Choose what to hear|Preparing your text"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Choose what to hear"
+    timeout: 30000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: choose-paste
+- runFlow: _close.yaml
+- tapOn: "Forward email.*"
+- extendedWaitUntil:
+    notVisible: "Finding your address"
+    timeout: 10000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: email
+- swipe:
+    direction: DOWN
+# Offline: the link screen says so where the button is.
+- runFlow:
+    file: _devflag.yaml
+    env:
+      FLAG: "Simulate offline"
+- tapOn: "Add"
+- tapOn: "Paste a link.*"
+- tapOn: "Link"
+- inputText: "2401.04088"
+- tapOn: "Add to library"
+- extendedWaitUntil:
+    visible: "You're offline.*"
+    timeout: 15000
+- tapOn: "Paste a link"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: add-link-offline
+- tapOn: "Back"
+- runFlow:
+    file: _devflag.yaml
+    env:
+      FLAG: "Simulate offline"
+# An arXiv ID that doesn't exist fails on the processing screen, with a way forward.
+- tapOn: "Add"
+- tapOn: "Paste a link.*"
+- tapOn: "Link"
+- inputText: "2401.99999"
+- tapOn: "Add to library"
+- extendedWaitUntil:
+    visible: "Try again"
+    timeout: 60000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: processing-error
+- runFlow: _close.yaml

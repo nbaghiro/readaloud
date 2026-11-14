@@ -1,0 +1,17 @@
+# Flips the developer tools' "${FLAG}" switch.
+appId: app.readaloud
+---
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Developer tools.*"
+- scroll
+- tapOn: "Developer tools.*"
+- scrollUntilVisible:
+    element: "${FLAG}.*"
+    centerElement: true
+- tapOn: "${FLAG}.*"
+- tapOn: "Done"
+- scrollUntilVisible:
+    element: "Reading font"
+    direction: UP
+- tapOn: "Library"

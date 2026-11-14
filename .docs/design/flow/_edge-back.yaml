@@ -1,0 +1,8 @@
+# Goes back with the iOS edge swipe, for screens without a back button.
+appId: app.readaloud
+---
+- swipe:
+    start: "1%, 50%"
+    end: "85%, 50%"
+    duration: 400
+- waitForAnimationToEnd

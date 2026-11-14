@@ -1,0 +1,145 @@
+appId: app.readaloud
+name: Researcher folders, the reader and the player on Attention Is All You Need
+---
+- runFlow:
+    file: _as.yaml
+    env:
+      ACCOUNT: researcher
+      RESET: "1"
+      PLAN: trial
+- runFlow: _speed.yaml
+- tapOn: "Folders"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: folders-open
+- tapOn: "Reading group, week 9.*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: folders
+- tapOn: "Reading group, week 9.*"
+- tapOn: "Attention Is All You Need.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- tapOn: "Sections"
+- tapOn: "Model Architecture.*"
+- waitForAnimationToEnd
+# The speed chip reads 1.2× everywhere it shows.
+- tapOn: "Speed, .*"
+- tapOn: "1.2×"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: speed
+- swipe:
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Figure 2"
+    visibilityPercentage: 50
+    timeout: 60000
+    centerElement: true
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: reader-figure
+- scrollUntilVisible:
+    element: "FFN\\(x\\).*"
+    visibilityPercentage: 50
+    timeout: 60000
+    centerElement: true
+- tapOn: "FFN\\(x\\).*"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 20000
+- takeScreenshot: reader-equation-${THEME}
+- tapOn: "Sections"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: sections
+- swipe:
+    direction: DOWN
+- tapOn: "Pause"
+# The player on a plain sentence of prose.
+- tapOn: "While the lin.*"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 20000
+- tapOn: "Open player"
+- extendedWaitUntil:
+    visible:
+      id: "now-place"
+    timeout: 10000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: player
+- tapOn: "voice, .*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: voice
+- swipe:
+    direction: DOWN
+- tapOn: "Notes"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: notes-empty
+- tapOn: "Back"
+- tapOn: "Close"
+- tapOn: "Pause"
+- tapOn: "Text and display"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: display
+- swipe:
+    direction: DOWN
+# Hold a sentence to save it; the toast is the subject here. A short hold keeps the toast up.
+- tapOn: "Sections"
+- tapOn: "Model Architecture.*"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "While the lin.*"
+    visibilityPercentage: 100
+    timeout: 60000
+    centerElement: true
+- swipe:
+    start: "50%, 45%"
+    end: "50%, 45%"
+    duration: 900
+- takeScreenshot: reader-note-saved-${THEME}
+- extendedWaitUntil:
+    notVisible: "Saved .*"
+    timeout: 10000
+    optional: true
+- scrollUntilVisible:
+    element: "Table 1.*"
+    visibilityPercentage: 50
+    timeout: 60000
+    centerElement: true
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: reader-table
+- tapOn: "Sections"
+- tapOn: "Attention Visualizations.*"
+- waitForAnimationToEnd
+- scroll
+- scroll
+- scrollUntilVisible:
+    element: "² We used.*"
+    direction: UP
+    timeout: 30000
+    centerElement: true
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: reader-footnotes
+# Leave Attention part-way through, where the other shots expect it.
+- tapOn: "Sections"
+- tapOn: "Model Architecture.*"
+- tapOn: "Back"

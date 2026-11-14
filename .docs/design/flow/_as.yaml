@@ -1,0 +1,18 @@
+# Launches, then signs in as ${ACCOUNT} through the development deep link.
+# RESET=1 seeds the account fresh from the fixtures; PLAN sets the stub's plan.
+appId: app.readaloud
+---
+- runFlow: _launch.yaml
+- openLink: "readaloud://dev/${ACCOUNT}?reset=${RESET || '0'}&plan=${PLAN || ''}"
+- extendedWaitUntil:
+    visible:
+      id: "dev-link"
+    timeout: 3000
+    optional: true
+- extendedWaitUntil:
+    notVisible:
+      id: "dev-link"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "${WAIT || 'Library'}"
+    timeout: 15000

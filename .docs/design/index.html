@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>readaloud screens</title>
+<script>try { var t = localStorage.getItem("ra-shots-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Journal tokens, from .docs/design-system.md and the marketing explorer's journal.css. */
+:root {
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --serif: "EB Garamond", Garamond, Georgia, serif;
+  --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gutter: 32px;
+}
+:root, [data-theme="light"] {
+  --bg: #ffffff; --sunk: #f1f2f4; --ink: #16181d; --ink2: #474b55; --ink3: #6a6e78;
+  --line: #e1e3e8; --line2: #c9ccd3; --rule: #16181d;
+  --accent: #1f3d6b; --fill: #1f3d6b; --on-accent: #ffffff;
+  --frame-ring: #5d5c60; --frame-drop: rgba(12, 18, 32, .45);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111317; --sunk: #0c0e11; --ink: #e4e6ea; --ink2: #a8adb6; --ink3: #868b95;
+    --line: #2a2d33; --line2: #3a3e46; --rule: #e4e6ea;
+    --accent: #9fb8e3; --fill: #3a62a8; --on-accent: #ffffff;
+    --frame-ring: #6a696e; --frame-drop: rgba(0, 0, 0, .7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111317; --sunk: #0c0e11; --ink: #e4e6ea; --ink2: #a8adb6; --ink3: #868b95;
+  --line: #2a2d33; --line2: #3a3e46; --rule: #e4e6ea;
+  --accent: #9fb8e3; --fill: #3a62a8; --on-accent: #ffffff;
+  --frame-ring: #6a696e; --frame-drop: rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 17px/1.55 var(--serif); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+@media (max-width: 640px) { :root { --gutter: 16px; } }
+
+/* Masthead */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 10px; border-bottom: 3px double var(--rule); }
+.wordmark { display: inline-flex; align-items: center; gap: 9px; font: 600 20px/1 var(--serif); color: var(--ink); text-decoration: none; }
+.wordmark svg { width: 28px; height: 28px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 4px; overflow: hidden; }
+.seg button { font: 500 13px var(--sans); color: var(--ink2); padding: 7px 11px; }
+.seg button + button { border-left: 1px solid var(--line2); }
+.seg button[aria-pressed="true"] { background: var(--fill); color: var(--on-accent); }
+.intro { padding: 36px 0 8px; max-width: 760px; }
+.intro .k { font: 500 15px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--accent); }
+.intro h1 { font: 500 clamp(32px, 5vw, 46px)/1.1 var(--serif); margin: 6px 0 14px; letter-spacing: -.01em; }
+.intro p { margin: 0 0 10px; color: var(--ink2); }
+.intro code { font: 14px ui-monospace, "SF Mono", Menlo, monospace; background: var(--sunk); padding: 1px 5px; border-radius: 3px; }
+.toc { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 18px 0 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font: 500 14px var(--sans); }
+.toc a { text-decoration: none; }
+.toc span { color: var(--ink3); font-weight: 400; }
+
+/* Groups and screens */
+.group { padding-top: 34px; }
+.group > h2 { font: 600 19px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .08em; margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: baseline; }
+.group > h2 small { font: 400 13px var(--sans); letter-spacing: 0; font-variant-caps: normal; color: var(--ink3); }
+.group > p { margin: 8px 0 0; color: var(--ink2); max-width: 760px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 40px 36px; margin-top: 24px; }
+body.one .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.screen { border-top: 1px solid var(--line); padding-top: 12px; min-width: 0; }
+.screen h3 { font: 500 21px/1.2 var(--serif); margin: 0; }
+.screen .d { margin: 4px 0 14px; color: var(--ink2); font-size: 16px; line-height: 1.45; }
+.pair { display: flex; gap: 14px; justify-content: flex-start; }
+.pair figure { margin: 0; flex: 1 1 0; min-width: 0; max-width: 220px; }
+body.one .pair figure { max-width: 240px; }
+body.light-only .pair .dk, body.dark-only .pair .lt { display: none; }
+.pair figcaption { font: 13px var(--sans); color: var(--ink3); margin-top: 10px; display: flex; gap: 6px; }
+
+/* A phone around a 1206×2622 shot, after the marketing explorer's .dev frame. */
+.dev { position: relative; display: block; padding: 2.77%; border-radius: 15.8% / 7.5%; background: #050506;
+  box-shadow: 0 0 0 1.5px #2b2b2e, 0 0 0 3px var(--frame-ring), 0 0 0 4.5px #1b1b1d, 0 28px 44px -24px var(--frame-drop); }
+.dev img { display: block; width: 100%; height: auto; aspect-ratio: 1206 / 2622; border-radius: 13% / 6%; background: var(--sunk); }
+.dev::after { content: ""; position: absolute; top: 2.35%; left: 50%; width: 30%; height: 4.1%; border-radius: 99px; background: #000; transform: translateX(-50%); }
+a.dev:hover { box-shadow: 0 0 0 1.5px #2b2b2e, 0 0 0 3px var(--accent), 0 0 0 4.5px #1b1b1d, 0 28px 44px -24px var(--frame-drop); }
+
+.missing { margin-top: 44px; border-top: 1px solid var(--rule); padding-top: 12px; max-width: 760px; }
+.missing h2 { font: 600 19px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .08em; margin: 0 0 6px; }
+.missing ul { margin: 0; padding-left: 1.1em; color: var(--ink2); }
+.missing li { margin-bottom: 6px; }
+.foot { margin-top: 56px; border-top: 3px double var(--rule); padding: 18px 0 48px; font: 14px/1.6 var(--sans); color: var(--ink3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="wordmark"><svg viewBox="5 5.5 90 90" aria-hidden="true"><path d="M50 28C40 21 24 21 10 25V77C24 73 40 73 50 80Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M50 28C60 21 76 21 90 25V77C76 73 60 73 50 80Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M19 38H41M19 48H41M19 58H35M59 37H81M59 59H75" stroke="currentColor" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/><path d="M59 48H81" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round"/></svg>readaloud</span>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Shots">
+        <button type="button" data-show="both" aria-pressed="true">Both</button>
+        <button type="button" data-show="light-only" aria-pressed="false">Light</button>
+        <button type="button" data-show="dark-only" aria-pressed="false">Dark</button>
+      </div>
+      <div class="seg" role="group" aria-label="Page theme">
+        <button type="button" data-page="light" aria-pressed="false">Paper</button>
+        <button type="button" data-page="dark" aria-pressed="false">Night</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="intro">
+    <div class="k">screen gallery</div>
+    <h1>Every screen in the first version</h1>
+    <p>These are captures from the development build on the “Readaloud iPhone 17 Pro” simulator, signed in to the demo accounts with their real arXiv papers. Each screen is shown in light and dark at the simulator’s native size (1206 × 2622, PNG), with the status bar set to 9:41 and full signal and battery. Tap a phone to open its PNG.</p>
+    <p>A Maestro flow in <code>.docs/design/flow/</code> takes them. Start Metro on 8153 and run <code>sh .docs/design/flow/shots.sh</code>; it captures both themes, then resets every demo account to its fixtures and plan.</p>
+    <nav class="toc" id="toc" aria-label="Areas"></nav>
+  </div>
+
+  <main id="groups"></main>
+
+  <section class="missing">
+    <h2>Not captured</h2>
+    <ul id="missing"></ul>
+  </section>
+
+  <div class="foot">readaloud is a working name. Published by GalleoApp, Inc. Screens from the <code>build/v1</code> branch.</div>
+</div>
+
+<script>
+"use strict";
+// [file name, title, one line]. Each has shots/<file>-light.png and shots/<file>-dark.png.
+const GROUPS = [
+  { id: "sign-in", title: "Signing in", note: "A development build lists the demo accounts under the email field and says the code is 000000.", screens: [
+    ["sign-in", "Sign in", "Email first, then a 6 digit code. The demo accounts sign in with one tap."],
+    ["sign-in-email", "Typing an email", "The email field with the keyboard up."],
+    ["sign-in-code", "Enter the code", "The code step, with the number pad and a timer before a new code can be sent."],
+    ["sign-in-code-wrong", "A wrong code", "The message under the field when the code doesn't match."],
+  ] },
+  { id: "onboarding", title: "Onboarding", note: "The new account goes through four steps, then sees the plan once.", screens: [
+    ["onboarding-1-welcome", "Welcome", "What the app does, with a sample sentence marked as it would be read."],
+    ["onboarding-2-topics", "What you’ll listen to", "Topics set what's skipped by default."],
+    ["onboarding-3-voice", "Choose a voice", "Six voices by name and accent; tapping one plays a sample."],
+    ["onboarding-4-skip", "What to skip", "Citations, footnotes, references, captions and page headers."],
+    ["paywall-onboarding", "The plan, at the end of onboarding", "Seven days free with the trial timeline, or carry on with three free documents."],
+    ["onboarding-replay", "The introduction again", "Opened from Settings, with a way to skip it."],
+  ] },
+  { id: "library", title: "Library", note: "The first tab. “Library” in the tab bar is Home.", screens: [
+    ["home", "Library, while listening", "Ways to add a paper, the reading list with the paper being read, and the mini player."],
+    ["home-systems", "Another reader’s library", "The systems account's papers on FlashAttention, PagedAttention and ZeRO."],
+    ["home-empty", "An empty library", "A new account before any paper is added."],
+  ] },
+  { id: "discover", title: "Discover", note: "Open-access papers from arXiv's public API, fetched live, so the lists change from day to day.", screens: [
+    ["discover", "Discover", "Papers for the categories in your library, with short ones first."],
+    ["discover-search", "Search", "Results for a search of arXiv, with a plus to add each one."],
+  ] },
+  { id: "folders", title: "Folders", screens: [
+    ["folders", "Folders, closed", "Folders with roman numerals and counts, then the papers added most recently."],
+    ["folders-open", "A folder open", "Its papers appear indented, in italic, with their listening times."],
+    ["folders-new", "New folder", "The prompt for a folder's name."],
+    ["folders-move", "Move to a folder", "Holding a paper offers the folders it can move to."],
+    ["folders-empty", "No folders yet", "A new account's Folders tab."],
+  ] },
+  { id: "reader", title: "Reader", note: "Attention Is All You Need unless noted. The sentence being read has the wash and an ink blue underline.", screens: [
+    ["reader-title", "Title page", "A paper that hasn't been started opens on its title, byline and abstract. Training Compute-Optimal Large Language Models."],
+    ["reader-figure", "Figure", "The paper's own figure with a “Fig. 2 |” caption, skipped while captions are skipped."],
+    ["reader-equation", "Equation being read", "The feed-forward equation on the wash while it's read in words."],
+    ["reader-algorithm", "Algorithm", "DDPM's training and sampling algorithms between rules, announced rather than read line by line."],
+    ["reader-algorithm-flashattention", "Algorithm, FlashAttention-2", "The forward pass being announced, on the systems account."],
+    ["reader-adam", "Adam’s update rule", "Section 2 of Adam on the maths account, dense with inline maths."],
+    ["reader-ricci", "Ricci flow", "Perelman's entropy formula paper, mostly notation."],
+    ["reader-table", "Table", "A results table, kept on the page and announced."],
+    ["reader-footnotes", "Footnotes", "Footnotes at the end of the paper, greyed while they're skipped."],
+    ["reader-skipped-section", "A skipped section", "LoRA with Related Works switched off, collapsed to one line."],
+    ["reader-note-saved", "Holding a sentence", "Holding a sentence saves it to notes and says which one."],
+    ["sections", "Sections", "Jump to a section or switch it off. The one playing is marked."],
+    ["display", "Text and display", "Reading font, size, line spacing and highlight."],
+    ["speed", "Speed", "0.5× to 4× in steps of 0.05, words a minute and the finish time."],
+    ["speed-limit", "Speed over the plan’s limit", "On an expired plan, speeds over 2× ask for a plan."],
+  ] },
+  { id: "player", title: "Player", screens: [
+    ["player", "Player", "The current sentence as a pull quote, the section strip, transport, and speed, voice and skipping."],
+    ["player-flashattention", "Player, FlashAttention-2", "The systems account listening to the algorithm section."],
+    ["voice", "Voice", "Voices by accent, with initials and a sample button."],
+    ["voice-locked", "Voices on an expired plan", "Voices other than the free one ask for a plan."],
+    ["notes", "Notes", "Saved sentences for DDPM, each with a note and where it's from."],
+    ["notes-empty", "No notes yet", "What the notes screen says before anything is saved."],
+  ] },
+  { id: "adding", title: "Adding a paper", note: "arXiv links and pasted text work in this version. The other sources say plainly that they're coming.", screens: [
+    ["add", "Add sheet", "Every way to add something, from the plus in the tab bar."],
+    ["add-link", "Paste a link", "An arXiv link or ID, with files below."],
+    ["add-link-offline", "Offline", "With no connection the link screen says so under the field."],
+    ["processing-unavailable", "A DOI", "A DOI can't be added in this version; the screen offers an arXiv link or pasted text."],
+    ["add-upload", "Upload a file", "Files, Google Drive, Dropbox and Zotero, which aren't available yet."],
+    ["processing", "Processing", "The named steps while Mixtral of Experts is fetched from arXiv and parsed on the phone."],
+    ["choose", "Choose what to hear", "FlashAttention-2's sections with switches and their listening times."],
+    ["choose-end", "Choose what to hear, below", "What to skip while reading, and the start button with the total time."],
+    ["scan", "Scan pages", "The camera with the page outlined. The simulator has no camera, so it shows a sample page."],
+    ["scan-pages", "Pages taken", "Two pages along the bottom and the Done button."],
+    ["processing-scan", "Scanned pages", "Scanned pages can't be read in this version yet; the screen says what to do instead."],
+    ["paste", "Paste text", "Text typed or pasted into the sheet."],
+    ["choose-paste", "Pasted text, ready", "Choose what to hear for a pasted note."],
+    ["email", "Forward an email", "Your private address for newsletters, and whether forwarding is on yet."],
+    ["processing-error", "Couldn’t be added", "An arXiv ID that doesn't exist: what went wrong and what to try next."],
+  ] },
+  { id: "plans", title: "Plans", note: "The plan screen from Settings in each state. Prices are placeholders until the App Store listing exists.", screens: [
+    ["paywall-free", "Free", "Seven days free, then yearly or monthly."],
+    ["paywall-trial", "Trial", "Full access during the trial, with when it ends."],
+    ["paywall-active", "Active", "Full access on the yearly plan."],
+    ["paywall-expired", "Expired", "The trial has ended; choose a plan."],
+  ] },
+  { id: "settings", title: "Settings", screens: [
+    ["settings-1-reading", "Settings: reading", "Reading font, text size, line spacing and highlight."],
+    ["settings-2-skipping", "Settings: skipping", "What's skipped while reading, and how maths and code are read."],
+    ["settings-3-account", "Settings: listening and account", "Voice, speed, plan, restore and links."],
+    ["settings-4-end", "Settings: the end", "Signing out, deleting the account and, in development builds, the developer tools."],
+    ["settings-report-word", "Report a word", "Says plainly that reporting a word isn't available yet."],
+    ["account", "Your account", "Who you're signed in as, the plan and the introduction."],
+    ["settings-sign-out", "Sign out", "The confirmation before signing out."],
+    ["settings-delete-account", "Delete account", "The confirmation before deleting the account."],
+  ] },
+  { id: "development", title: "Development builds only", note: "Left out of a release bundle. Shown for completeness, not for creative use.", screens: [
+    ["dev-tools", "Developer tools", "Switch account and plan, and simulate a slow or offline network."],
+    ["dev-tools-data", "Developer tools: data and voices", "Resets, the two checks and which system voice each slot uses."],
+    ["dev-narrate", "Narration check", "Renders and plays a sample with the best English voice."],
+    ["dev-checks", "Merge checks", "Narrates a paper, adds one from arXiv and shows the plan's limits."],
+  ] },
+];
+
+const MISSING = [
+  "Privacy and Terms open web pages in the browser, outside the app.",
+  "“Cancel any time” opens the App Store's subscription settings, which the simulator doesn't have.",
+  "Lock screen and Control Centre playback, and the “paper is ready” and trial reminder notifications: the simulator has no lock screen controls, and notifications are system screens.",
+  "The camera itself: the simulator has no camera, so Scan pages shows a sample page from a demo paper, as development builds do.",
+  "The system Files picker behind “Files on this phone”, and the photo library behind the scan screen's picker. Both are system screens.",
+  "“Some changes haven't been sent”, the second sign-out prompt: it needs a sync that failed part-way, which the developer tools can't set up on demand.",
+  "The reader's own load error and the sign-in rate limit: neither can be triggered from the demo accounts or the developer tools.",
+];
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+const shot = (file, t, title) => `<figure class="${t === "light" ? "lt" : "dk"}"><a class="dev" href="shots/${file}-${t}.png" aria-label="${esc(title)}, ${t}, PNG"><img src="shots/${file}-${t}.png" alt="${esc(title)} in ${t}" width="1206" height="2622" loading="lazy" decoding="async"></a><figcaption><a href="shots/${file}-${t}.png">${file}-${t}.png</a></figcaption></figure>`;
+let total = 0;
+document.getElementById("groups").innerHTML = GROUPS.map(g => {
+  total += g.screens.length;
+  return `<section class="group" id="${g.id}"><h2>${esc(g.title)}<small>${g.screens.length} ${g.screens.length === 1 ? "screen" : "screens"}</small></h2>${g.note ? `<p>${esc(g.note)}</p>` : ""}<div class="grid">${g.screens.map(([file, title, d]) => `<article class="screen"><h3>${esc(title)}</h3><p class="d">${esc(d)}</p><div class="pair">${shot(file, "light", title)}${shot(file, "dark", title)}</div></article>`).join("")}</div></section>`;
+}).join("");
+document.getElementById("toc").innerHTML = GROUPS.map(g => `<a href="#${g.id}">${esc(g.title)}</a>`).join("") + `<span>${total} screens, ${total * 2} PNGs</span>`;
+document.getElementById("missing").innerHTML = MISSING.map(m => `<li>${m}</li>`).join("");
+
+const showButtons = document.querySelectorAll("[data-show]");
+function show(mode) {
+  document.body.classList.remove("light-only", "dark-only", "one");
+  if (mode !== "both") document.body.classList.add(mode, "one");
+  showButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.show === mode)));
+  try { localStorage.setItem("ra-shots-show", mode); } catch (e) {}
+}
+showButtons.forEach(b => b.addEventListener("click", () => show(b.dataset.show)));
+try { show(localStorage.getItem("ra-shots-show") || "both"); } catch (e) { show("both"); }
+
+const pageButtons = document.querySelectorAll("[data-page]");
+const current = () => document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+function paintPage() { pageButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.page === current()))); }
+pageButtons.forEach(b => b.addEventListener("click", () => {
+  document.documentElement.setAttribute("data-theme", b.dataset.page);
+  try { localStorage.setItem("ra-shots-theme", b.dataset.page); } catch (e) {}
+  paintPage();
+}));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintPage);
+paintPage();
+</script>
+</body>
+</html>

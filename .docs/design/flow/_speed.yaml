@@ -1,0 +1,15 @@
+# Sets the listening speed to 1.2× from Settings.
+appId: app.readaloud
+---
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Speed, .*"
+    centerElement: true
+- tapOn: "Speed, .*"
+- tapOn: "1.2×"
+- swipe:
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Reading font"
+    direction: UP
+- tapOn: "Library"

@@ -5,6 +5,8 @@ pnpm-lock.yaml
 apps/app/fixtures/demo/
 packages/arxiv/fixtures/
 scripts/.cache/
+# Screen gallery: captures, a hand-written page and its Maestro flow.
+.docs/design/
 # Written before the tooling existed; kept exactly as authored.
 .docs/design-system.md
 .docs/listening-teardown.md

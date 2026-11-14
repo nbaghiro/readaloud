@@ -24,6 +24,12 @@ server: async calls, small delays, real errors.
 do to replace it, in the order to build them. `.docs/demo-accounts.md` says how to run the app in
 the simulator, sign in to the demo accounts and rebuild their papers.
 
+`.docs/design/` is the screen gallery: every screen of the app in light and dark, captured from the
+development build with the demo accounts, for product shots and creative work. `index.html` shows
+them in phone frames and `shots/` holds the PNGs at the simulator's native size. To regenerate them,
+start Metro on 8153 and run `sh .docs/design/flow/shots.sh`; the Maestro flow beside it captures
+both themes, then resets every demo account to its fixtures and plan.
+
 ## Builds
 
 - **Development** (`pnpm --filter app ios`, Metro on 8153): the fakes, the demo accounts and

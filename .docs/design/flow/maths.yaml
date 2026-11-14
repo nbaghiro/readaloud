@@ -1,0 +1,56 @@
+appId: app.readaloud
+name: Adam and the Ricci flow on the expired maths account, with the plan limits
+---
+- runFlow:
+    file: _as.yaml
+    env:
+      ACCOUNT: maths
+      RESET: "1"
+      PLAN: expired
+- runFlow: _auto.yaml
+- tapOn: "Adam: A Method.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- tapOn: "Sections"
+- tapOn: "Algorithm(, | ·).*"
+- waitForAnimationToEnd
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: reader-adam
+- tapOn: "Speed, .*"
+- tapOn: "2.5×"
+- extendedWaitUntil:
+    visible: "Restore purchase"
+    timeout: 10000
+- tapOn: "Close"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: speed-limit
+- swipe:
+    direction: DOWN
+- tapOn: "Open player"
+- extendedWaitUntil:
+    visible:
+      id: "now-place"
+    timeout: 10000
+- tapOn: "voice, .*"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: voice-locked
+- swipe:
+    direction: DOWN
+- tapOn: "Close"
+- tapOn: "Back"
+- tapOn: "The entropy formula.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: reader-ricci
+- tapOn: "Back"

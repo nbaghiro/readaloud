@@ -1,0 +1,40 @@
+appId: app.readaloud
+name: Sign-in, the code step and a wrong code
+---
+- runFlow:
+    file: _as.yaml
+    env:
+      ACCOUNT: out
+      WAIT: "Sign in"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: sign-in
+- tapOn: "Email address"
+- inputText: "researcher@demo.readaloud.app"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: sign-in-email
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Enter the code"
+    timeout: 10000
+- tapOn: "Sign-in code"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: sign-in-code
+- inputText: "123456"
+- extendedWaitUntil:
+    visible: ".*code.*"
+    timeout: 5000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: sign-in-code-wrong
+- eraseText: 6
+- inputText: "000000"
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 15000

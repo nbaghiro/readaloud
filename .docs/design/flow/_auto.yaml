@@ -1,0 +1,12 @@
+# Lets the app follow the system theme, so one run captures light and the next dark.
+appId: app.readaloud
+---
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Appearance"
+    centerElement: true
+- tapOn: "Auto"
+- scrollUntilVisible:
+    element: "Reading font"
+    direction: UP
+- tapOn: "Library"

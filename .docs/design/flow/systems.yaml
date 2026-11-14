@@ -1,0 +1,47 @@
+appId: app.readaloud
+name: FlashAttention-2 on the systems account
+---
+- runFlow:
+    file: _as.yaml
+    env:
+      ACCOUNT: systems
+      RESET: "1"
+      PLAN: active
+- runFlow: _auto.yaml
+- runFlow: _speed.yaml
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: home-systems
+- tapOn: "FlashAttention-2.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- tapOn: "Sections"
+- tapOn: "FlashAttention-2: Algorithm.*"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Algorithm 1.*"
+    visibilityPercentage: 60
+    timeout: 60000
+    centerElement: true
+- tapOn: "Algorithm 1.*"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 20000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: reader-algorithm-flashattention
+- tapOn: "Open player"
+- extendedWaitUntil:
+    visible:
+      id: "now-place"
+    timeout: 10000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: player-flashattention
+- tapOn: "Pause"
+- tapOn: "Close"
+- tapOn: "Back"
