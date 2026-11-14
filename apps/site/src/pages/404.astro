@@ -4,12 +4,7 @@ import Art from "../art.astro";
 import { NAME } from "../site.ts";
 ---
 
-<Layout
-    title="Page not found"
-    description={`This page isn't on the ${NAME} site.`}
-    noindex
-    footBand={1}
->
+<Layout title="Page not found" description={`This page isn't on the ${NAME} site.`} noindex>
     <main class="missing">
         <Art index={0} />
         <span class="label">Not found</span>

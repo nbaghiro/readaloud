@@ -10,11 +10,9 @@ import { ART } from "./site.ts";
 interface Props {
     /** The band's place on the page, from 0 at the top. */
     index: number;
-    /** The footer's band, too short for a figure. */
-    foot?: boolean;
 }
 
-const { index, foot = false } = Astro.props;
+const { index } = Astro.props;
 
 // Bands over about 900 px on wide screens, which take a second figure in the mixed background.
 const TALL: Record<string, number[]> = {
@@ -30,7 +28,7 @@ const tall = TALL[Astro.url.pathname] ?? [];
 // numbered in page order.
 const figures: Placed[] = [];
 let figureSide: "left" | "right" | undefined;
-if (ART === "mixed" && !foot && index > 0) {
+if (ART === "mixed" && index > 0) {
     figureSide = index % 2 === 1 ? "right" : "left";
     const notes = noteBand(index).notes;
     const swapped = notes.find((n) => n.side === figureSide);

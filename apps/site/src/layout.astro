@@ -10,7 +10,6 @@ import "@fontsource/public-sans/600.css";
 import "./site.css";
 import AppIcon from "./app-icon.astro";
 import Logo from "./logo.astro";
-import Art from "./art.astro";
 import StoreBadges from "./store-badges.astro";
 import { NAME, PUBLISHER, SUPPORT_EMAIL, WORDMARK } from "./site.ts";
 
@@ -18,13 +17,11 @@ interface Props {
     /** The page's own title; the home page leaves it out. */
     title?: string;
     description: string;
-    /** Margin notes band for the footer, after the page's own bands. */
-    footBand?: number;
     /** Keeps the page out of search results, for the 404. */
     noindex?: boolean;
 }
 
-const { title, description, footBand = 3, noindex = false } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 const fullTitle = title
     ? `${title} · ${NAME}`
     : `${NAME}: technical papers, read aloud on iPhone and Android`;
@@ -96,7 +93,6 @@ const year = new Date().getFullYear();
             <slot />
 
             <footer class="foot">
-                <Art index={footBand} foot />
                 <div class="who">
                     <AppIcon size={32} />
                     <span>
