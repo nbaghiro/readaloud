@@ -1,5 +1,6 @@
 import { isServiceError, type ServiceError, toServiceError } from "@readaloud/core/service-error";
 import type { IngestJob } from "@readaloud/core/ingest";
+import { recordKey } from "@readaloud/core/sync-merge";
 import { AppState } from "react-native";
 import { useSyncExternalStore } from "react";
 import { backend } from "./backend.ts";
@@ -69,10 +70,10 @@ export async function pushNow(accountId: string): Promise<void> {
     const records = pendingRecords(accountId);
     if (records.length === 0) return;
     const { rejected } = await backend.library.push(records);
-    const kept = new Set(rejected);
+    const kept = new Set(rejected.map(recordKey));
     markPushed(
         accountId,
-        records.filter((record) => !kept.has(record.id)),
+        records.filter((record) => !kept.has(recordKey(record))),
     );
     saveSyncState(accountId, { pushedAt: Date.now() });
     if (rejected.length > 0) await pullAll(accountId);

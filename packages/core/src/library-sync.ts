@@ -102,8 +102,8 @@ export type PullResult = {
 };
 
 export type PushResult = {
-    /** Ids the server kept a newer version of. The next pull brings that version. */
-    rejected: string[];
+    /** Records (by kind and id) the server kept a newer version of. The next pull brings it. */
+    rejected: { kind: RecordKind; id: string }[];
 };
 
 export interface LibrarySyncService {

@@ -6,6 +6,7 @@ import type {
     Note,
     Progress,
     ReadingSettings,
+    RecordKind,
     SyncRecord,
 } from "@readaloud/core/library-sync";
 import { findSentenceId, noteQuote } from "@readaloud/core/note-quote";
@@ -228,7 +229,7 @@ export async function seedAccount(
     for (const seeded of records) await putServerRecord(db, accountId, seeded);
 }
 
-const GONE = "This paper was removed from your library on another device.";
+const GONE = "This paper is no longer in your library.";
 
 export const fakeLibrarySync: LibrarySyncService = {
     pull: (cursor) =>
@@ -254,11 +255,11 @@ export const fakeLibrarySync: LibrarySyncService = {
     push: (records) =>
         call(async (db) => {
             const { accountId } = await authorize(db);
-            const rejected: string[] = [];
+            const rejected: { kind: RecordKind; id: string }[] = [];
             await db.withTransactionAsync(async () => {
                 for (const incoming of latestPerRecord(records)) {
                     if (!(await putServerRecord(db, accountId, incoming)))
-                        rejected.push(incoming.id);
+                        rejected.push({ kind: incoming.kind, id: incoming.id });
                 }
             });
             return { rejected };
