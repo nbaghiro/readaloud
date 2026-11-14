@@ -1,24 +1,25 @@
 import { isServiceError } from "@readaloud/core/service-error";
+import { countOf } from "@readaloud/core/number-words";
 import { cleanCode, CODE_LENGTH, resendWait } from "@readaloud/core/sign-in-code";
-import { router } from "expo-router";
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { useEffect, useState } from "react";
 import {
     ActivityIndicator,
     KeyboardAvoidingView,
-    Pressable,
     ScrollView,
     StyleSheet,
     Text,
-    TextInput,
     View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
+import { Button, IconButton } from "./button.tsx";
 import { demoFixtures, type DemoAccount } from "./demo-fixtures.ts";
 import { DEV_CODE } from "./fake-account.ts";
+import { Field } from "./field.tsx";
 import { FONT } from "./fonts.ts";
+import { Initial } from "./initial.tsx";
+import { Group, OptionRow } from "./option-row.tsx";
+import { SectionLabel } from "./section-label.tsx";
 import { requestCode, signIn, signInAsDemo, useSession } from "./session.ts";
-import type { Palette } from "./theme.ts";
 import { usePalette } from "./use-palette.ts";
 
 type Step = { kind: "email" } | { kind: "code"; email: string; sentAt: number };
@@ -53,8 +54,6 @@ export function SignIn() {
         session.status === "signedOut" && session.error ? session.error.message : null,
     );
     const [now, setNow] = useState(() => Date.now());
-    const codeInput = useRef<ComponentRef<typeof TextInput>>(null);
-    const styles = makeStyles(palette);
 
     const wait = step.kind === "code" ? resendWait(step.sentAt, now) : 0;
     useEffect(() => {
@@ -71,7 +70,6 @@ export function SignIn() {
             setStep({ kind: "code", email: request.email, sentAt: Date.now() });
             setNow(Date.now());
             setCode("");
-            setTimeout(() => codeInput.current?.focus(), 50);
         } catch (caught) {
             setError(errorMessage(caught));
         } finally {
@@ -112,294 +110,167 @@ export function SignIn() {
     };
 
     const back = () => {
-        if (step.kind === "code") {
-            setStep({ kind: "email" });
-            setError(null);
-        } else if (router.canGoBack()) {
-            router.back();
-        } else {
-            router.replace("/onboarding");
-        }
+        setStep({ kind: "email" });
+        setError(null);
     };
 
     return (
-        <KeyboardAvoidingView behavior="padding" style={[styles.page, { paddingTop: insets.top }]}>
+        <KeyboardAvoidingView
+            behavior="padding"
+            style={[styles.page, { backgroundColor: palette.bg, paddingTop: insets.top }]}
+        >
             <View style={styles.topbar}>
-                <Pressable
-                    onPress={back}
-                    style={styles.iconButton}
-                    accessibilityRole="button"
-                    accessibilityLabel="Back"
-                    hitSlop={6}
-                >
-                    <Svg width={24} height={24} viewBox="0 0 24 24">
-                        <Path
-                            d="M15 5l-7 7 7 7"
-                            stroke={palette.ink}
-                            strokeWidth={1.7}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            fill="none"
-                        />
-                    </Svg>
-                </Pressable>
+                {step.kind === "code" ? (
+                    <IconButton icon="chevL" label="Back" onPress={back} />
+                ) : null}
             </View>
             <ScrollView
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
             >
+                <Text style={[styles.title, { color: palette.ink }]} accessibilityRole="header">
+                    {step.kind === "email" ? "Sign in" : "Enter the code"}
+                </Text>
+                <Text style={[styles.lead, { color: palette.ink2 }]}>
+                    {step.kind === "email"
+                        ? "Sign in with your email address and a 6 digit code."
+                        : `Enter the 6 digit code sent to ${step.email}.`}
+                </Text>
                 {step.kind === "email" ? (
-                    <>
-                        <Text style={styles.title} accessibilityRole="header">
-                            Sign in
-                        </Text>
-                        <Text style={styles.lead}>
-                            Sign in with your email address and a 6 digit code.
-                        </Text>
-                        <View style={styles.field}>
-                            <TextInput
-                                value={email}
-                                onChangeText={setEmail}
-                                placeholder="amara@example.org"
-                                placeholderTextColor={palette.ink3}
-                                keyboardType="email-address"
-                                textContentType="emailAddress"
-                                autoComplete="email"
-                                autoCapitalize="none"
-                                autoCorrect={false}
-                                returnKeyType="next"
-                                onSubmitEditing={() => {
-                                    sendCode(email).catch(() => undefined);
-                                }}
-                                style={styles.input}
-                                accessibilityLabel="Email address"
-                            />
-                        </View>
-                    </>
+                    <Field
+                        icon="mail"
+                        value={email}
+                        onChangeText={setEmail}
+                        placeholder="amara@example.org"
+                        keyboardType="email-address"
+                        textContentType="emailAddress"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        returnKeyType="next"
+                        onSubmitEditing={() => {
+                            sendCode(email).catch(() => undefined);
+                        }}
+                        accessibilityLabel="Email address"
+                    />
                 ) : (
-                    <>
-                        <Text style={styles.title} accessibilityRole="header">
-                            Enter the code
-                        </Text>
-                        <Text style={styles.lead}>Enter the 6 digit code for {step.email}.</Text>
-                        <View style={styles.field}>
-                            <TextInput
-                                ref={codeInput}
-                                value={code}
-                                onChangeText={changeCode}
-                                placeholder="000000"
-                                placeholderTextColor={palette.line2}
-                                keyboardType="number-pad"
-                                textContentType="oneTimeCode"
-                                autoComplete="one-time-code"
-                                maxLength={CODE_LENGTH + 2}
-                                style={[styles.input, styles.codeInput]}
-                                accessibilityLabel="Sign-in code"
-                            />
-                        </View>
-                    </>
+                    <Field
+                        autoFocus
+                        value={code}
+                        onChangeText={changeCode}
+                        placeholder="000000"
+                        keyboardType="number-pad"
+                        textContentType="oneTimeCode"
+                        autoComplete="one-time-code"
+                        maxLength={CODE_LENGTH + 2}
+                        accessibilityLabel="Sign-in code"
+                    />
                 )}
 
-                {error !== null && (
+                {error !== null ? (
                     <Text
-                        style={styles.error}
+                        style={[
+                            styles.error,
+                            { color: palette.ink, borderLeftColor: palette.accent },
+                        ]}
                         accessibilityRole="alert"
                         accessibilityLiveRegion="polite"
                     >
                         {error}
                     </Text>
-                )}
+                ) : null}
 
                 <View style={styles.actions}>
-                    <Pressable
+                    <Button
+                        label={step.kind === "email" ? "Continue" : "Sign in"}
+                        busy={busy === "email" || busy === "code"}
+                        disabled={busy !== null}
                         onPress={() => {
                             if (step.kind === "email") sendCode(email).catch(() => undefined);
                             else submitCode(code).catch(() => undefined);
                         }}
-                        disabled={busy !== null}
-                        style={({ pressed }) => [
-                            styles.button,
-                            { backgroundColor: pressed ? palette.fillHi : palette.fill },
-                        ]}
-                        accessibilityRole="button"
-                    >
-                        {busy === "email" || busy === "code" ? (
-                            <ActivityIndicator color={palette.onAccent} />
-                        ) : (
-                            <Text style={styles.buttonText}>
-                                {step.kind === "email" ? "Continue" : "Sign in"}
-                            </Text>
-                        )}
-                    </Pressable>
-                    {step.kind === "code" && (
-                        <Pressable
+                    />
+                    {step.kind === "code" ? (
+                        <Button
+                            kind="ghost"
+                            label={wait > 0 ? `Send a new code in ${wait} s` : "Send a new code"}
+                            disabled={wait > 0 || busy !== null}
                             onPress={() => {
                                 sendCode(step.email).catch(() => undefined);
                             }}
-                            disabled={wait > 0 || busy !== null}
-                            style={styles.ghost}
-                            accessibilityRole="button"
-                        >
-                            <Text style={[styles.ghostText, wait > 0 && { color: palette.ink3 }]}>
-                                {wait > 0 ? `Send a new code in ${wait} s` : "Send a new code"}
-                            </Text>
-                        </Pressable>
-                    )}
+                        />
+                    ) : null}
                 </View>
 
-                {__DEV__ && (
-                    <Text style={styles.devNote}>Development build: the code is {DEV_CODE}.</Text>
-                )}
+                {__DEV__ ? (
+                    <Text style={[styles.devNote, { color: palette.ink3 }]}>
+                        Development build: the code is {DEV_CODE}.
+                    </Text>
+                ) : null}
 
-                {__DEV__ && demoFixtures !== null && step.kind === "email" && (
-                    <View>
-                        <View style={styles.sectionHead}>
-                            <Text style={styles.label}>Demo accounts</Text>
-                        </View>
-                        <View style={styles.group}>
-                            {demoFixtures.accounts.map((account) => (
-                                <Pressable
+                {__DEV__ && demoFixtures !== null && step.kind === "email" ? (
+                    <>
+                        <SectionLabel title="Demo accounts" />
+                        <Group>
+                            {demoFixtures.accounts.map((account, i) => (
+                                <OptionRow
                                     key={account.key}
+                                    first={i === 0}
+                                    title={account.name ?? "New reader"}
+                                    note={`${account.email}\n${PLAN_LABEL[account.plan](account.planDays ?? 0)} · ${paperCount(account) === 0 ? "no papers" : countOf(paperCount(account), "paper")}`}
+                                    leading={<Initial name={account.name ?? account.key} />}
+                                    trailing={
+                                        busy === account.key ? (
+                                            <ActivityIndicator color={palette.accent} />
+                                        ) : null
+                                    }
                                     onPress={() => {
-                                        demo(account).catch(() => undefined);
+                                        if (busy === null) demo(account).catch(() => undefined);
                                     }}
-                                    disabled={busy !== null}
-                                    style={({ pressed }) => [
-                                        styles.row,
-                                        pressed && { backgroundColor: palette.sunk },
-                                    ]}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={`Sign in as ${account.name ?? account.email}`}
-                                >
-                                    <View style={styles.initial}>
-                                        <Text style={styles.initialText}>
-                                            {(account.name ?? account.key)[0]?.toUpperCase()}
-                                        </Text>
-                                    </View>
-                                    <View style={styles.rowText}>
-                                        <Text style={styles.rowTitle}>
-                                            {account.name ?? "New reader"}
-                                        </Text>
-                                        <Text style={styles.rowSub} numberOfLines={1}>
-                                            {account.email}
-                                        </Text>
-                                        <Text style={styles.rowSub}>
-                                            {PLAN_LABEL[account.plan](account.planDays ?? 0)} ·{" "}
-                                            {paperCount(account)}{" "}
-                                            {paperCount(account) === 1 ? "paper" : "papers"}
-                                        </Text>
-                                    </View>
-                                    {busy === account.key && (
-                                        <ActivityIndicator color={palette.accent} />
-                                    )}
-                                </Pressable>
+                                />
                             ))}
-                        </View>
-                    </View>
-                )}
+                        </Group>
+                    </>
+                ) : null}
             </ScrollView>
         </KeyboardAvoidingView>
     );
 }
 
-function makeStyles(palette: Palette) {
-    return StyleSheet.create({
-        page: { flex: 1, backgroundColor: palette.bg },
-        topbar: {
-            flexDirection: "row",
-            alignItems: "center",
-            paddingHorizontal: 12,
-            minHeight: 50,
-        },
-        iconButton: {
-            width: 40,
-            height: 40,
-            borderRadius: 8,
-            alignItems: "center",
-            justifyContent: "center",
-        },
-        title: {
-            fontFamily: FONT.serifMedium,
-            fontSize: 32,
-            lineHeight: 36,
-            letterSpacing: -0.3,
-            color: palette.ink,
-            marginTop: 8,
-            marginHorizontal: 22,
-            marginBottom: 10,
-        },
-        lead: {
-            fontFamily: FONT.sans,
-            fontSize: 15.5,
-            lineHeight: 23,
-            color: palette.ink2,
-            marginHorizontal: 22,
-            marginBottom: 22,
-        },
-        field: {
-            height: 48,
-            marginHorizontal: 22,
-            paddingHorizontal: 14,
-            borderRadius: 4,
-            borderWidth: 1.5,
-            borderColor: palette.line2,
-            backgroundColor: palette.surface,
-            justifyContent: "center",
-        },
-        input: { fontFamily: FONT.sans, fontSize: 15, color: palette.ink, height: 44 },
-        codeInput: { fontFamily: FONT.sansMedium, fontSize: 22, letterSpacing: 8 },
-        error: {
-            fontFamily: FONT.sans,
-            fontSize: 13.5,
-            lineHeight: 19,
-            color: palette.ink,
-            marginHorizontal: 22,
-            marginTop: 10,
-            paddingLeft: 10,
-            borderLeftWidth: 2,
-            borderLeftColor: palette.accent,
-        },
-        actions: { marginHorizontal: 22, marginTop: 18, gap: 4 },
-        button: { height: 50, borderRadius: 4, alignItems: "center", justifyContent: "center" },
-        buttonText: { fontFamily: FONT.sansSemiBold, fontSize: 16, color: palette.onAccent },
-        ghost: { height: 44, alignItems: "center", justifyContent: "center" },
-        ghostText: { fontFamily: FONT.sansSemiBold, fontSize: 15, color: palette.accent },
-        devNote: {
-            fontFamily: FONT.sans,
-            fontSize: 13,
-            color: palette.ink3,
-            marginHorizontal: 22,
-            marginTop: 10,
-            textAlign: "center",
-        },
-        sectionHead: { marginTop: 26, marginBottom: 8, marginHorizontal: 22 },
-        label: {
-            fontFamily: FONT.sansMedium,
-            fontSize: 11.5,
-            letterSpacing: 0.7,
-            textTransform: "uppercase",
-            color: palette.ink3,
-        },
-        group: { paddingHorizontal: 22 },
-        row: {
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 12,
-            paddingVertical: 12,
-            borderTopWidth: StyleSheet.hairlineWidth * 2,
-            borderTopColor: palette.line,
-        },
-        initial: {
-            width: 32,
-            height: 32,
-            borderRadius: 16,
-            backgroundColor: palette.wash,
-            alignItems: "center",
-            justifyContent: "center",
-        },
-        initialText: { fontFamily: FONT.sansSemiBold, fontSize: 13, color: palette.accent },
-        rowText: { flex: 1, minWidth: 0 },
-        rowTitle: { fontFamily: FONT.sansMedium, fontSize: 15, color: palette.ink },
-        rowSub: { fontFamily: FONT.sans, fontSize: 12.5, color: palette.ink3, marginTop: 1 },
-    });
-}
+const styles = StyleSheet.create({
+    page: { flex: 1 },
+    topbar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, minHeight: 50 },
+    title: {
+        fontFamily: FONT.serifMedium,
+        fontSize: 32,
+        lineHeight: 36,
+        letterSpacing: -0.3,
+        marginTop: 4,
+        marginHorizontal: 22,
+        marginBottom: 10,
+    },
+    lead: {
+        fontFamily: FONT.sans,
+        fontSize: 15.5,
+        lineHeight: 23,
+        marginHorizontal: 22,
+        marginBottom: 22,
+    },
+    error: {
+        fontFamily: FONT.sans,
+        fontSize: 13.5,
+        lineHeight: 19,
+        marginHorizontal: 22,
+        marginTop: 10,
+        paddingLeft: 10,
+        borderLeftWidth: 2,
+    },
+    actions: { marginHorizontal: 22, marginTop: 18, gap: 4 },
+    devNote: {
+        fontFamily: FONT.sans,
+        fontSize: 13,
+        marginHorizontal: 22,
+        marginTop: 10,
+        textAlign: "center",
+    },
+});
