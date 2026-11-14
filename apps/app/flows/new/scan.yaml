@@ -17,7 +17,7 @@ name: Scanning asks for a plan on the free plan and works on a trial
       - tapOn: "Allow"
 - tapOn: "Take photo"
 - extendedWaitUntil:
-    visible: "Try everything free for 7 days"
+    visible: "Try everything free for 7.days"
     timeout: 10000
 - tapOn: "Close"
 - tapOn: "Close"

@@ -807,6 +807,11 @@ The order that keeps builders from waiting on code that doesn't exist yet:
 - The app builds and launches on "Readaloud iPhone 17 Pro" with Metro on 8153:
   `pnpm --filter app ios`, or `xcodebuild` with `-derivedDataPath apps/app/ios/build/derived`
   and `RCT_METRO_PORT=8153`, then `simctl install` and `launch`.
+- `pnpm flows` runs the Maestro flows in `apps/app/flows/` on that simulator against Metro on
+  8153 (`pnpm flows flows/researcher` runs one folder). There's a folder per demo account plus
+  `sign-in/`; files at the top are shared subflows. Each flow starts from a fresh account through
+  `readaloud://dev/<account>?reset=1&plan=<state>`, so they run in any order. Maestro's output and
+  screenshots go to `.scratchpad/qa/flows/` (ignored by git).
 - Native module work is checked on the simulator: render a section, play it at 0.5x, 1x and 4x,
   lock the screen, use Now Playing, and simulate an interruption.
 - Before any release build: `npx expo export --platform ios --output-dir <tmp>` and confirm no
@@ -1302,7 +1307,8 @@ Checked on "Readaloud iPhone 17 Pro" (iOS 26.5, Metro on 8153, after a clean pre
 Still open:
 
 - Home's minutes use 165 words a minute; the reader, player and mini player use the voice's
-  measured rate (about 140 for compact Samantha), so they can differ by a minute or two.
+  measured rate (about 140 for compact Samantha), so they can differ by a minute or two. (Fixed
+  in QA round 1: Home and Folders use the measured rate once a voice has rendered.)
 - No hyphenation on iOS; narrow justified lines (list items) can space out.
 - Algorithm lines scroll sideways rather than wrap, and their maths is Unicode from the fixtures.
 - Holding the same sentence twice saves two notes.
@@ -1310,3 +1316,44 @@ Still open:
 - `react-native-safe-area-context` is 5.10.1 where SDK 58 expects ~5.11.1; it's pinned in the
   catalog to match Oncesaid and LingerCam.
 - Lock screen, Now Playing, headphone controls and interruptions still need a real iPhone.
+
+### QA round 1 (14 Nov 2026)
+
+Maestro flows now cover every demo account: sign-in with a code and with the picker, onboarding,
+Home, resuming at the saved sentence, listening (the sentence and clock move, previous and next,
+speed, voice, a section switched off mid-listen), notes, the mini player across tabs, adding by
+link (a fixture and a live paper), paste, scan gating, folders, Discover, Settings carrying into
+the reader, the paywall and speed gating in all four plan states, and signing out and switching.
+
+What they found and what changed:
+
+- **Pausing while a section loads** left the old audio playing: `pause()` during "preparing"
+  never told the module, and a load that finished after a pause still started playing. Both now
+  pause the module.
+- **Quick previous/next presses** stepped from a stale place, because the second press ran
+  before the module's event arrived. A step now moves the place at once.
+- **The player's transport moved** as sentences of different lengths went by, so a tap could land
+  on the wrong control. The pull quote has a fixed four-line height and shrinks a long sentence.
+- **Note quotes showed TeX** ("2^{10}=1024"); they now show maths as text ("2¹⁰ = 1024"), with a
+  core test.
+- **Home and Folders minutes** use the voice's measured rate (`wordsPerMinute`) like the player.
+- **Onboarding's last Continue** uses `router.navigate`, so a double tap can't stack two paywalls.
+- **Accessibility**: voice rows read "Maren, US English" with a "Play a sample" action instead of
+  swallowing the sample button; initials are hidden from VoiceOver; onboarding's step dots read
+  "Step 1 of 4". A long `SectionLabel` title no longer pushes its link off screen.
+- **Dev only**: `readaloud://dev/<account>` takes `reset=1` and `plan=`; Expo Router's
+  `REMOVE_ROUTES` warning (from a protected group flipping) is hidden from LogBox.
+- The paywall title keeps "7 days" together.
+
+Screenshots of every screen in light and dark are in `.scratchpad/qa/round-1/`, with the design's
+renders in `.scratchpad/qa/design/` and side-by-side pairs in `.scratchpad/qa/cmp/` (all ignored
+by git).
+
+Still open after this round:
+
+- Discover's "Under 15 minutes" is empty and its rows have no minutes: arXiv's listing gives no
+  page counts for most new papers, so there's nothing to estimate from until a paper is fetched.
+- The mini player's meta line ellipsizes in the middle ("§4 EMP…VALUATION · 33:13 LEFT") to keep
+  the time left visible; the design's section names were short enough not to need it.
+- The Processing steps go by in well under a second for fixture and most live papers, so the
+  named steps are rarely seen; with "Slow network" the wait is mostly the document download.

@@ -122,7 +122,7 @@ export function Paywall() {
 
     const title =
         mode === "trial"
-            ? "Try everything free for 7 days"
+            ? "Try everything free for 7\u00a0days"
             : mode === "buy"
               ? "Choose a plan"
               : "You have full access";

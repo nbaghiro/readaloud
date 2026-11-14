@@ -24,7 +24,7 @@ name: A new reader goes through onboarding and the free path to an empty Home
 - takeScreenshot: new-onboarding-4
 - tapOn: "Continue"
 - extendedWaitUntil:
-    visible: "Try everything free for 7 days"
+    visible: "Try everything free for 7.days"
     timeout: 10000
 - assertVisible: "Start free trial"
 - takeScreenshot: new-paywall-free

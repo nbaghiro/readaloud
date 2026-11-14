@@ -23,7 +23,7 @@ name: The paywall and gating in free, trial, active and expired
     env:
       ACCOUNT: systems
       PLAN: free
-      TITLE: "Try everything free for 7 days"
+      TITLE: "Try everything free for 7.days"
       PAPER: "FlashAttention-2"
       FAST: paywall
 - runFlow:

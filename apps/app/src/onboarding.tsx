@@ -62,7 +62,8 @@ export function Onboarding({
             onClose?.();
             return;
         }
-        router.push("/paywall");
+        // navigate, not push: a second tap while the paywall slides up mustn't stack another one.
+        router.navigate("/paywall");
     };
 
     const next = () => {
