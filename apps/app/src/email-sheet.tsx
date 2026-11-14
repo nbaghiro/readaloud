@@ -43,9 +43,12 @@ export function EmailSheet() {
         );
     };
 
+    const receiving = loaded.state === "ready" && loaded.address.receiving;
     const action =
         loaded.state === "ready"
-            ? { label: "Copy", onPress: () => copy(loaded.address.address) }
+            ? receiving
+                ? { label: "Copy", onPress: () => copy(loaded.address.address) }
+                : null
             : loaded.state === "error"
               ? {
                     label: "Try again",
@@ -60,8 +63,11 @@ export function EmailSheet() {
         <View>
             <SheetPage title="Forward an email">
                 <Text style={[styles.intro, { color: palette.ink2 }]}>
-                    Send any newsletter or article to your private address. It shows up in your
-                    library within a minute.
+                    {loaded.state !== "ready"
+                        ? "Your private address for newsletters and articles."
+                        : receiving
+                          ? "Send any newsletter or article to your private address. It shows up in your library within a minute."
+                          : "This is your private forwarding address. Forwarding isn't switched on yet, so mail sent here won't reach your library."}
                 </Text>
                 <View
                     style={[
@@ -91,14 +97,22 @@ export function EmailSheet() {
                         </Pressable>
                     ) : null}
                 </View>
-                <Text style={[styles.note, { color: palette.ink3 }]}>
-                    Only mail from your own address is accepted. Forwarding isn&apos;t switched on
-                    yet; this address will work once it is.
-                </Text>
+                {receiving && loaded.state === "ready" ? (
+                    <Text style={[styles.note, { color: palette.ink3 }]}>
+                        {senderNote(loaded.address.allowedSenders)}
+                    </Text>
+                ) : null}
             </SheetPage>
             <Toast state={toast} bottom={24} />
         </View>
     );
+}
+
+function senderNote(senders: string[]): string {
+    if (senders.length === 0) return "Mail from any address is accepted.";
+    const last = senders[senders.length - 1];
+    const list = senders.length === 1 ? last : `${senders.slice(0, -1).join(", ")} and ${last}`;
+    return `Only mail from ${list} is accepted.`;
 }
 
 const styles = StyleSheet.create({
