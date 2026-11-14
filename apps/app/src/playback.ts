@@ -544,6 +544,7 @@ async function fillOnce(mine: number): Promise<void> {
             if (mine !== generation) return;
             listeningSince ??= Date.now();
             set({ status: "playing", error: null });
+            applySettings();
         }
     }
 }
