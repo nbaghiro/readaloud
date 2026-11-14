@@ -25,6 +25,8 @@ export function Chip({
         <Pressable
             accessibilityRole="button"
             accessibilityState={{ selected }}
+            // Drawn 32 (or 40) pt tall; the touch target reaches 44.
+            hitSlop={{ top: size === "large" ? 2 : 6, bottom: size === "large" ? 2 : 6 }}
             onPress={onPress}
             style={({ pressed }) => [
                 styles.chip,

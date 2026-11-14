@@ -116,10 +116,13 @@ export function PlayButton({
 }) {
     const palette = usePalette();
     const glyph = size >= 50 ? 26 : ICON_SIZE.small;
+    // Smaller buttons keep their drawn size and reach 44 pt to the touch.
+    const slop = Math.max(0, Math.ceil((44 - size) / 2));
     return (
         <Pressable
             accessibilityRole="button"
             accessibilityLabel={playing ? "Pause" : "Play"}
+            hitSlop={slop}
             onPress={onPress}
             style={({ pressed }) => [
                 styles.play,
