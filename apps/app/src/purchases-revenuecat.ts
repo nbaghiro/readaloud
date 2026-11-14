@@ -1,6 +1,7 @@
 import type { Entitlement, Offer, PurchasesService } from "@readaloud/core/purchases";
 import { ServiceError } from "@readaloud/core/service-error";
 import Purchases, {
+    INTRO_ELIGIBILITY_STATUS,
     PURCHASES_ERROR_CODE,
     type CustomerInfo,
     type PurchasesError,
@@ -9,7 +10,8 @@ import Purchases, {
 
 /**
  * The subscription through RevenueCat: entitlement `full`, offering `default` with the monthly
- * and annual packages, each with a seven day free trial as its introductory offer.
+ * and annual packages, each with a seven day free trial as its introductory offer. An offer's
+ * `trialDays` is null when this Apple ID can't have the trial.
  */
 
 const ENTITLEMENT = "full";
@@ -86,11 +88,20 @@ export function revenueCatPurchases(apiKey: string): PurchasesService {
         const offerings = await Purchases.getOfferings();
         const offering = offerings.all.default ?? offerings.current;
         const offers: Offer[] = [];
-        for (const [period, pack] of [
+        const candidates = [
             ["year", offering?.annual ?? null],
             ["month", offering?.monthly ?? null],
-        ] as const) {
+        ] as const;
+        // Apple decides trial eligibility per Apple ID. Unknown counts as not eligible, so the
+        // paywall never promises a trial the store won't give.
+        const eligibility = await Purchases.checkTrialOrIntroductoryPriceEligibility(
+            candidates.flatMap(([, pack]) => (pack === null ? [] : [pack.product.identifier])),
+        ).catch(() => ({}) as Record<string, { status: INTRO_ELIGIBILITY_STATUS }>);
+        for (const [period, pack] of candidates) {
             if (pack === null) continue;
+            const eligible =
+                eligibility[pack.product.identifier]?.status ===
+                INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE;
             packages.set(period, pack);
             offers.push({
                 id: period,
@@ -100,7 +111,7 @@ export function revenueCatPurchases(apiKey: string): PurchasesService {
                     period === "year" && pack.product.pricePerMonthString
                         ? `${pack.product.pricePerMonthString} a month`
                         : null,
-                trialDays: trialDays(pack),
+                trialDays: eligible ? trialDays(pack) : null,
                 placeholder: false,
             });
         }

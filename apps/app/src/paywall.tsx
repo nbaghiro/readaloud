@@ -1,4 +1,9 @@
-import { effectiveState, FREE_DOCUMENT_LIMIT, trialTimeline } from "@readaloud/core/plan";
+import {
+    effectiveState,
+    FREE_DOCUMENT_LIMIT,
+    TRIAL_DAYS,
+    trialTimeline,
+} from "@readaloud/core/plan";
 import type { Entitlement, Offer } from "@readaloud/core/purchases";
 import { isServiceError } from "@readaloud/core/service-error";
 import { router } from "expo-router";
@@ -30,13 +35,19 @@ const TRIAL_TERMS = `After the free trial, the plan renews automatically at the 
 const FULL_ACCESS =
     "Unlimited documents, every voice, speeds up to 4×, scanning and offline listening.";
 
-type Mode = "trial" | "buy" | "subscribed";
+/**
+ * "trial" offers the free trial; "plans" is a first visit when the chosen plan has no trial for
+ * this Apple ID; "buy" comes after a trial has ended.
+ */
+type Mode = "trial" | "plans" | "buy" | "subscribed";
 
-function modeFor(entitlement: Entitlement | null): Mode {
-    if (entitlement === null) return "trial";
-    const state = effectiveState(entitlement, Date.now());
+function modeFor(entitlement: Entitlement | null, offer: Offer | undefined, now: number): Mode {
+    const state = entitlement === null ? "free" : effectiveState(entitlement, now);
     if (state === "trial" || state === "active") return "subscribed";
-    return entitlement.trialStartedAt === null ? "trial" : "buy";
+    if (entitlement !== null && entitlement.trialStartedAt !== null) return "buy";
+    // Until the offers arrive the trial is assumed; the store's answer then decides.
+    if (offer !== undefined && offer.trialDays === null) return "plans";
+    return "trial";
 }
 
 /**
@@ -53,7 +64,9 @@ export function Paywall() {
     const [busy, setBusy] = useState<"buy" | "restore" | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [now] = useState(() => Date.now());
-    const mode = modeFor(entitlement);
+    const offer = offers.find((candidate) => candidate.period === chosen);
+    const mode = modeFor(entitlement, offer, now);
+    const trialDays = offer?.trialDays ?? TRIAL_DAYS;
 
     useEffect(() => {
         let live = true;
@@ -81,12 +94,12 @@ export function Paywall() {
     };
 
     const buy = async () => {
-        const offer = offers.find((candidate) => candidate.period === chosen);
-        if (offer === undefined) return;
+        const picked = offers.find((candidate) => candidate.period === chosen);
+        if (picked === undefined) return;
         setBusy("buy");
         setError(null);
         try {
-            const next = await backend.purchases.buy(offer.id);
+            const next = await backend.purchases.buy(picked.id);
             const state = effectiveState(next, Date.now());
             if (state === "trial" && next.trialStartedAt !== null) {
                 await scheduleTrialReminder(next.trialStartedAt).catch(() => undefined);
@@ -117,13 +130,16 @@ export function Paywall() {
             : mode === "trial"
               ? now
               : null;
-    const timeline = timelineStart === null ? null : trialTimeline(timelineStart);
+    const timeline =
+        timelineStart === null
+            ? null
+            : trialTimeline(timelineStart, mode === "trial" ? trialDays : TRIAL_DAYS);
     const showTimeline = timeline !== null && (mode === "trial" || entitlement?.state === "trial");
 
     const title =
         mode === "trial"
-            ? "Try everything free for 7\u00a0days"
-            : mode === "buy"
+            ? `Try everything free for ${trialDays}\u00a0days`
+            : mode === "buy" || mode === "plans"
               ? "Choose a plan"
               : "You have full access";
     const lead =
@@ -237,7 +253,7 @@ export function Paywall() {
                         <Button
                             kind="ghost"
                             label={
-                                mode === "trial"
+                                mode === "trial" || mode === "plans"
                                     ? `Continue with ${FREE_DOCUMENT_LIMIT} free documents`
                                     : "Not now"
                             }
@@ -292,14 +308,15 @@ function PlanOption({
 }) {
     const palette = usePalette();
     const yearly = offer.period === "year";
-    const days = offer.trialDays ?? 0;
-    const note = trial
-        ? yearly
-            ? `${days} days free, then billed once a year`
-            : `${days} days free, then monthly`
-        : yearly
-          ? "Billed once a year"
-          : "Billed monthly";
+    const days = offer.trialDays;
+    const note =
+        trial && days !== null
+            ? yearly
+                ? `${days} days free, then billed once a year`
+                : `${days} days free, then monthly`
+            : yearly
+              ? "Billed once a year"
+              : "Billed monthly";
     return (
         <Pressable
             accessibilityRole="radio"
