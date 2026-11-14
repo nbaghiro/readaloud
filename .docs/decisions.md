@@ -2,6 +2,39 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 14 November 2026: the first build is finished
+
+**Decision.** The first build is done on `build/v1` and ready to try in the simulator: the whole
+Journal design, signed in to four demo accounts holding fifteen real arXiv papers, narrated on the
+phone with the system voices. `.docs/demo-accounts.md` says how to run it and what to try, and
+`.docs/backend-contracts.md` is the starting point for the backend.
+
+**What builders decided along the way.**
+
+- arXiv's HTML is parsed into the core document model by `packages/arxiv`, which runs both in the
+  demo build and on the phone, so any arXiv paper can be added live without a server. Other
+  sources end in an honest "not in this version yet".
+- Each section is rendered with `AVSpeechSynthesizer` into AAC audio plus word timings, in parts
+  of up to 60 sentences so the first audio is ready quickly. Word markers arrive through the
+  synthesizer's delegate rather than the write callback, and the module relies on that.
+- Playback uses `AVAudioEngine` with a time-pitch unit for 0.5x to 4x, and skips captions,
+  footnotes and references by leaving their time out of the schedule, so only the citations
+  switch, which changes the words, needs a new render.
+- Time estimates use each voice's measured speaking rate once it has rendered, and 165 words a
+  minute until then.
+- The reading page hyphenates the shown text with soft hyphens (never the spoken text), since iOS
+  doesn't hyphenate justified React Native text.
+- Maths is read with core's `texToSpeech`, which never reads raw TeX; anything it can't read
+  becomes "an equation".
+- The fakes live in their own SQLite database, apart from the app's, so the app only sees what a
+  server would send. Sync is last-writer-wins by record, and the server owns every library item
+  field except folder and favourite.
+- Demo fixtures, the demo picker and the developer tools sit behind `__DEV__` and are checked out
+  of the release bundle on every `pnpm check`.
+
+**Consequences.** Still open: which voices ship, a run on an iPhone for the lock screen and
+interruptions, the name and its domain, and the smaller items listed at the end of `plan-v1.md`.
+
 ## 14 November 2026: legal links and the email-in domain
 
 **Decision.** Nothing in the app points at readaloud.app, which belongs to another company's

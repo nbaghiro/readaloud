@@ -30,29 +30,15 @@ backend work.
 
 ## What exists now
 
-The setup step left a skeleton that builds and launches on "Readaloud iPhone 17 Pro":
+The first build is complete on `build/v1`: every screen in the design's `GRID`, the fakes for every
+service, the `narrate` module, the four demo accounts with fifteen real arXiv papers, and Maestro
+flows for each account. `pnpm check` and the 17 flows pass, and a Release build for devices builds
+without the fixtures or the developer tools. The builder notes below record how it got there and
+what's still open. `.docs/backend-contracts.md` takes the services forward to a server, and
+`.docs/demo-accounts.md` says how to run and try the app.
 
-- The pnpm workspace with `apps/app`, `packages/core`, `packages/arxiv` and `scripts`, the tooling
-  copied from Oncesaid (Prettier, ESLint with the import rules, `tsconfig.base.json`,
-  `.githooks/pre-commit` running `pnpm check`).
-- Every dependency v1 needs, pinned for Expo SDK 58 (see "Dependencies").
-- `packages/core/src/`: `document.ts` (the document model), `service-error.ts`, and one interface
-  file per service: `account.ts`, `library-sync.ts`, `ingest.ts`, `narration.ts`, `voices.ts`,
-  `purchases.ts`, `email-in.ts`.
-- `packages/arxiv/src/arxiv-id.ts` with tests: arXiv ids from bare ids, links and arXiv DOIs.
-- `scripts/demo-manifest.ts`: the four demo accounts and their papers. `scripts/build-demo.ts` is a
-  stub.
-- `apps/app/modules/narrate`: config, podspec and a Swift module whose functions throw "isn't
-  built yet", except `listVoices`, which works. `narrate.ts` declares the full contract below.
-- Every route in `app/`, each picking a screen from `src/`. Unbuilt screens render
-  `src/placeholder.tsx`, and unbuilt service methods reject through `src/not-built.ts`. Both files
-  are deleted once nothing uses them.
-- `src/root.tsx` (the stack with the sign-in and onboarding guards and the sheets),
-  `src/tabs.tsx` (default tab bar for now), `src/startup.ts` (a stub reporting signed in and
-  onboarded), `src/backend.ts` with stub services, `src/brand.ts`, `src/theme.ts` (Journal
-  tokens), `src/use-palette.ts` and `src/fonts.ts`.
-- EB Garamond, Public Sans, Atkinson Hyperlegible Next and Lexend embedded by the `expo-font`
-  plugin, with their OFL licences, in `apps/app/assets/fonts/`.
+The setup step's stand-ins, `src/placeholder.tsx` and `src/not-built.ts`, are gone now that every
+screen and service exists.
 
 ## Conventions
 
@@ -795,7 +781,7 @@ merge step adds it.
 
 Shared files change only in the setup step or a merge step: every `package.json`,
 `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `app.config.ts`, everything in `app/`, `src/root.tsx`,
-`src/backend.ts`, `src/placeholder.tsx`, `src/not-built.ts`, `src/brand.ts`, `eslint.config.js`,
+`src/backend.ts`, `src/brand.ts`, `eslint.config.js`,
 `tsconfig*.json`, `CLAUDE.md`, `.docs/architecture.md`, `.docs/decisions.md` and this file
 (builders append under "Builder notes" only). A builder who needs a shared file changed says so in
 their result.
@@ -1385,3 +1371,38 @@ Still open after this round:
   the time left visible; the design's section names were short enough not to need it.
 - The Processing steps go by in well under a second for fixture and most live papers, so the
   named steps are rarely seen; with "Slow network" the wait is mostly the document download.
+
+### Final check (14 Nov 2026)
+
+On `build/v1` at the end of the build, after 63 confirmed review findings were fixed:
+
+- `pnpm check` passes: core 224 tests, arxiv 79, the narrate module's Swift checks and its
+  TypeScript tests, the scripts' tests, and the release bundle check.
+- `pnpm flows` passes 17 of 17 flows on "Readaloud iPhone 17 Pro" (iOS 26.5) in about 14 minutes.
+- `xcodebuild -workspace Readaloud.xcworkspace -scheme Readaloud -configuration Release
+-destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO` succeeds. There's no development
+  team in the project, so the build is unsigned; a signed build needs `APPLE_TEAM_ID` set before
+  prebuild. In the built app, `main.jsbundle` (Hermes bytecode) has no fixture title, demo email,
+  developer tools string or "Demo accounts" label, and no fixture images or documents are
+  bundled; the only demo trace is the `demoDomain` string in `src/brand.ts`, which nothing in a
+  release build reads.
+- Screenshots of the main screens in light and dark are in `.scratchpad/qa/final/` (ignored by
+  git).
+- `src/placeholder.tsx` and `src/not-built.ts` were removed, as planned, since nothing used them.
+
+Still open:
+
+- Lock screen, Now Playing, headphone controls, interruptions and route changes are built but
+  have only been checked in code and on the simulator, which has none of them. They need a run on
+  an iPhone.
+- Which voices ship (system, licensed or cloud) is undecided; the six slots map to system voices.
+- Holding the same sentence twice saves two notes.
+- Algorithm lines scroll sideways rather than wrap.
+- Discover's "Under 15 minutes" is often empty and its rows lack minutes, since arXiv's listing
+  gives no page counts for most new papers.
+- The Processing steps go by quickly for fixture and most live papers.
+- Word and EPUB uploads are answered on the link screen; core's `IngestInput` has only PDFs.
+- `react-native-safe-area-context` is 5.10.1 where SDK 58 expects about 5.11.1.
+- A release build can't sign in until the HTTP account service exists.
+- Before release: the name, bundle id, email-in domain, Terms and Privacy pages and prices are
+  placeholders; OpenDyslexic's licence is unchecked.

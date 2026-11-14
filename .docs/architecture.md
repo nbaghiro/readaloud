@@ -2,23 +2,37 @@
 
 ## Folder map
 
-| Path                | What it holds                                                                                                     |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `apps/app`          | The Expo app: Expo SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.                          |
-| `apps/app/src`      | Screens, the Journal kit, the local database, the fake backend and `backend.ts`, which picks each service.        |
-| `apps/app/modules`  | Local native modules (Swift, iOS): `narrate`. See `.docs/plan-v1.md`.                                             |
-| `apps/app/fixtures` | `demo/`: the demo accounts' papers, built by `scripts/`. Development builds only.                                 |
-| `packages/core`     | Plain TypeScript with tests: the document model, speech text, maths in words, skip rules, plan gating, contracts. |
-| `packages/arxiv`    | Plain TypeScript with tests: arXiv ids, and fetching and parsing arXiv's HTML into the core document model.       |
-| `scripts`           | The demo data build (`pnpm demo:build`). Downloads are cached in `scripts/.cache/`, which git ignores.            |
-| `brand/`            | The icon source.                                                                                                  |
-| `.docs/`            | Architecture, decisions, the design system, the Listening teardown and the v1 plan.                               |
-| `.scratchpad/`      | `index.html`, the clickable Journal design with all 23 screens. Earlier explorations are in `archive/`.           |
+| Path                | What it holds                                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/app`          | The Expo app: Expo SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.                                            |
+| `apps/app/src`      | Screens, the Journal kit, the local database, the fake backend and `backend.ts`, which picks each service.                          |
+| `apps/app/modules`  | Local native modules (Swift, iOS): `narrate`. See `.docs/plan-v1.md`.                                                               |
+| `apps/app/fixtures` | `demo/`: the demo accounts' papers, built by `scripts/`. Development builds only.                                                   |
+| `packages/core`     | Plain TypeScript with tests: the document model, speech text, maths in words, skip rules, plan gating, contracts.                   |
+| `packages/arxiv`    | Plain TypeScript with tests: arXiv ids, and fetching and parsing arXiv's HTML into the core document model.                         |
+| `scripts`           | The demo data build (`pnpm demo:build`). Downloads are cached in `scripts/.cache/`, which git ignores.                              |
+| `brand/`            | The icon source.                                                                                                                    |
+| `.docs/`            | Architecture, decisions, the design system, the Listening teardown, the v1 plan, the backend contracts and the demo accounts guide. |
+| `.scratchpad/`      | `index.html`, the clickable Journal design with all 23 screens. Earlier explorations are in `archive/`.                             |
 
 There's no API yet. Every server concern is a TypeScript interface in `packages/core` with a fake
 in the app, chosen in `apps/app/src/backend.ts`; an HTTP implementation replaces each fake there
 later. The fakes keep their data in their own SQLite database on the phone and behave like a
 server: async calls, small delays, real errors.
+
+`.docs/backend-contracts.md` lists each service, what its fake does today and what a server must
+do to replace it, in the order to build them. `.docs/demo-accounts.md` says how to run the app in
+the simulator, sign in to the demo accounts and rebuild their papers.
+
+## Builds
+
+- **Development** (`pnpm --filter app ios`, Metro on 8153): the fakes, the demo accounts and
+  their fixtures, the "Demo accounts" picker on sign-in and the developer tools (`/dev`).
+- **Release** (`xcodebuild -configuration Release`): the same fakes, without any of the above.
+  Each is required inside `if (__DEV__)`, which Metro removes from a production bundle.
+  `apps/app/release-check.sh` exports a production bundle and fails on fixture titles or
+  development strings; `pnpm check` runs it. A release build can't sign in until the HTTP account
+  service exists: `requestCode` answers that signing in isn't available in this version yet.
 
 ## Rules
 
