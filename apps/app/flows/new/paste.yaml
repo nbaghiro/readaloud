@@ -22,5 +22,6 @@ name: Paste text and listen to it
 - extendedWaitUntil:
     visible: "Pause"
     timeout: 30000
-- assertVisible: ".*Attention lets each token look at every other token.*"
+# The page sets soft hyphens in long words.
+- assertVisible: ".*At\\u00AD?ten\\u00AD?tion lets each token look at every other token.*"
 - tapOn: "Pause"
