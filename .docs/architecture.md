@@ -8,11 +8,12 @@
 | `apps/app/src`      | Screens, the Journal kit, the local database, the fake backend and `backend.ts`, which picks each service.        |
 | `apps/app/modules`  | Local native modules (Swift, iOS): `narrate`. See `.docs/plan-v1.md`.                                             |
 | `apps/app/fixtures` | `demo/`: the demo accounts' papers, built by `scripts/`. Development builds only.                                 |
+| `apps/site`         | The website: Astro 7, static, light only. Pages, the waitlist page, legal pages. See `.docs/site.md`.             |
 | `packages/core`     | Plain TypeScript with tests: the document model, speech text, maths in words, skip rules, plan gating, contracts. |
 | `packages/arxiv`    | Plain TypeScript with tests: arXiv ids, and fetching and parsing arXiv's HTML into the core document model.       |
 | `scripts`           | The demo data build (`pnpm demo:build`). Downloads are cached in `scripts/.cache/`, which git ignores.            |
 | `brand/`            | The icon source.                                                                                                  |
-| `.docs/`            | Architecture, decisions, the design system, the Listening teardown and the v1 plan.                               |
+| `.docs/`            | Architecture, decisions, the design system, the Listening teardown, the v1 plan and the website.                  |
 | `.scratchpad/`      | `index.html`, the clickable Journal design with all 23 screens. Earlier explorations are in `archive/`.           |
 
 There's no API yet. Every server concern is a TypeScript interface in `packages/core` with a fake
@@ -44,7 +45,8 @@ the shared catalog pins 5.10.1, which builds and runs.
 | Port                       | Use                                        |
 | -------------------------- | ------------------------------------------ |
 | 8153                       | Metro                                      |
-| 8150 to 8152, 8154 to 8159 | Reserved: API, database and storage, later |
+| 8159                       | The website's dev and preview server       |
+| 8150 to 8152, 8154 to 8158 | Reserved: API, database and storage, later |
 
 The simulator is "Readaloud iPhone 17 Pro" (iOS 26.5). Oncesaid builds on the same Mac: never
 use its simulator, its ports (8160 to 8169) or its DerivedData.
