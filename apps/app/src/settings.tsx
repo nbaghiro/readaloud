@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { backend } from "./backend.ts";
+import { BRAND } from "./brand.ts";
 import { IconButton } from "./button.tsx";
 import { FONT } from "./fonts.ts";
 import { Icon, ICON_SIZE } from "./icons.tsx";
@@ -78,6 +79,10 @@ export function Settings() {
         } finally {
             setBusy(null);
         }
+    };
+
+    const openLink = (url: string) => {
+        Linking.openURL(url).catch(() => toast.show("The page couldn't be opened."));
     };
 
     const askSignOut = async () => {
@@ -331,6 +336,8 @@ export function Settings() {
                             )
                         }
                     />
+                    <OptionRow title="Privacy" chevron onPress={() => openLink(BRAND.privacyUrl)} />
+                    <OptionRow title="Terms" chevron onPress={() => openLink(BRAND.termsUrl)} />
                     <OptionRow
                         title="Your account"
                         note={email}

@@ -838,7 +838,11 @@ The order that keeps builders from waiting on code that doesn't exist yet:
 ## Open decisions
 
 - **Voices.** System voices for now; which voices ship (system, licensed or cloud) is open.
-- **Name.** readaloud, `app.readaloud` and `inbox.readaloud.app` are placeholders.
+- **Name.** readaloud and `app.readaloud` are placeholders. readaloud.app belongs to another
+  company, so nothing points at it: the email-in domain is `inbox.example.com`, Terms opens Apple's
+  standard licence agreement and Privacy opens GalleoApp, Inc.'s policy on galleo.app. All three
+  are placeholders in `src/brand.ts`, and the app needs its own privacy policy and domain before
+  release. The demo account emails (`demo.readaloud.app`) are development only and never sent.
 - **Prices.** `$59.99` a year and `$9.99` a month are the design's placeholders.
 - **OpenDyslexic.** Offered in Settings as a download when chosen; check its licence before it's
   bundled or downloaded. Until then the row shows and choosing it keeps the current font with the

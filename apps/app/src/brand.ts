@@ -1,6 +1,6 @@
 /**
  * Everything that changes when the app is renamed. "readaloud" is a working name, and so are the
- * bundle id and the email-in domain. `app.config.ts` and the app both read from here.
+ * bundle id, the email-in domain and the legal links. `app.config.ts` and the app both read from here.
  */
 export const BRAND = {
     /** Under the icon and in the store. */
@@ -11,11 +11,16 @@ export const BRAND = {
     scheme: "readaloud",
     /** Placeholder until the name is decided. */
     bundleId: "app.readaloud",
-    /** Placeholder. Forwarding addresses are `<local part>@<this domain>`. */
-    emailInDomain: "inbox.readaloud.app",
+    /**
+     * Placeholder on a reserved example domain until the app has its own. Forwarding addresses are
+     * `<local part>@<this domain>`.
+     */
+    emailInDomain: "inbox.example.com",
     /** Demo account emails use this domain. Development builds only. */
     demoDomain: "demo.readaloud.app",
     publisher: "GalleoApp, Inc.",
-    termsUrl: "https://readaloud.app/terms",
-    privacyUrl: "https://readaloud.app/privacy",
+    /** Placeholder: Apple's standard licence agreement, until the app has its own terms. */
+    termsUrl: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+    /** Placeholder: GalleoApp, Inc.'s policy on galleo.app, until the app has its own page. */
+    privacyUrl: "https://galleo.app/privacy",
 } as const;

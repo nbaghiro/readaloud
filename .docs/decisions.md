@@ -2,6 +2,16 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 14 November 2026: legal links and the email-in domain
+
+**Decision.** Nothing in the app points at readaloud.app, which belongs to another company's
+text-to-speech extension. Terms opens Apple's standard licence agreement, Privacy opens
+GalleoApp, Inc.'s policy on galleo.app, and forwarding addresses use `inbox.example.com`. All three
+are labelled placeholders in `apps/app/src/brand.ts`. Settings links to Privacy and Terms as well
+as the paywall.
+
+**Consequences.** The app needs its own privacy policy and domain before release.
+
 ## 13 November 2026: how the first build is put together
 
 **Decision.** The first build runs entirely on the phone, signed in to demo accounts built from
