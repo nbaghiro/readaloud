@@ -110,12 +110,21 @@ export function playbackState(): PlaybackState {
 // ---- Words per minute, measured from each voice's renders -------------------------------------
 
 const measured = new Map<string, { words: number; ms: number }>();
+/** The rate each voice's clocks use, taken from the measurement when playback loads. */
+const adopted = new Map<string, number>();
 
-/** The voice's speaking rate at 1x, measured from what it has rendered, 165 until then. */
-export function wordsPerMinute(voiceId: string): number {
+function measuredRate(voiceId: string): number {
     const sample = measured.get(voiceId);
     if (sample === undefined || sample.ms < 20_000) return WORDS_PER_MINUTE;
     return Math.round((sample.words / sample.ms) * 60_000);
+}
+
+/**
+ * The voice's speaking rate at 1x, measured from what it has rendered, 165 until then. It only
+ * moves when playback loads, so the clocks don't jump back while the voice is speaking.
+ */
+export function wordsPerMinute(voiceId: string): number {
+    return adopted.get(voiceId) ?? WORDS_PER_MINUTE;
 }
 
 function measure(voiceId: string, words: number, ms: number): void {
@@ -441,6 +450,7 @@ async function load(at: SentenceRef | null, autoplay: boolean): Promise<void> {
     const mine = ++generation;
     const settings = readSettings();
     applied = settings;
+    adopted.set(settings.voiceId, measuredRate(settings.voiceId));
     autoplayPending = autoplay;
     waiting = false;
     const skips = settings.skip;
