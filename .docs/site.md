@@ -23,8 +23,10 @@ marketing explorations, drawn at build time by `src/margin-notes.astro` with a s
 Public Sans, OFL) are bundled from `@fontsource`, so pages load nothing from other companies.
 
 The phone screenshots in `public/shots/` are the light renders from the marketing explorations at
-750 px wide, as WebP. `lock.webp` was re-rendered with a Journal paper wallpaper (warm paper, a
-faint typeset page and margin notes, ink clock) so it sits with the rest of the site. `og.png`
+750 px wide, as WebP. `lock.webp` was re-rendered with a wallpaper in the app's light surface
+colours (white to the cool grey `#f1f2f4`, a faint typeset page with one line in the reader's
+blue, margin notes, an ink blue clock) and iOS's light lock screen material, so it matches the
+other screens. `og.png`
 (1200×630) and the icons were rendered with headless Chrome from the same design.
 
 ## Configuration
