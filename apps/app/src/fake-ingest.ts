@@ -331,7 +331,12 @@ export function createFakeIngest(options: FakeIngestOptions): IngestService {
     ) => {
         const route = routeIngest(input, parseArxiv);
         if (route.kind === "invalid") throw new ServiceError("invalid", route.message);
-        if (route.kind !== "needs_server") await checkPlan(db, accountId);
+        // A paper already in the library is found again, not added, so the plan doesn't apply.
+        const existing =
+            route.kind === "arxiv"
+                ? await findServerItemByArxiv(db, accountId, route.arxivId)
+                : null;
+        if (route.kind !== "needs_server" && existing === null) await checkPlan(db, accountId);
         const now = Date.now();
         const job: IngestJob = {
             id: jobId,
