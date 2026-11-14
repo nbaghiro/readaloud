@@ -1143,3 +1143,48 @@ Left for the merge step and later builders:
   hyphen pass with an English pattern package would need a dependency.
 - The sentence wash appears without the 250 ms fade: nested text can't be animated.
 - `readaloud://dev/<account>` isn't routed yet; sign in from the picker.
+
+### 14 November 2026: adding
+
+- **Screens.** `add-sheet.tsx`, `link.tsx` (Paste a link and Upload a file), `scan.tsx`,
+  `email-sheet.tsx`, `paste-sheet.tsx` and `processing.tsx`, with their own pieces:
+  `start-ingest.ts` (start a job, follow it with `trackJob`, open `/job/[id]`, or the paywall on
+  `plan_limit`), `job-steps.tsx` (the progress rule and the timed steps), `choose-sections.tsx`
+  ("Choose what to hear"), `job-notice.ts` and `list-label.tsx` (the small-capital label over a
+  group of rows).
+- **Choose what to hear** saves the section selection to the paper's progress as each switch
+  changes, and the skip switches to the account's settings. Section times are for the whole section
+  at the account's speed; the button counts only the sections that are on. "Start listening"
+  dismisses to Home and pushes `/reader/[id]` with `play=1`; the reader builder decides what
+  `play` does.
+- **Ended jobs** say what happened in the job's own message and offer what to do instead: "Try
+  again" for a failed job, "Paste text" for a web page, back to the link screen for a DOI, and
+  "Paste a link" for scans and PDFs.
+- **Scan.** `expo-camera` with a framing guide and "Fit the page inside the frame, then tap the
+  shutter." on a phone, since there's no page detection yet. Where the camera has no lenses (the
+  simulator), development builds show page 1 of the demo papers as the page to photograph, with
+  the design's outline and "Page found." line, and the shutter keeps a copy of it. The free and
+  expired plans keep the shutter visible and open the paywall. Pages taken end in `needs_server`.
+- **Upload.** The picker accepts PDF, Word and EPUB. A PDF goes to ingest (`needs_server`); Word
+  and EPUB files are answered on the screen, because `IngestInput` only has a `pdf` file kind.
+  Google Drive, Dropbox and Zotero show `connectorMessage`.
+- **Notification.** Leaving Processing while a job runs asks for notification permission then, and
+  posts "Ready to listen" when the paper is in the library. It sets a foreground notification
+  handler when it posts.
+- **Fake ingest.** A paper already in the library is found again before the plan check, so a full
+  free plan no longer refuses it.
+- **Checked** on "Readaloud add-flow" (iOS 26.5, Metro on 8156) as the researcher, light and dark:
+  the add sheet, Paste a link, a live arXiv paper (2310.06825, Mistral 7B) fetched, parsed and
+  shown in "Choose what to hear", a fixture paper with its timed steps, a section switched off,
+  pasted text, a DOI and a scan ending in `needs_server`, the email address copied, and the free
+  plan opening the paywall.
+
+For the merge step:
+
+- `root.tsx` presents `job/[id]` as a page sheet, so Processing starts below the status bar; the
+  design draws it full screen. `fullScreenModal` would match the drawing.
+- "Choose from photos" on the scan screen picks images from Files; `expo-image-picker` would let it
+  open Photos.
+- A notification response listener at the root could open the paper when "Ready to listen" is
+  tapped.
+- `IngestInput` could gain Word and EPUB file kinds so uploads all go through ingest.
