@@ -15,6 +15,9 @@ export function Root() {
     const palette = usePalette();
     const { ready, signedIn, onboarded } = useStartup();
     if (!ready) return <View style={{ flex: 1, backgroundColor: palette.bg }} />;
+    // Expo Router's own fallback picks a route by its sort order, not by declaration, so each
+    // guard names where the app opens instead.
+    const home = !signedIn ? "/sign-in" : onboarded ? "/" : "/onboarding";
     const sheet = { ...SHEET, contentStyle: { backgroundColor: palette.surface } };
     return (
         <>
@@ -25,7 +28,7 @@ export function Root() {
                     contentStyle: { backgroundColor: palette.bg },
                 }}
             >
-                <Stack.Protected guard={signedIn && onboarded}>
+                <Stack.Protected guard={signedIn && onboarded} redirectTo={home}>
                     <Stack.Screen name="(tabs)" />
                     <Stack.Screen name="reader/[id]" />
                     <Stack.Screen name="player" options={{ presentation: "modal" }} />
@@ -43,15 +46,18 @@ export function Root() {
                     <Stack.Screen name="sheet/display" options={sheet} />
                     <Stack.Protected guard={__DEV__}>
                         <Stack.Screen name="dev" options={{ presentation: "card" }} />
+                        <Stack.Screen name="dev/checks" />
+                        <Stack.Screen name="dev/narrate" />
                     </Stack.Protected>
                 </Stack.Protected>
-                {/* Each screen is declared once; the first one allowed is where the app opens. */}
-                <Stack.Screen name="onboarding" />
-                <Stack.Protected guard={!signedIn}>
-                    <Stack.Screen name="sign-in" />
-                </Stack.Protected>
-                <Stack.Protected guard={signedIn}>
+                <Stack.Protected guard={signedIn} redirectTo={home}>
                     <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
+                </Stack.Protected>
+                <Stack.Protected guard={signedIn && !onboarded} redirectTo={home}>
+                    <Stack.Screen name="onboarding" />
+                </Stack.Protected>
+                <Stack.Protected guard={!signedIn} redirectTo={home}>
+                    <Stack.Screen name="sign-in" />
                 </Stack.Protected>
             </Stack>
         </>

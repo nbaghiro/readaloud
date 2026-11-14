@@ -583,8 +583,8 @@ naming the project, as arXiv asks. It fails with a clear message when a tool is 
 
 **Never in a release bundle.** Only `src/demo-fixtures.ts` imports `fixtures/demo/index.ts`, inside
 `if (__DEV__)`, which Metro removes from production bundles along with the require. Check it with
-`npx expo export --platform ios --no-dev` and a search of the output for a fixture title; it's in
-"Checks" below.
+`npx expo export --platform ios` (production is the default; SDK 58 has no `--no-dev`) and a
+search of the output for a fixture title; it's in "Checks" below.
 
 ## Screens and routes
 
@@ -808,8 +808,10 @@ The order that keeps builders from waiting on code that doesn't exist yet:
   and `RCT_METRO_PORT=8153`, then `simctl install` and `launch`.
 - Native module work is checked on the simulator: render a section, play it at 0.5x, 1x and 4x,
   lock the screen, use Now Playing, and simulate an interruption.
-- Before any release build: `npx expo export --platform ios --no-dev --output-dir <tmp>` and
-  confirm no fixture title (for example "Attention Is All You Need") appears in the output.
+- Before any release build: `npx expo export --platform ios --output-dir <tmp>` and confirm no
+  fixture title (for example "Attention Is All You Need") appears in the output. The bundle is
+  Hermes bytecode with its strings packed together, so search with `strings <file>.hbc | grep -o`
+  rather than `grep -l`.
 
 ## Open decisions
 
@@ -1013,3 +1015,50 @@ wanted. Parser`ServiceError`s keep their messages in the job.
   this task asked for: `sign-in.tsx`, `dev-tools.tsx` (account switch, plan switch, network
   flags, resets; no styling from the kit yet), `fake-ingest.ts`, the two purchases files and
   `demo-fixtures.ts`. `/dev` is reachable only once onboarded, as the guards say.
+
+### 13 November 2026: merge of demo data, narrate and app data
+
+Merged `build/v1-demo-data`, `build/v1-narrate` and `build/v1-app-data` into `build/v1`. The
+generated fixtures replaced the hand-made one; core's exports keep both sets.
+
+- **Live arXiv adding** is wired: `src/live-arxiv.ts` adapts `fetchPaper` to the fake ingest's
+  `arxivPaper` seam (metadata starts "fetch", parsing starts "read"; "structure" and "mark" follow
+  once the document is back). The fake ingest now runs those step updates one after another so
+  they can't overwrite each other.
+- **Guards.** Expo Router's fallback for a guarded route picks a route by its own sort order, not
+  by declaration, so a new account opened on the paywall instead of onboarding. Every guard in
+  `src/root.tsx` now names where the app opens (`/sign-in`, `/onboarding` or `/`), and onboarding
+  is guarded to signed in and not onboarded. `dev/checks` and `dev/narrate` are declared inside
+  the `__DEV__` guard.
+- **Dev routes.** `/dev/narrate` is the narrate builder's harness. `/dev/checks`
+  (`src/dev-checks.tsx`) narrates the first section of the newest paper in the library and checks
+  the word events against the document's sentences, adds an arXiv paper live, and shows what the
+  current plan allows. Its spoken text is a stand-in until core's `speech.ts` exists. Both are
+  rows in the dev tools.
+- **Tests.** `apps/app` now runs `narrate-error.test.ts` and the Swift checks in `pnpm check`.
+
+Checked on "Readaloud iPhone 17 Pro" (iOS 26.5, Metro on 8153, after a clean prebuild):
+
+- Each demo account signs in from the picker and seeds what the manifest says: researcher 6
+  papers, 2 folders, 5 with progress, 2 notes; systems 5, 2, 4, 1; maths 4, 2, 3, 1; new nothing,
+  and it opens onboarding. Covers are `fixture:<dir>/cover.webp`. A relaunch restores the session.
+- Narration of a fixture paper's first section (Mamba's abstract with Samantha): 10 of 10
+  sentences rendered, 99.3 s of audio in 1.1 s, timings in sentence order with every word range
+  inside its sentence. Played to the end: 232 word events, none outside their sentence, all 10
+  sentences in order. ResNet's abstract gave the same result, and a second render came from the
+  cache.
+- Adding 2401.04088 (Mixtral, not in the fixtures) fetched and parsed live: all four steps done,
+  9 sections, 35 references, then its abstract narrated cleanly.
+- The plan switch changes gating: trial allows adding and 4x; free with 7 papers refuses with
+  "Your plan includes 3 papers. Start a plan to add more."; maths opens expired with top speed 2x
+  and voices theo and maren.
+- A production export contains no fixture title, demo email or fixture image.
+
+Left for later builders:
+
+- A word's range from the voice includes trailing punctuation ("evaluation."), so the reader's
+  underline will cover it unless the reader trims it.
+- On a full free plan, adding a paper that's already in the library is refused by the plan check
+  before the fake ingest finds the existing copy (adding builder).
+- `paste.ts` still has its own sentence splitter; it can move to `splitSentences`.
+- Lock screen, headphone, interruption and route-change handling still need a real iPhone.

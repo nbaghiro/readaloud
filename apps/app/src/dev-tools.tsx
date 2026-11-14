@@ -189,6 +189,20 @@ export function DevTools() {
                         busy={busy === "reset"}
                         onPress={() => run("reset", resetToFixtures)}
                     />
+                    <Row
+                        styles={styles}
+                        title="Narration check"
+                        detail="Renders and plays a sample with the best English voice"
+                        busy={false}
+                        onPress={async () => router.push("/dev/narrate")}
+                    />
+                    <Row
+                        styles={styles}
+                        title="Merge checks"
+                        detail="Narrates a paper, adds one from arXiv, shows the plan's limits"
+                        busy={false}
+                        onPress={async () => router.push("/dev/checks")}
+                    />
                 </View>
 
                 <Text style={styles.label}>Voices</Text>
