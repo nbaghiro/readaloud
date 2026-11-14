@@ -291,6 +291,8 @@ const FUNCTIONS: Record<string, string> = {
     Pr: "the probability",
     arg: "arg",
     hom: "hom",
+    rowmax: "the row max",
+    rowsum: "the row sum",
 };
 
 const BIG_OPS: Record<string, string> = {
@@ -320,6 +322,8 @@ const BIG_OPS: Record<string, string> = {
 
 /** Plain letter runs that are names, not products of letters. */
 const KNOWN_WORDS = new Set([
+    "rowmax",
+    "rowsum",
     "softmax",
     "Softmax",
     "sigmoid",
@@ -854,6 +858,8 @@ class Parser {
         }
         const greek = GREEK[name];
         if (greek !== undefined) return { k: "letter", v: greek };
+        // A letter, so "\ell(x)" is "l of x".
+        if (name === "ell") return { k: "letter", v: "l" };
         const symbol = SYMBOLS[name];
         if (symbol !== undefined) return { k: "symbol", v: symbol };
         const op = OPS[name];
@@ -908,8 +914,17 @@ class Parser {
                 ? body[0]
                 : { k: "group", items: body };
         }
-        if (name === "underset" || name === "underbrace" || name === "overbrace") {
-            if (name !== "underset") return { k: "group", items: this.argument() };
+        if (name === "underbrace" || name === "overbrace") {
+            const body = this.argument();
+            // The brace's label names the part, so it's read after it rather than as a script.
+            const label: Atom = { k: "group", items: [] };
+            this.scripts(label);
+            const named = [...(label.sub ?? []), ...(label.sup ?? [])];
+            if (named.length === 0) return { k: "group", items: body };
+            const which: Atom = { k: "word", v: "which is", fn: false };
+            return { k: "group", items: [...body, { k: "punct" }, which, ...named] };
+        }
+        if (name === "underset") {
             const under = this.argument();
             const body = this.argument();
             const only = body.length === 1 ? body[0] : undefined;
@@ -952,11 +967,54 @@ class Parser {
         return name.replace(/\*$/, "");
     }
 
+    /** The rows and cells of a cases or matrix environment, up to its end. */
+    private rows(what: string): Atom[][][] {
+        const isEnd = (token: Token): boolean => token.t === "cmd" && token.v === "end";
+        const rows: Atom[][][] = [];
+        let row: Atom[][] = [];
+        let cell: Atom[] = [];
+        for (;;) {
+            const token = this.peek();
+            if (token === undefined) throw new Unreadable(what);
+            if (isEnd(token)) break;
+            if (token.t === "amp") {
+                this.pos += 1;
+                row.push(cell);
+                cell = [];
+                continue;
+            }
+            if (token.t === "cmd" && token.v === "\\") {
+                this.pos += 1;
+                row.push(cell);
+                rows.push(row);
+                row = [];
+                cell = [];
+                continue;
+            }
+            const part = this.parseSeq(
+                (t) => t.t === "amp" || (t.t === "cmd" && (t.v === "\\" || t.v === "end")),
+            );
+            cell.push(...part);
+            if (part.length === 0 && this.peek()?.t === "close") throw new Unreadable(what);
+        }
+        row.push(cell);
+        rows.push(row);
+        return rows.filter((r) => r.some((c) => c.length > 0));
+    }
+
     private environment(): Atom {
         const name = this.environmentName();
-        const isEnd = (token: Token, index: number): boolean =>
-            token.t === "cmd" && token.v === "end" && index >= 0;
         if (MATRIX_ENVS.has(name)) {
+            const start = this.pos;
+            try {
+                const read = matrixWords(this.rows("matrix"));
+                this.pos += 1;
+                this.environmentName();
+                if (read !== null) return { k: "symbol", v: read };
+            } catch (error) {
+                if (!(error instanceof Unreadable)) throw error;
+            }
+            this.pos = start;
             let depth = 0;
             while (this.pos < this.tokens.length) {
                 const token = this.tokens[this.pos];
@@ -972,38 +1030,10 @@ class Parser {
             return { k: "symbol", v: "a matrix" };
         }
         if (CASES_ENVS.has(name)) {
-            const rows: Atom[][][] = [];
-            let row: Atom[][] = [];
-            let cell: Atom[] = [];
-            for (;;) {
-                const token = this.peek();
-                if (token === undefined) throw new Unreadable("cases");
-                if (isEnd(token, this.pos)) break;
-                if (token.t === "amp") {
-                    this.pos += 1;
-                    row.push(cell);
-                    cell = [];
-                    continue;
-                }
-                if (token.t === "cmd" && token.v === "\\") {
-                    this.pos += 1;
-                    row.push(cell);
-                    rows.push(row);
-                    row = [];
-                    cell = [];
-                    continue;
-                }
-                const part = this.parseSeq(
-                    (t) => t.t === "amp" || (t.t === "cmd" && (t.v === "\\" || t.v === "end")),
-                );
-                cell.push(...part);
-                if (part.length === 0 && this.peek()?.t === "close") throw new Unreadable("cases");
-            }
-            row.push(cell);
-            rows.push(row);
+            const rows = this.rows("cases");
             this.pos += 1;
             this.environmentName();
-            return { k: "cases", rows: rows.filter((r) => r.some((c) => c.length > 0)) };
+            return { k: "cases", rows };
         }
         // aligned, split, gathered, equation and friends: read straight through.
         const items = this.parseSeq((t) => t.t === "cmd" && t.v === "end");
@@ -1011,6 +1041,20 @@ class Parser {
         this.environmentName();
         return { k: "group", items };
     }
+}
+
+/** A small matrix read out ("the vector a, b"), or null when it's too big to follow by ear. */
+function matrixWords(rows: Atom[][][]): string | null {
+    const cells = rows.flat();
+    if (cells.length === 0 || cells.length > 9 || cells.some((cell) => cell.length === 0)) {
+        return null;
+    }
+    if (rows.length === 1 || rows.every((row) => row.length === 1)) {
+        return `the vector ${cells.map((cell) => speak(cell)).join(", ")}`;
+    }
+    return `the matrix with rows ${rows
+        .map((row) => row.map((cell) => speak(cell)).join(", "))
+        .join("; ")}`;
 }
 
 function bigop(v: string): Atom {
@@ -1200,14 +1244,50 @@ function supWords(sup: Atom[], more: boolean): string[] {
 function scriptWords(atom: Atom, more: boolean): string[] {
     const words: string[] = [];
     if (atom.sub !== undefined && atom.sub.length > 0) {
-        const sub = atom.sub.map((a): Atom =>
-            a.k === "punct" && a.colon ? { k: "rel", v: "to" } : a,
+        const sub = atom.sub.map((a, i, all): Atom =>
+            a.k === "punct" && a.colon ? slice(all, i) : a,
         );
         words.push("sub", speak(sub));
         if ((more || atom.sup !== undefined) && hasOperator(atom.sub)) words.push(",");
     }
     if (atom.sup !== undefined && atom.sup.length > 0) words.push(...supWords(atom.sup, more));
     return words;
+}
+
+/**
+ * "D_{KL}(q \| p)" read as "the KL divergence between q and p", rather than with "parallel to".
+ * `open` is the bracket after the name. Null when it isn't a divergence.
+ */
+function divergence(
+    name: Atom,
+    atoms: Atom[],
+    open: number,
+): { words: string; end: number } | null {
+    const sub = name.sub === undefined ? "" : speak(name.sub);
+    const kl =
+        (name.k === "letter" && name.v === "D" && sub === "KL") ||
+        (name.k === "word" && (name.v === "KL" || name.v === "the KL divergence"));
+    if (!kl || name.sup !== undefined) return null;
+    const close = matching(atoms, open);
+    const inner = atoms.slice(open + 1, close);
+    const bar = inner.findIndex((a) => a.k === "bar" && a.norm);
+    if (close < 0 || bar < 0 || inner.slice(bar + 1).some((a) => a.k === "bar" && a.norm)) {
+        return null;
+    }
+    const left = speak(inner.slice(0, bar));
+    const right = speak(inner.slice(bar + 1));
+    return { words: `the KL divergence between ${left} and ${right}`, end: close + 1 };
+}
+
+/** A colon in a subscript: a range ("1 to T"), or a slice ("S sub all, up to j"). */
+function slice(sub: Atom[], index: number): Atom {
+    const open = (a: Atom | undefined) => a === undefined || (a.k === "punct" && !a.colon);
+    const before = open(sub[index - 1]);
+    const after = open(sub[index + 1]);
+    if (before && after) return { k: "word", v: "all", fn: false };
+    if (before) return { k: "word", v: "up to", fn: false };
+    if (after) return { k: "word", v: "onward", fn: false };
+    return { k: "rel", v: "to" };
 }
 
 function baseWords(atom: Atom): string {
@@ -1469,6 +1549,13 @@ function speak(atoms: Atom[]): string {
                     continue;
                 }
                 const applies = (a.k === "letter" || a.fn) && next?.k === "open" && next.v === "(";
+                const between = applies ? divergence(a, atoms, i + 1) : null;
+                if (between !== null) {
+                    out.push(between.words);
+                    i = between.end;
+                    if (i < atoms.length) out.push(",");
+                    continue;
+                }
                 if (applies) {
                     out.push(a.v, ...scriptWords(a, true), "of");
                     i += 1;

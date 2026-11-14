@@ -3,7 +3,7 @@ import type { SkipSettings } from "./library-sync.ts";
 import { texToSpeech } from "./tex-speech.ts";
 
 /** Raised whenever the spoken text for the same document and settings could change. */
-export const SPEECH_VERSION = 2;
+export const SPEECH_VERSION = 3;
 
 /**
  * A word in the spoken text and where it came from on the page: the span, and the word within

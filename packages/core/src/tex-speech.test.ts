@@ -157,10 +157,35 @@ describe("texToSpeech", () => {
             ).toBe("f of x equals the cases 1, when x is greater than 0; 0, otherwise");
         });
 
-        it("names a matrix instead of reading it", () => {
+        it("reads a small matrix by rows and names a big one", () => {
             expect(texToSpeech("A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}")).toBe(
-                "A equals a matrix",
+                "A equals the matrix with rows 1, 2; 3, 4",
             );
+            expect(texToSpeech("v = \\begin{bmatrix} a \\\\ b \\end{bmatrix}")).toBe(
+                "v equals the vector a, b",
+            );
+            const big =
+                "\\begin{pmatrix} 1 & 2 & 3 & 4 \\\\ 5 & 6 & 7 & 8 \\\\ 9 & 10 & 11 & 12 \\end{pmatrix}";
+            expect(texToSpeech(big)).toBe("a matrix");
+        });
+
+        it("reads a brace's label after the part it names", () => {
+            expect(texToSpeech("\\underbrace{D_{KL}(q\\|p)}_{L_T}")).toBe(
+                "the KL divergence between q and p, which is L sub T",
+            );
+        });
+    });
+
+    describe("named functions and slices", () => {
+        it("applies l and the row functions to their argument", () => {
+            expect(texToSpeech("\\ell(x)")).toBe("l of x");
+            expect(texToSpeech("\\mathrm{rowmax}(\\mathbf{S}_{:,:j})")).toBe(
+                "the row max of S sub all, up to j",
+            );
+        });
+
+        it("reads KL divergence between its two distributions", () => {
+            expect(texToSpeech("D_{KL}(q\\|p)")).toBe("the KL divergence between q and p");
         });
     });
 
