@@ -1,0 +1,21 @@
+# Opens the development build against Metro on 8153 and closes the developer menu if it shows.
+appId: app.readaloud
+---
+- launchApp:
+    stopApp: true
+- openLink: "readaloud://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8153"
+- extendedWaitUntil:
+    visible: "This is the developer menu.*"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      visible: "This is the developer menu.*"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Reload"
+    commands:
+      - tapOn:
+          point: "90%,49%"

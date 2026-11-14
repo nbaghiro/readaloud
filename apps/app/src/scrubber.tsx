@@ -80,7 +80,9 @@ export function Scrubber({
                 />
             </View>
             <View style={styles.times}>
-                <Text style={[styles.time, { color: palette.ink3 }]}>{elapsed}</Text>
+                <Text testID="elapsed" style={[styles.time, { color: palette.ink3 }]}>
+                    {elapsed}
+                </Text>
                 <Text
                     numberOfLines={1}
                     style={[styles.time, styles.middle, { color: palette.ink3 }]}

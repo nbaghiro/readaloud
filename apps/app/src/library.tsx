@@ -23,6 +23,7 @@ import { useNowReading } from "./now-reading.ts";
 import { useOpenFolders } from "./open-folders.ts";
 import { SectionHead } from "./section-head.tsx";
 import { useSession } from "./session.ts";
+import { wordsPerMinute } from "./playback.ts";
 import { useSettings } from "./settings.ts";
 import { StatusBackdrop } from "./status-backdrop.tsx";
 import { Toast, useToast } from "./toast.tsx";
@@ -48,7 +49,7 @@ export function Library() {
     const folders = useFolders();
     const all = useAllProgress();
     const now = useNowReading();
-    const { speed } = useSettings();
+    const { speed, voiceId } = useSettings();
     const toast = useToast();
     const [showAll, setShowAll] = useState(false);
     const accountId = session.status === "signedIn" ? session.accountId : null;
@@ -68,7 +69,7 @@ export function Library() {
         if (item.id === now?.item.id) return `${Math.max(1, Math.round(now.msLeft / 60_000))} min`;
         const entry = progress.get(item.id);
         const left = inProgress(entry) ? 1 - (entry?.fraction ?? 0) : 1;
-        return `${Math.max(1, minutes(item.spokenWords * left, speed))} min`;
+        return `${Math.max(1, minutes(item.spokenWords * left, speed, wordsPerMinute(voiceId)))} min`;
     };
 
     const openPaper = (id: string) => router.push({ pathname: "/reader/[id]", params: { id } });

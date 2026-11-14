@@ -16,7 +16,12 @@ import { usePalette } from "./use-palette.ts";
  * the text and turning on `smcp`, since React Native has no `c2sc`.
  */
 
-type TextProps = { children: ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number };
+type TextProps = {
+    children: ReactNode;
+    style?: StyleProp<TextStyle>;
+    numberOfLines?: number;
+    testID?: string;
+};
 
 function lower(children: ReactNode): ReactNode {
     return typeof children === "string" ? children.toLowerCase() : children;
@@ -32,6 +37,7 @@ export function SmallCaps({
     style,
     numberOfLines,
     ellipsizeMode,
+    testID,
 }: TextProps & {
     ellipsizeMode?: "head" | "middle" | "tail";
     size?: number;
@@ -48,6 +54,7 @@ export function SmallCaps({
               : FONT.serif;
     return (
         <Text
+            testID={testID}
             numberOfLines={numberOfLines}
             {...(ellipsizeMode !== undefined ? { ellipsizeMode } : {})}
             style={[

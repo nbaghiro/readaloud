@@ -1,9 +1,13 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { View } from "react-native";
+import { LogBox, View } from "react-native";
 import { useNotificationOpens } from "./notification-opens.ts";
 import { useStartup } from "./startup.ts";
 import { usePalette } from "./use-palette.ts";
+
+// Expo Router warns when a Stack.Protected guard flips (signing out, or the dev account switch)
+// while some of its routes aren't mounted. Nothing is lost; the guard's redirect still runs.
+LogBox.ignoreLogs(["The action 'REMOVE_ROUTES'"]);
 
 const SHEET = {
     presentation: "formSheet",

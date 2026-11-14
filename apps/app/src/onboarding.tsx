@@ -112,7 +112,11 @@ export function Onboarding({
                     <Text style={[styles.skip, { color: palette.accent }]}>Skip</Text>
                 </Pressable>
             </View>
-            <View style={styles.dots} accessibilityLabel={`Step ${step + 1} of ${STEPS}`}>
+            <View
+                style={styles.dots}
+                accessible
+                accessibilityLabel={`Step ${step + 1} of ${STEPS}`}
+            >
                 {Array.from({ length: STEPS }, (_, i) => (
                     <View
                         key={i}

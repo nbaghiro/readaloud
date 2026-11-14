@@ -6,7 +6,11 @@ import { usePalette } from "./use-palette.ts";
 export function Initial({ name }: { name: string }) {
     const palette = usePalette();
     return (
-        <View style={[styles.circle, { backgroundColor: palette.wash }]}>
+        <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[styles.circle, { backgroundColor: palette.wash }]}
+        >
             <Text style={[styles.text, { color: palette.accent }]}>
                 {name.slice(0, 1).toUpperCase()}
             </Text>

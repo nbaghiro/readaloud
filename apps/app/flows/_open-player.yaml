@@ -1,0 +1,8 @@
+# From the reader, opens the full player and waits for the sentence being read.
+appId: app.readaloud
+---
+- tapOn: "Open player"
+- extendedWaitUntil:
+    visible:
+      id: "now-place"
+    timeout: 10000

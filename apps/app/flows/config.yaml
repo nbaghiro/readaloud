@@ -1,0 +1,5 @@
+# Each folder holds one set of flows; files at this level are shared subflows.
+flows:
+  - "*/*"
+executionOrder:
+  continueOnFailure: true

@@ -1,0 +1,32 @@
+appId: app.readaloud
+name: Sign in with one tap from the demo accounts, then sign out and switch account
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      ACCOUNT: out
+      WAIT: "Sign in"
+- assertVisible: "Demo accounts"
+- tapOn: "Daniel Brandt.*"
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 20000
+- assertVisible: "FlashAttention-2: Faster Attention with Better Parallelism.*"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Sign out"
+    centerElement: true
+- tapOn: "Sign out"
+- assertVisible: "Sign out?"
+# The alert's buttons aren't in Maestro's view of the screen; "Sign out" sits right of Cancel.
+- tapOn:
+    point: "68%,58%"
+- extendedWaitUntil:
+    visible: "Demo accounts"
+    timeout: 20000
+- tapOn: "Amara Okafor.*"
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 20000
+- assertVisible: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces.*"
+- assertNotVisible: "FlashAttention-2.*"

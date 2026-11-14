@@ -1,0 +1,29 @@
+appId: app.readaloud
+name: Systems reads in dark, with an algorithm block in FlashAttention-2
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      ACCOUNT: systems
+      RESET: "1"
+- assertVisible: "FlashAttention-2: Faster Attention with Better Parallelism.*"
+- assertVisible: "Efficient Memory Management for Large Language Model Serving.*"
+- takeScreenshot: systems-home-dark
+- tapOn: "FlashAttention-2: Faster Attention with Better Parallelism.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- takeScreenshot: systems-reader-dark
+- tapOn: "Sections"
+- tapOn: "FlashAttention-2: Algorithm, Parallelism, and Work Partitioning.*"
+- scrollUntilVisible:
+    element: "Algorithm 1\\. FlashAttention-2 forward pass"
+    visibilityPercentage: 40
+    centerElement: true
+    timeout: 30000
+- takeScreenshot: systems-algorithm
+- runFlow: ../_open-player.yaml
+- assertVisible: "§3 FlashAttention-2: Algorithm, Parallelism, and Work Partitioning"
+- assertVisible: "speed, 2.20×"
+- assertVisible: "voice, Maren.*"
+- takeScreenshot: systems-player-dark

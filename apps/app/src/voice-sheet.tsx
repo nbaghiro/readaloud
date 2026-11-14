@@ -81,14 +81,22 @@ export function VoiceSheet() {
                 </View>
                 {shown.map((voice, index) => {
                     const locked = plan !== null && !canUseVoice(plan, voice.id);
+                    const note = voice.available
+                        ? `${voice.accent}${locked ? " · with a plan" : ""}`
+                        : "Download more voices in Settings, Accessibility, Spoken Content.";
                     return (
                         <Pressable
                             key={voice.id}
                             accessibilityRole="radio"
+                            accessibilityLabel={`${voice.name}, ${note}`}
                             accessibilityState={{
                                 selected: settings.voiceId === voice.id,
                                 disabled: !voice.available,
                             }}
+                            accessibilityActions={
+                                voice.available ? [{ name: "sample", label: "Play a sample" }] : []
+                            }
+                            onAccessibilityAction={() => sample(voice)}
                             onPress={() => choose(voice)}
                             style={[
                                 styles.row,
@@ -109,11 +117,7 @@ export function VoiceSheet() {
                                 >
                                     {voice.name}
                                 </Text>
-                                <Text style={[styles.note, { color: palette.ink3 }]}>
-                                    {voice.available
-                                        ? `${voice.accent}${locked ? " · with a plan" : ""}`
-                                        : "Download more voices in Settings, Accessibility, Spoken Content."}
-                                </Text>
+                                <Text style={[styles.note, { color: palette.ink3 }]}>{note}</Text>
                             </View>
                             {voice.available ? (
                                 <Pressable

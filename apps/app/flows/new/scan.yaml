@@ -1,0 +1,34 @@
+appId: app.readaloud
+name: Scanning asks for a plan on the free plan and works on a trial
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      ACCOUNT: new
+      RESET: "1"
+      WAIT: "Listen to the papers you need to read"
+- tapOn: "Skip"
+- tapOn: "Continue with 3 free documents"
+- tapOn: "Scan pages, with the camera"
+- runFlow:
+    when:
+      visible: ".*Would Like to Access the Camera"
+    commands:
+      - tapOn: "Allow"
+- tapOn: "Take photo"
+- extendedWaitUntil:
+    visible: "Try everything free for 7 days"
+    timeout: 10000
+- tapOn: "Close"
+- tapOn: "Close"
+- openLink: "readaloud://dev/new?plan=trial"
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 20000
+- tapOn: "Scan pages, with the camera"
+- tapOn: "Take photo"
+- extendedWaitUntil:
+    visible: "Done · 1"
+    timeout: 10000
+- takeScreenshot: new-scan-trial
+- tapOn: "Close"

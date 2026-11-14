@@ -386,7 +386,11 @@ async function load(at: SentenceRef | null, autoplay: boolean): Promise<void> {
             },
             autoplay,
         });
-        if (mine !== generation) return;
+        if (mine !== generation) {
+            // Paused or replaced while the module was loading: don't let this load play on.
+            if (autoplay && state.status !== "playing") Narrate.pause().catch(() => undefined);
+            return;
+        }
         touchNarration(queued.key);
         const sentence = indexOf(doc).get(start.utteranceId);
         set({
@@ -623,9 +627,9 @@ export function play(): void {
 
 export function pause(): void {
     if (state.status === "preparing") {
+        // A reload (a new voice, say) keeps the old queue playing until the new one is ready.
         generation += 1;
         set({ status: "idle" });
-        return;
     }
     Narrate.pause().catch(() => undefined);
 }
@@ -668,6 +672,9 @@ export function stepSentence(delta: 1 | -1): void {
         delta > 0 ? nextSentence(order(), state.at) : previousSentence(order(), state.at);
     if (target === null) return;
     if (loaded() && queuedHolding(target.sentenceId) !== null) {
+        // Moved here at once so a second press steps on from the target, not from where the
+        // module's event hasn't arrived yet.
+        set({ at: target, word: null, into: 0 });
         Narrate.step("sentence", delta).catch(() => jumpTo(target));
         return;
     }

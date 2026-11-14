@@ -1,0 +1,6 @@
+# Copies the player's elapsed clock into output.${KEY} as seconds.
+appId: app.readaloud
+---
+- copyTextFrom:
+    id: "elapsed"
+- evalScript: ${output[KEY] = maestro.copiedText.split(":").reduce((total, part) => total * 60 + parseInt(part, 10), 0)}

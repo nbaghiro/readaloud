@@ -1,0 +1,54 @@
+appId: app.readaloud
+name: The paywall and gating in free, trial, active and expired
+---
+- runFlow:
+    file: ../_plan.yaml
+    env:
+      ACCOUNT: systems
+      RESET: "1"
+      PLAN: active
+      TITLE: "You have full access"
+      PAPER: "FlashAttention-2"
+      FAST: open
+- runFlow:
+    file: ../_plan.yaml
+    env:
+      ACCOUNT: systems
+      PLAN: trial
+      TITLE: "You have full access"
+      PAPER: "FlashAttention-2"
+      FAST: open
+- runFlow:
+    file: ../_plan.yaml
+    env:
+      ACCOUNT: systems
+      PLAN: free
+      TITLE: "Try everything free for 7 days"
+      PAPER: "FlashAttention-2"
+      FAST: paywall
+- runFlow:
+    file: ../_plan.yaml
+    env:
+      ACCOUNT: systems
+      PLAN: expired
+      TITLE: "Choose a plan"
+      PAPER: "FlashAttention-2"
+      FAST: paywall
+# Expired: papers already in the library stay open, and voices other than the free one are locked.
+- tapOn: "FlashAttention-2.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- runFlow: ../_open-player.yaml
+- tapOn: "voice, .*"
+- assertVisible: ".*· with a plan"
+- takeScreenshot: systems-voices-expired
+- swipe:
+    direction: DOWN
+- tapOn: "Close"
+- tapOn: "Back"
+- runFlow:
+    file: ../_as.yaml
+    env:
+      ACCOUNT: systems
+      RESET: "1"

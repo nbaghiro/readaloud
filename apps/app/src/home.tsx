@@ -13,6 +13,7 @@ import { useAllProgress, useLibraryItems } from "./library.ts";
 import { StatusBackdrop } from "./status-backdrop.tsx";
 import { useNowReading, type NowReading } from "./now-reading.ts";
 import { SectionHead } from "./section-head.tsx";
+import { wordsPerMinute } from "./playback.ts";
 import { useSettings } from "./settings.ts";
 import { Masthead } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
@@ -74,7 +75,7 @@ export function Home() {
     const insets = useSafeAreaInsets();
     const items = useLibraryItems();
     const all = useAllProgress();
-    const { speed } = useSettings();
+    const { speed, voiceId } = useSettings();
     const now = useNowReading();
     const progress = useMemo(() => new Map(all.map((entry) => [entry.id, entry])), [all]);
     const rows = useMemo(() => continueList(items, all, now), [items, all, now]);
@@ -85,7 +86,7 @@ export function Home() {
         if (item.id === now?.item.id) return `${Math.max(1, Math.round(now.msLeft / 60_000))} min`;
         const entry = progress.get(item.id);
         const left = inProgress(entry) ? 1 - (entry?.fraction ?? 0) : 1;
-        return `${Math.max(1, minutes(item.spokenWords * left, speed))} min`;
+        return `${Math.max(1, minutes(item.spokenWords * left, speed, wordsPerMinute(voiceId)))} min`;
     };
 
     return (

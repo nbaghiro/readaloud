@@ -1,0 +1,47 @@
+# Signs in as ${ACCOUNT} on plan ${PLAN}, opens the paywall from Settings and checks ${TITLE},
+# then checks speed gating in the player: ${FAST} is "open" when 3x applies, "paywall" when it asks.
+appId: app.readaloud
+---
+- runFlow:
+    file: _as.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Plan, .*"
+    centerElement: true
+- tapOn: "Plan, .*"
+- extendedWaitUntil:
+    visible: "${TITLE}"
+    timeout: 10000
+- assertVisible: "Restore purchase"
+- assertVisible: "Terms"
+- assertVisible: "Privacy"
+- takeScreenshot: ${ACCOUNT}-paywall-${PLAN}
+- tapOn: "Close"
+- tapOn: "Library"
+- tapOn:
+    text: "${PAPER}.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- tapOn: "Speed.*"
+- tapOn: "3×"
+- runFlow:
+    when:
+      true: ${FAST == "open"}
+    commands:
+      - assertVisible: "3.00×"
+      - swipe:
+          direction: DOWN
+- runFlow:
+    when:
+      true: ${FAST == "paywall"}
+    commands:
+      - extendedWaitUntil:
+          visible: "${TITLE}"
+          timeout: 10000
+      - tapOn: "Close"
+      - assertVisible: "Your plan goes up to 2×. Faster speeds come with a plan."
+      - swipe:
+          direction: DOWN
+- tapOn: "Back"

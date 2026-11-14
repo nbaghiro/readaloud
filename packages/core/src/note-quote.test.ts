@@ -13,6 +13,17 @@ describe("notes", () => {
         });
     });
 
+    it("writes maths in a quote as text, not TeX", () => {
+        const copy = JSON.parse(JSON.stringify(doc)) as typeof doc;
+        const block = copy.sections[1]?.blocks[0];
+        const sentence = block?.type === "paragraph" ? block.sentences[1] : undefined;
+        const math = sentence?.spans[1];
+        if (math?.kind === "math") math.tex = "2^{10}";
+        expect(noteQuote(copy, "S2.B1.2")?.quote).toBe(
+            "Attention costs grow with length. Each query sees 2¹⁰ blocks.",
+        );
+    });
+
     it("quotes a sentence alone after a heading or for an unknown id", () => {
         expect(noteQuote(doc, "S1.B1.1")?.sentenceIds).toEqual(["S1.B1.1"]);
         expect(noteQuote(doc, "nope")).toBeNull();

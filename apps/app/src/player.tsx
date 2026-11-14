@@ -24,6 +24,8 @@ import { TopBar } from "./top-bar.tsx";
 import { Label, SmallCaps } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
 
+const QUOTE_LINES = 4;
+
 const SKIP_NAMES: readonly [keyof SkipSettings, string][] = [
     ["citations", "citations"],
     ["references", "references"],
@@ -171,10 +173,21 @@ export function Player() {
                         { borderTopColor: palette.rule, borderBottomColor: palette.rule },
                     ]}
                 >
-                    <Text style={[styles.quoteText, { color: palette.ink }]}>
+                    <Text
+                        testID="now-sentence"
+                        numberOfLines={QUOTE_LINES}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.6}
+                        style={[styles.quoteText, { color: palette.ink }]}
+                    >
                         <NowSentence doc={doc} at={playback.at} size={20} />
                     </Text>
-                    <SmallCaps size={12} color={palette.ink3} style={styles.quoteMeta}>
+                    <SmallCaps
+                        testID="now-place"
+                        size={12}
+                        color={palette.ink3}
+                        style={styles.quoteMeta}
+                    >
                         {[
                             position.sentence === null
                                 ? null
@@ -277,9 +290,9 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         borderTopWidth: 1,
         borderBottomWidth: 1,
-        minHeight: 110,
     },
-    quoteText: { fontFamily: FONT.serif, fontSize: 20, lineHeight: 28 },
+    // A fixed height keeps the transport still while sentences of different lengths go by.
+    quoteText: { fontFamily: FONT.serif, fontSize: 20, lineHeight: 28, height: QUOTE_LINES * 28 },
     quoteMeta: { marginTop: 8 },
     citation: { fontFamily: FONT.sansMedium, textDecorationLine: "line-through" },
     strip: { marginTop: 16, marginHorizontal: 22 },

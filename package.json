@@ -15,7 +15,8 @@
         "typecheck": "pnpm -r --if-present typecheck",
         "test": "pnpm -r --if-present test",
         "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
-        "demo:build": "pnpm --filter @readaloud/scripts demo:build"
+        "demo:build": "pnpm --filter @readaloud/scripts demo:build",
+        "flows": "pnpm --filter app flows"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",

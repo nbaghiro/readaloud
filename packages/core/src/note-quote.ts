@@ -1,6 +1,7 @@
-import type { Document } from "./document.ts";
+import type { Document, Sentence } from "./document.ts";
 import { blockSentences, sentenceIndex } from "./reading-order.ts";
 import { normalizeForSearch, shownText } from "./sentence-text.ts";
+import { texToText } from "./tex-display.ts";
 
 /**
  * A note keeps the sentence it was made on and the one before it in the same section, as the
@@ -23,8 +24,17 @@ export function noteQuote(
         before && before.role === "body" ? [before, target.sentence] : [target.sentence];
     return {
         sentenceIds: sentences.map((sentence) => sentence.id),
-        quote: sentences.map((sentence) => shownText(sentence)).join(" "),
+        quote: sentences.map(quotedText).join(" "),
     };
+}
+
+/** The sentence as a note shows it: like `shownText`, with maths as text ("2¹⁰ = 1024"). */
+function quotedText(sentence: Sentence): string {
+    return shownText({
+        spans: sentence.spans.map((span) =>
+            span.kind === "math" ? { kind: "text", text: texToText(span.tex) } : span,
+        ),
+    });
 }
 
 /** The first body sentence whose shown text contains `phrase`, ignoring case. */

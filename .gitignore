@@ -24,3 +24,4 @@ apps/app/expo-env.d.ts
 .ref/
 # Downloads the demo data build caches between runs.
 scripts/.cache/
+.scratchpad/qa/

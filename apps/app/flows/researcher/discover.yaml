@@ -1,0 +1,34 @@
+appId: app.readaloud
+name: Discover lists open-access papers, searches arXiv and adds one
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      ACCOUNT: researcher
+      RESET: "1"
+- tapOn: "Discover"
+- extendedWaitUntil:
+    visible: "Under 15 minutes"
+    timeout: 30000
+- assertVisible: "For you"
+- takeScreenshot: researcher-discover
+# This week's papers have arXiv HTML, so the first one can be added.
+- scrollUntilVisible:
+    element: "Add .*"
+- tapOn:
+    text: "Add .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Added to your library"
+    timeout: 120000
+- tapOn: "Search arXiv"
+- eraseText: 60
+- inputText: "selective state spaces"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Results for .*selective state spaces.*"
+    timeout: 30000
+- assertVisible: "Add .*"
+- takeScreenshot: researcher-discover-search
+- tapOn: "Clear"
+- assertVisible: "Under 15 minutes"

@@ -1,0 +1,32 @@
+appId: app.readaloud
+name: Folders open to show their papers
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      ACCOUNT: researcher
+      RESET: "1"
+- tapOn: "Folders"
+- assertVisible: "Reading group, week 9, .*"
+- assertVisible: "Thesis: related work, .*"
+- takeScreenshot: researcher-folders
+# Open folders are remembered on the phone, so open each one only if it's closed.
+- runFlow:
+    when:
+      notVisible: "LoRA: Low-Rank Adaptation of Large Language Models.*"
+    commands:
+      - tapOn: "Thesis: related work, .*"
+- assertVisible: "LoRA: Low-Rank Adaptation of Large Language Models.*"
+- assertVisible: "Training Compute-Optimal Large Language Models.*"
+- runFlow:
+    when:
+      notVisible: "Attention Is All You Need.*"
+    commands:
+      - tapOn: "Reading group, week 9, .*"
+- assertVisible: "Attention Is All You Need.*"
+- takeScreenshot: researcher-folders-open
+- tapOn: "Attention Is All You Need.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- assertVisible: "attention is all you need"

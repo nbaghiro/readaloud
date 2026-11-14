@@ -1,0 +1,6 @@
+# Copies the player's "sentence N of M" into output.${KEY} as N.
+appId: app.readaloud
+---
+- copyTextFrom:
+    id: "now-place"
+- evalScript: ${output[KEY] = parseInt(maestro.copiedText.replace(/^\D*/, ""), 10)}

@@ -21,7 +21,7 @@ export function SectionLabel({
     const palette = usePalette();
     return (
         <View style={[styles.head, style]}>
-            <Label>{title}</Label>
+            <Label style={styles.title}>{title}</Label>
             {link !== undefined ? (
                 <Pressable accessibilityRole="button" hitSlop={10} onPress={onLink}>
                     <Text style={[styles.link, { color: palette.accent }]}>{link}</Text>
@@ -36,9 +36,11 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "baseline",
         justifyContent: "space-between",
+        gap: 12,
         marginTop: 26,
         marginHorizontal: 22,
         marginBottom: 8,
     },
+    title: { flexShrink: 1 },
     link: { fontFamily: FONT.sansMedium, fontSize: 13.5 },
 });

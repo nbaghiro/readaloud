@@ -1,0 +1,29 @@
+appId: app.readaloud
+name: Sign in with an email and the development code
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      ACCOUNT: out
+      WAIT: "Sign in"
+- takeScreenshot: sign-in
+- tapOn: "Email address.*"
+- inputText: "maths@demo.readaloud.app"
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Enter the code"
+    timeout: 10000
+- tapOn: "Sign-in code.*"
+# Six digits send the code on their own.
+- inputText: "123456"
+- extendedWaitUntil:
+    visible: "That code isn't right. Check it and try again."
+    timeout: 10000
+- takeScreenshot: sign-in-wrong-code
+- tapOn: "Sign-in code.*"
+- eraseText: 6
+- inputText: "000000"
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 20000
+- assertVisible: "Adam: A Method for Stochastic Optimization.*"
