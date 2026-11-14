@@ -81,6 +81,11 @@ export function spokenCitation(shown: string): string {
     if (trimmed.startsWith("(") && /^\d{4}[a-z]?(?:\s*[,;]\s*\d{4}[a-z]?)*$/.test(inner)) {
         return inner;
     }
+    // "[5, Theorem 1]": a reference and the place in it.
+    const located = /^(\d+)\s*,\s*(\p{L}.*)$/su.exec(inner);
+    if (trimmed.startsWith("[") && located !== null) {
+        return `reference ${located[1] ?? ""}, ${located[2] ?? ""}`;
+    }
     if (/^[\d\s,–-]+$/.test(inner)) {
         const parts = inner
             .split(/\s*,\s*/)
@@ -108,7 +113,10 @@ function citationIds(element: Element, context: InlineContext): string[] {
     return ids;
 }
 
-/** Textual citations ("Gu et al. (2021)") keep the names in the sentence; only the year is a citation. */
+/**
+ * Textual citations ("Gu et al. (2021)", "Dao et al. [5]") keep the names in the sentence; only
+ * the bracketed year or number is a citation.
+ */
 function textualCitation(cite: Element, context: InlineContext): Span[] {
     const spans: Span[] = [];
     for (const node of cite.children) {
@@ -122,7 +130,7 @@ function textualCitation(cite: Element, context: InlineContext): Span[] {
         const href = node.attribs["href"] ?? "";
         const own = context.referenceIds.get(href.replace(/^.*#/, ""));
         if (own !== undefined) ids.push(own);
-        const match = /^(.*?)\s*(\([^()]*\))$/.exec(shown);
+        const match = /^(.*?)\s*(\([^()]*\)|\[[^[\]]*\])$/.exec(shown);
         if (match?.[1] !== undefined && match[2] !== undefined && match[1] !== "") {
             spans.push({ kind: "text", text: `${match[1]} ` });
             spans.push({

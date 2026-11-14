@@ -95,6 +95,25 @@ describe("inlineSpans", () => {
         ]);
     });
 
+    it("keeps the names of a numbered textual cite as text and makes the number the citation", () => {
+        expect(
+            spans(
+                'of <cite class="ltx_cite ltx_citemacro_citet"><a href="#bib.bib1">Sohl-Dickstein et al. [53]</a></cite>, and <cite class="ltx_cite ltx_citemacro_citet"><a href="#bib.bib2">Dao et al. [5, Theorem 1]</a></cite>.',
+            ),
+        ).toEqual([
+            { kind: "text", text: "of Sohl-Dickstein et al. " },
+            { kind: "citation", text: "[53]", referenceIds: ["R1"], spoken: "reference 53" },
+            { kind: "text", text: ", and Dao et al. " },
+            {
+                kind: "citation",
+                text: "[5, Theorem 1]",
+                referenceIds: ["R2"],
+                spoken: "reference 5, Theorem 1",
+            },
+            { kind: "text", text: "." },
+        ]);
+    });
+
     it("records a footnote and leaves a marker", () => {
         const footnotes: string[] = [];
         expect(
