@@ -3,6 +3,7 @@ import type { Voice, VoicesService } from "@readaloud/core/voices";
 import { Directory, Paths } from "expo-file-system";
 import { Narrate, type SystemVoice } from "../modules/narrate/narrate.ts";
 import { narrateErrorMessage } from "../modules/narrate/narrate-error.ts";
+import { plainPath } from "./plain-path.ts";
 import { accentName, resolveSlots, VOICE_SLOTS } from "./voice-slots.ts";
 
 /** The system voices on this phone, resolved into the six slots once per launch. */
@@ -46,11 +47,6 @@ export async function engineVoice(voiceId: string): Promise<SystemVoice> {
     const voice = engines.get(voiceId) ?? engines.get(VOICE_SLOTS[0]?.id ?? "");
     if (voice === undefined) throw new ServiceError("not_found", UNAVAILABLE);
     return voice;
-}
-
-/** An absolute path from a file system URI. */
-export function plainPath(uri: string): string {
-    return decodeURIComponent(uri.replace(/^file:\/\//, "")).replace(/\/$/, "");
 }
 
 export const deviceVoices: VoicesService = {

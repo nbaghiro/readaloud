@@ -44,7 +44,10 @@ export async function loadDocument(documentId: string): Promise<Document> {
     if (accountId === null) throw new ServiceError("unauthorized", "Sign in to open this paper.");
     const key = `${accountId}/${documentId}`;
     const cached = memory.get(key);
-    if (cached !== undefined) return cached;
+    if (cached !== undefined) {
+        remember(key, cached);
+        return cached;
+    }
     const file = documentFile(accountId, documentId);
     if (file.exists) {
         try {

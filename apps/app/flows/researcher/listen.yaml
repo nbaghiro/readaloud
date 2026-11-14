@@ -83,7 +83,8 @@ name: Listening moves the sentence and the clock, and the controls change what i
 - assertVisible: "Empirical Evaluation · playing.*"
 - tapOn: "Include Empirical Evaluation"
 - assertNotVisible: "Empirical Evaluation · playing.*"
-- assertVisible: ".* · playing"
+# It carries on into the next section that's on, not back at the start.
+- assertVisible: "Discussion · playing.*"
 - takeScreenshot: researcher-sections-switched-off
 - swipe:
     direction: DOWN

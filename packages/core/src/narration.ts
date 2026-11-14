@@ -18,8 +18,9 @@ export type NarrationRequest = {
     sectionId: string;
     voiceId: string;
     /**
-     * Changes whenever the spoken text could change: the speech functions' version and the
-     * settings that alter a sentence's words (inline citations). Speed is not part of it.
+     * Changes whenever the audio could change: the voice, the speech functions' version, the
+     * settings that alter a sentence's words (inline citations) and the utterances' text. Speed
+     * is not part of it.
      */
     settingsVersion: string;
     utterances: NarrationUtterance[];
@@ -74,6 +75,8 @@ export interface NarrationService {
         onProgress?: (fraction: number) => void,
     ): Promise<NarrationAudio>;
     cancel(key: string): Promise<void>;
+    /** Marks audio as just played, so the cache keeps it longest. */
+    played(key: string): Promise<void>;
     stats(): Promise<NarrationCacheStats>;
     clear(): Promise<void>;
 }

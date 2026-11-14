@@ -15,4 +15,19 @@ describe("settingsVersion", () => {
         expect(settingsVersion({ ...base, engineVoiceId: "other" })).not.toBe(first);
         expect(settingsVersion({ ...base, speechVersion: 2 })).not.toBe(first);
     });
+
+    it("changes when the text of an utterance changes", () => {
+        const utterances = [{ id: "S1.B1.1", text: "Attention is all you need." }];
+        const first = settingsVersion({ ...base, utterances });
+        expect(settingsVersion({ ...base, utterances: [...utterances] })).toBe(first);
+        expect(
+            settingsVersion({ ...base, utterances: [{ id: "S1.B1.1", text: "Attention helps." }] }),
+        ).not.toBe(first);
+        expect(
+            settingsVersion({
+                ...base,
+                utterances: [{ id: "S1.B1.2", text: "Attention is all you need." }],
+            }),
+        ).not.toBe(first);
+    });
 });

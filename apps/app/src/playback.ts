@@ -5,17 +5,17 @@ import type {
     SectionSelection,
     SkipSettings,
 } from "@readaloud/core/library-sync";
-import type { NarrationAudio, UtteranceTiming } from "@readaloud/core/narration";
+import type { NarrationAudio, NarrationRequest, UtteranceTiming } from "@readaloud/core/narration";
 import { settingsVersion } from "@readaloud/core/narration-version";
 import { progressFraction, timeline, type Timeline } from "@readaloud/core/progress";
 import {
-    indexIn,
     nextSection,
     nextSentence,
     previousSection,
     previousSentence,
     readingOrder,
     REFERENCES_SECTION_ID,
+    resolveAfter,
     sectionSentences,
     sentenceIndex,
     type OrderedSentence,
@@ -30,24 +30,23 @@ import {
     type SpokenSentence,
 } from "@readaloud/core/speech";
 import { WORDS_PER_MINUTE } from "@readaloud/core/timing";
-import { Asset } from "expo-asset";
 import * as Haptics from "expo-haptics";
 import { useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { Narrate, type QueueItem } from "../modules/narrate/narrate.ts";
 import { narrateErrorMessage } from "../modules/narrate/narrate-error.ts";
 import { backend } from "./backend.ts";
-import { demoFixtures } from "./demo-fixtures.ts";
 import { progressFor, saveProgress, subscribeLibrary } from "./library.ts";
-import { touchNarration } from "./narration-device.ts";
-import { readSettings } from "./settings.ts";
-import { engineVoice, plainPath } from "./voices-device.ts";
+import { artworkFile } from "./now-playing-artwork.ts";
+import { readSettings, updateSettings } from "./settings.ts";
 
 /**
  * What's being read: the document, the sentence and word the voice is on, and whether it's
  * playing. Screens read it with `usePlayback`; the narrate module does the playing. Each selected
  * section is rendered (in parts of up to 60 sentences) the first time it's needed, loaded at the
- * current sentence, and the next parts are rendered and appended while it plays.
+ * current sentence, and the next parts are rendered and appended while it plays. When the part
+ * holding the start isn't rendered yet, a few sentences from the start are rendered first so the
+ * voice starts at once, and the rest of the part follows them.
  */
 
 export type PlaybackStatus = "idle" | "preparing" | "playing" | "paused" | "ended";
@@ -79,7 +78,11 @@ const IDLE: PlaybackState = {
 };
 
 const PART_SIZE = 60;
+/** Sentences rendered first when the part holding the start isn't ready. */
+const LEAD_SIZE = 4;
 const LOOKAHEAD = 2;
+/** The module's rule: a step back this far into a sentence restarts it. */
+const RESTART_AFTER_MS = 1500;
 const SAVE_EVERY_MS = 2000;
 
 let state: PlaybackState = IDLE;
@@ -173,6 +176,10 @@ type Part = {
 
 type Queued = {
     part: Part;
+    /** The index in `queue.parts` that's rendered after this one. */
+    next: number;
+    /** Sentences of `part` an earlier item already plays; the module plays past them. */
+    covered: Set<string>;
     key: string;
     audio: NarrationAudio;
     timings: Map<string, UtteranceTiming>;
@@ -181,7 +188,8 @@ type Queued = {
 type Queue = {
     signature: string;
     voiceId: string;
-    version: string;
+    engineVoiceId: string;
+    citations: boolean;
     parts: Part[];
     items: Queued[];
     spoken: Map<string, SpokenSentence>;
@@ -190,6 +198,10 @@ type Queue = {
 let queue: Queue | null = null;
 /** Bumped by every load, so work for an earlier load stops when it finds it's out of date. */
 let generation = 0;
+/** Whether the load in flight, or the wait for the next part, plays when it's ready. */
+let autoplayPending = false;
+/** The queue ran out before the next part was ready; play it as soon as it's appended. */
+let waiting = false;
 
 function renderSkips(skips: SkipSettings): SkipSettings {
     // Captions, footnotes and headers are rendered and played past, so switching them is instant.
@@ -236,34 +248,65 @@ function buildParts(doc: Document, selection: SectionSelection, skips: SkipSetti
     return parts;
 }
 
-function skipList(part: Part, skips: SkipSettings): string[] {
-    return part.utterances
-        .filter((utterance) => isSkipped(utterance.sentence, skips))
+function skipList(queued: Pick<Queued, "part" | "covered">, skips: SkipSettings): string[] {
+    return queued.part.utterances
+        .filter(
+            (utterance) => queued.covered.has(utterance.id) || isSkipped(utterance.sentence, skips),
+        )
         .map((utterance) => utterance.id);
 }
 
 function signatureOf(
     documentId: string,
     voiceId: string,
-    version: string,
+    engineVoiceId: string,
     selection: SectionSelection,
     skips: SkipSettings,
 ): string {
-    return JSON.stringify([documentId, voiceId, version, selection, skips.references]);
+    return JSON.stringify([
+        documentId,
+        voiceId,
+        engineVoiceId,
+        selection,
+        skips.citations,
+        skips.references,
+    ]);
 }
 
-async function renderPart(doc: Document, part: Part, voiceId: string, version: string) {
-    const audio = await backend.narration.render({
+type Voicing = Pick<Queue, "voiceId" | "engineVoiceId" | "citations">;
+
+function requestFor(doc: Document, part: Part, voicing: Voicing): NarrationRequest {
+    const utterances = part.utterances.map(({ id, text, pauseAfterMs }) => ({
+        id,
+        text,
+        pauseAfterMs,
+    }));
+    return {
         documentId: doc.id,
         sectionId: part.partId,
-        voiceId,
-        settingsVersion: version,
-        utterances: part.utterances.map(({ id, text, pauseAfterMs }) => ({
-            id,
-            text,
-            pauseAfterMs,
-        })),
-    });
+        voiceId: voicing.voiceId,
+        settingsVersion: settingsVersion({
+            speechVersion: SPEECH_VERSION,
+            citations: voicing.citations,
+            engineVoiceId: voicing.engineVoiceId,
+            utterances,
+        }),
+        utterances,
+    };
+}
+
+/** The engine voice behind a slot, from the voices service, so the cache key follows it. */
+async function engineVoiceFor(voiceId: string): Promise<string> {
+    const voices = await backend.voices.list();
+    const voice =
+        voices.find((candidate) => candidate.id === voiceId && candidate.available) ??
+        voices.find((candidate) => candidate.available);
+    return voice?.engineVoiceId ?? voice?.id ?? voiceId;
+}
+
+async function renderPart(doc: Document, part: Part, voicing: Voicing) {
+    const audio = await backend.narration.render(requestFor(doc, part, voicing));
+    const voiceId = voicing.voiceId;
     const words = part.utterances.reduce(
         (sum, utterance) => sum + utterance.text.split(" ").length,
         0,
@@ -279,14 +322,21 @@ function queueItem(queued: Queued, skips: SkipSettings): QueueItem {
         sectionId: queued.part.sectionId,
         audioFile,
         timingsFile: `${audioFile.replace(/\/[^/]+$/, "")}/timings.json`,
-        skip: skipList(queued.part, skips),
+        skip: skipList(queued, skips),
         title: queued.part.title,
     };
 }
 
-function toQueued(part: Part, audio: NarrationAudio): Queued {
+function toQueued(
+    part: Part,
+    audio: NarrationAudio,
+    next: number,
+    covered: Set<string> = new Set(),
+): Queued {
     return {
         part,
+        next,
+        covered,
         key: audio.key,
         audio,
         timings: new Map(audio.utterances.map((timing) => [timing.id, timing])),
@@ -302,7 +352,7 @@ function startPoint(
     at: SentenceRef | null,
 ): { partIndex: number; utteranceId: string } | null {
     const order = readingOrder(doc, selection, skips);
-    const index = indexIn(order, at);
+    const index = resolveAfter(doc, order, at);
     const from = index < 0 ? [] : order.slice(index);
     for (const entry of from) {
         const partIndex = parts.findIndex((part) =>
@@ -314,25 +364,37 @@ function startPoint(
     return first === undefined ? null : { partIndex: 0, utteranceId: first.id };
 }
 
-async function artwork(uri: string | null): Promise<string | null> {
-    if (uri === null) return null;
-    try {
-        if (uri.startsWith("fixture:")) {
-            const module = demoFixtures?.image(uri) ?? null;
-            if (module === null) return null;
-            const asset = Asset.fromModule(module);
-            await asset.downloadAsync();
-            return asset.localUri === null ? null : plainPath(asset.localUri);
-        }
-        return uri.startsWith("file:") ? plainPath(uri) : null;
-    } catch {
-        return null;
-    }
-}
-
 function failed(error: unknown): string {
     if (isServiceError(error)) return error.message;
     return narrateErrorMessage(error);
+}
+
+/**
+ * The first item to queue: the part holding the start, or, when that part isn't rendered yet, a
+ * few sentences from the start so the voice begins at once.
+ */
+async function firstItem(
+    doc: Document,
+    parts: readonly Part[],
+    partIndex: number,
+    utteranceId: string,
+    voicing: Voicing,
+): Promise<Queued> {
+    const part = parts[partIndex] as Part;
+    const cached = await backend.narration.cached(requestFor(doc, part, voicing));
+    if (cached !== null) return toQueued(part, cached, partIndex + 1);
+    const from = Math.max(
+        0,
+        part.utterances.findIndex((utterance) => utterance.id === utteranceId),
+    );
+    const upTo = from + LEAD_SIZE;
+    const lead: Part = {
+        ...part,
+        partId: `${part.partId}@${utteranceId}`,
+        utterances: part.utterances.slice(from, upTo),
+    };
+    const audio = await renderPart(doc, lead, voicing);
+    return toQueued(lead, audio, upTo >= part.utterances.length ? partIndex + 1 : partIndex);
 }
 
 /** Renders the part holding `at`, loads it into the player and keeps the next parts coming. */
@@ -341,23 +403,24 @@ async function load(at: SentenceRef | null, autoplay: boolean): Promise<void> {
     if (doc === null) return;
     const mine = ++generation;
     const settings = readSettings();
+    applied = settings;
+    autoplayPending = autoplay;
+    waiting = false;
     const skips = settings.skip;
     set({ status: "preparing", error: null });
     try {
-        const engine = await engineVoice(settings.voiceId);
-        const version = settingsVersion({
-            speechVersion: SPEECH_VERSION,
+        const voicing: Voicing = {
+            voiceId: settings.voiceId,
+            engineVoiceId: await engineVoiceFor(settings.voiceId),
             citations: skips.citations,
-            engineVoiceId: engine.identifier,
-        });
+        };
         const parts = buildParts(doc, state.selection, skips);
         const start = startPoint(parts, doc, state.selection, skips, at);
         if (start === null) {
             set({ status: "idle", error: "There's nothing in this paper to read aloud." });
             return;
         }
-        const first = parts[start.partIndex] as Part;
-        const audio = await renderPart(doc, first, settings.voiceId, version);
+        const queued = await firstItem(doc, parts, start.partIndex, start.utteranceId, voicing);
         if (mine !== generation) return;
         const spoken = new Map<string, SpokenSentence>();
         for (const part of parts) {
@@ -365,11 +428,15 @@ async function load(at: SentenceRef | null, autoplay: boolean): Promise<void> {
                 spoken.set(utterance.id, spokenSentence(utterance.sentence, skips));
             }
         }
-        const queued = toQueued(first, audio);
         queue = {
-            signature: signatureOf(doc.id, settings.voiceId, version, state.selection, skips),
-            voiceId: settings.voiceId,
-            version,
+            signature: signatureOf(
+                doc.id,
+                voicing.voiceId,
+                voicing.engineVoiceId,
+                state.selection,
+                skips,
+            ),
+            ...voicing,
             parts,
             items: [queued],
             spoken,
@@ -391,13 +458,14 @@ async function load(at: SentenceRef | null, autoplay: boolean): Promise<void> {
             if (autoplay && state.status !== "playing") Narrate.pause().catch(() => undefined);
             return;
         }
-        touchNarration(queued.key);
+        backend.narration.played(queued.key).catch(() => undefined);
         const sentence = indexOf(doc).get(start.utteranceId);
+        if (autoplay) listeningSince ??= Date.now();
         set({
             status: autoplay ? "playing" : "paused",
             ...(sentence !== undefined ? { at: toRef(sentence), word: null, into: 0 } : {}),
         });
-        artwork(item?.coverUri ?? null)
+        artworkFile(item?.coverUri ?? null)
             .then((file) => {
                 if (mine !== generation || file === null) return;
                 return Narrate.setNowPlaying({
@@ -407,44 +475,98 @@ async function load(at: SentenceRef | null, autoplay: boolean): Promise<void> {
                 });
             })
             .catch(() => undefined);
-        fill(mine).catch(() => undefined);
+        // Settings changed while this load was rendering are applied now.
+        applySettings();
+        fill(mine);
     } catch (error) {
         if (mine !== generation) return;
         set({ status: "idle", error: failed(error) });
     }
 }
 
-/** Renders and appends parts until `LOOKAHEAD` are queued after the one playing. */
-async function fill(mine: number): Promise<void> {
+let filling: { mine: number; promise: Promise<void> } | null = null;
+let fillAgain = false;
+
+/**
+ * Keeps `LOOKAHEAD` parts queued after the one playing. Only one fill runs at a time: a call
+ * while one is running asks it to look again when it's done, so the same part is never rendered
+ * twice at once.
+ */
+function fill(mine: number): void {
+    if (filling !== null && filling.mine === mine) {
+        fillAgain = true;
+        return;
+    }
+    const run = async () => {
+        do {
+            fillAgain = false;
+            await fillOnce(mine);
+        } while (fillAgain && mine === generation);
+    };
+    const promise = run()
+        .catch((error: unknown) => {
+            if (mine === generation && waiting) {
+                waiting = false;
+                set({ status: "paused", error: failed(error) });
+            }
+        })
+        .finally(() => {
+            if (filling?.promise === promise) filling = null;
+        });
+    filling = { mine, promise };
+}
+
+async function fillOnce(mine: number): Promise<void> {
     const doc = state.document;
     while (queue !== null && doc !== null && mine === generation) {
-        const current = queue.items.findIndex((queued) =>
-            queued.part.utterances.some((utterance) => utterance.id === state.at?.sentenceId),
-        );
-        const ahead = queue.items.length - 1 - Math.max(0, current);
-        if (ahead >= LOOKAHEAD) return;
-        const lastPart = queue.items[queue.items.length - 1]?.part;
-        const nextIndex = lastPart === undefined ? -1 : queue.parts.indexOf(lastPart) + 1;
-        const part = queue.parts[nextIndex];
+        const holding = state.at === null ? null : queuedHolding(state.at.sentenceId);
+        const current = holding === null ? 0 : queue.items.indexOf(holding);
+        const ahead = queue.items.length - 1 - current;
+        const last = queue.items[queue.items.length - 1];
+        if (last === undefined || (ahead >= LOOKAHEAD && !waiting)) return;
+        const part = queue.parts[last.next];
         if (part === undefined) return;
-        const audio = await renderPart(doc, part, queue.voiceId, queue.version);
+        const audio = await renderPart(doc, part, queue);
         if (mine !== generation || queue === null) return;
-        const queued = toQueued(part, audio);
+        // After a lead, the rest of its part follows: play past what the lead already played.
+        const leadEnd = part.utterances.findIndex(
+            (utterance) => utterance.id === last.part.utterances.at(-1)?.id,
+        );
+        const covered = new Set(
+            part.utterances.slice(0, leadEnd + 1).map((utterance) => utterance.id),
+        );
+        const queued = toQueued(part, audio, last.next + 1, covered);
         queue.items.push(queued);
         await Narrate.append([queueItem(queued, readSettings().skip)]);
+        if (waiting && mine === generation) {
+            waiting = false;
+            await Narrate.play();
+            if (mine !== generation) return;
+            listeningSince ??= Date.now();
+            set({ status: "playing", error: null });
+        }
     }
 }
 
+/** The queued item that plays `sentenceId`, or null. */
 function queuedHolding(sentenceId: string): Queued | null {
     return (
-        queue?.items.find((queued) =>
-            queued.part.utterances.some((utterance) => utterance.id === sentenceId),
+        queue?.items.find(
+            (queued) =>
+                !queued.covered.has(sentenceId) &&
+                queued.part.utterances.some((utterance) => utterance.id === sentenceId),
         ) ?? null
     );
 }
 
 function loaded(): boolean {
     return queue !== null && state.status !== "idle" && state.status !== "preparing";
+}
+
+/** Whether parts of the selection are still to be rendered after the last one queued. */
+function moreToCome(): boolean {
+    const last = queue?.items[queue.items.length - 1];
+    return queue !== null && last !== undefined && last.next < queue.parts.length;
 }
 
 // ---- Progress ---------------------------------------------------------------------------------
@@ -481,7 +603,35 @@ function saveSoon(): void {
 // ---- Events from the module and from settings -------------------------------------------------
 
 let started = false;
+/** The settings the player is using. Only moves on once a change has been acted on. */
 let applied: ReadingSettings | null = null;
+
+function applySettings(): void {
+    let next: ReadingSettings;
+    try {
+        next = readSettings();
+    } catch {
+        return;
+    }
+    const before = applied;
+    // While nothing is loaded, the next load reads the settings itself.
+    if (before === null || !loaded()) return;
+    applied = next;
+    if (before.speed !== next.speed) Narrate.setRate(next.speed).catch(() => undefined);
+    const reload =
+        before.voiceId !== next.voiceId ||
+        before.skip.citations !== next.skip.citations ||
+        before.skip.references !== next.skip.references;
+    if (reload) {
+        load(state.at, state.status === "playing").catch(() => undefined);
+        return;
+    }
+    if (JSON.stringify(before.skip) !== JSON.stringify(next.skip) && queue !== null) {
+        for (const queued of queue.items) {
+            Narrate.setSkips(queued.key, skipList(queued, next.skip)).catch(() => undefined);
+        }
+    }
+}
 
 function start(): void {
     if (started) return;
@@ -493,11 +643,13 @@ function start(): void {
         if (entry === undefined) return;
         set({ at: toRef(entry), word: null, into: 0 });
         saveSoon();
-        fill(generation).catch(() => undefined);
+        fill(generation);
     });
     Narrate.addListener("word", (event) => {
         if (state.at?.sentenceId !== event.utteranceId) return;
-        const timing = queuedHolding(event.utteranceId)?.timings.get(event.utteranceId);
+        const timing = queue?.items
+            .find((queued) => queued.key === event.key)
+            ?.timings.get(event.utteranceId);
         const word = timing?.words[event.wordIndex];
         const spoken = queue?.spoken.get(event.utteranceId);
         if (word === undefined || spoken === undefined) return;
@@ -508,8 +660,8 @@ function start(): void {
         });
     });
     Narrate.addListener("itemChange", (event) => {
-        touchNarration(event.key);
-        fill(generation).catch(() => undefined);
+        backend.narration.played(event.key).catch(() => undefined);
+        fill(generation);
     });
     Narrate.addListener("state", (event) => {
         if (state.status === "preparing") return;
@@ -519,6 +671,18 @@ function start(): void {
         } else if (event.state === "paused") {
             set({ status: "paused" });
             saveNow();
+        } else if (event.state === "ended" && moreToCome()) {
+            // The next part isn't ready yet: wait for it rather than finishing the paper.
+            const next = nextSentence(order(), state.at);
+            waiting = true;
+            autoplayPending = true;
+            set({
+                status: "preparing",
+                word: null,
+                into: 0,
+                ...(next !== null ? { at: next } : {}),
+            });
+            fill(generation);
         } else if (event.state === "ended") {
             set({ status: "ended", word: null });
             saveNow({ finished: true });
@@ -526,38 +690,25 @@ function start(): void {
             set({ status: "idle", word: null });
         }
     });
+    Narrate.addListener("remote", (event) => {
+        if (event.command !== "rate" || event.value === undefined) return;
+        try {
+            // The module has changed the rate; keep the setting, and so the sheet, in step.
+            updateSettings({ speed: event.value });
+        } catch {
+            // Signed out.
+        }
+    });
     Narrate.addListener("error", (event) => set({ error: event.message }));
     AppState.addEventListener("change", (next) => {
         if (next !== "active") saveNow();
     });
-    applied = readSettings();
-    subscribeLibrary(() => {
-        let next: ReadingSettings;
-        try {
-            next = readSettings();
-        } catch {
-            return;
-        }
-        const before = applied;
-        applied = next;
-        if (before === null || !loaded()) return;
-        if (before.speed !== next.speed) Narrate.setRate(next.speed).catch(() => undefined);
-        const reload =
-            before.voiceId !== next.voiceId ||
-            before.skip.citations !== next.skip.citations ||
-            before.skip.references !== next.skip.references;
-        if (reload) {
-            load(state.at, state.status === "playing").catch(() => undefined);
-            return;
-        }
-        if (JSON.stringify(before.skip) !== JSON.stringify(next.skip) && queue !== null) {
-            for (const queued of queue.items) {
-                Narrate.setSkips(queued.key, skipList(queued.part, next.skip)).catch(
-                    () => undefined,
-                );
-            }
-        }
-    });
+    try {
+        applied = readSettings();
+    } catch {
+        applied = null;
+    }
+    subscribeLibrary(applySettings);
 }
 
 // ---- Actions ----------------------------------------------------------------------------------
@@ -571,6 +722,18 @@ function firstRef(
     return entry === undefined ? null : toRef(entry);
 }
 
+/** `at`, or where reading carries on from it when it isn't read with this selection. */
+function resolved(
+    doc: Document,
+    selection: SectionSelection,
+    skips: SkipSettings,
+    at: SentenceRef | null,
+): SentenceRef | null {
+    const order = readingOrder(doc, selection, skips);
+    const entry = order[resolveAfter(doc, order, at)];
+    return entry === undefined ? at : toRef(entry);
+}
+
 /**
  * Makes `doc` the paper being read, at its saved place, unless another paper is playing and
  * `force` isn't set. Returns whether it's now the current paper.
@@ -581,7 +744,8 @@ export function openDocument(
     options: { force?: boolean; at?: SentenceRef } = {},
 ): boolean {
     start();
-    if (state.documentId === doc.id && state.document === doc) {
+    // The same paper may come back as a new object once it has left the memory cache.
+    if (state.documentId === doc.id && state.document?.modelVersion === doc.modelVersion) {
         if (options.at !== undefined) jumpTo(options.at);
         return true;
     }
@@ -589,6 +753,7 @@ export function openDocument(
     if (state.documentId !== null && state.documentId !== doc.id) saveNow();
     generation += 1;
     queue = null;
+    waiting = false;
     Narrate.stop().catch(() => undefined);
     const progress = progressFor(doc.id);
     const selection = progress?.sections ?? {};
@@ -597,7 +762,9 @@ export function openDocument(
     const saved = progress?.at ?? null;
     const at =
         options.at ??
-        (saved !== null && index.has(saved.sentenceId) ? saved : firstRef(doc, selection, skips));
+        (saved !== null && index.has(saved.sentenceId)
+            ? resolved(doc, selection, skips, saved)
+            : firstRef(doc, selection, skips));
     state = { ...IDLE, documentId: doc.id, document: doc, item, selection, at };
     set({});
     try {
@@ -629,6 +796,7 @@ export function pause(): void {
     if (state.status === "preparing") {
         // A reload (a new voice, say) keeps the old queue playing until the new one is ready.
         generation += 1;
+        waiting = false;
         set({ status: "idle" });
     }
     Narrate.pause().catch(() => undefined);
@@ -639,12 +807,22 @@ export function toggle(): void {
     else play();
 }
 
+/** Whether playback is under way or about to be. */
+function playingOrAboutTo(): boolean {
+    return state.status === "playing" || (state.status === "preparing" && autoplayPending);
+}
+
 /** Plays from (or, while paused, moves to) the start of a sentence. */
 export function jumpTo(ref: SentenceRef): void {
     const doc = state.document;
     if (doc === null) return;
     set({ at: ref, word: null, into: 0 });
     saveNow();
+    if (state.status === "preparing") {
+        // Replaces the load in flight, which would otherwise start from where it began.
+        load(ref, autoplayPending).catch(() => undefined);
+        return;
+    }
     if (!loaded()) return;
     const queued = queuedHolding(ref.sentenceId);
     const target = queued?.part.utterances.some(
@@ -666,14 +844,30 @@ function order(): SentenceRef[] {
     return playbackTimeline(doc, state.selection, readSettings().skip).entries;
 }
 
+/** How long the current sentence has been playing, in the listener's time. */
+function heardMs(): number {
+    if (state.at === null) return 0;
+    const status = Narrate.getStatus();
+    if (status.utteranceId !== state.at.sentenceId || status.positionMs === undefined) return 0;
+    const timing = queue?.items
+        .find((queued) => queued.key === status.key)
+        ?.timings.get(status.utteranceId);
+    if (timing === undefined) return 0;
+    return (status.positionMs - timing.startMs) / Math.max(status.rate, 0.5);
+}
+
 /** Previous or next sentence, as the dock's buttons and the headphones do. */
 export function stepSentence(delta: 1 | -1): void {
-    const target =
-        delta > 0 ? nextSentence(order(), state.at) : previousSentence(order(), state.at);
+    const restart = delta < 0 && loaded() && heardMs() > RESTART_AFTER_MS;
+    const target = restart
+        ? state.at
+        : delta > 0
+          ? nextSentence(order(), state.at)
+          : previousSentence(order(), state.at);
     if (target === null) return;
     if (loaded() && queuedHolding(target.sentenceId) !== null) {
         // Moved here at once so a second press steps on from the target, not from where the
-        // module's event hasn't arrived yet.
+        // module's event hasn't arrived yet. The module restarts a sentence by the same rule.
         set({ at: target, word: null, into: 0 });
         Narrate.step("sentence", delta).catch(() => jumpTo(target));
         return;
@@ -686,20 +880,26 @@ export function stepSection(delta: 1 | -1): void {
     if (target !== null) jumpTo(target);
 }
 
-/** Turns sections on and off; playback carries on from the current sentence. */
+/**
+ * Turns sections on and off. Playback carries on from the current sentence, or, when its section
+ * was switched off, from the start of the next section that's on.
+ */
 export function setSelection(selection: SectionSelection): void {
-    if (state.document === null) return;
-    const wasPlaying = state.status === "playing";
-    set({ selection });
+    const doc = state.document;
+    if (doc === null) return;
+    const wasPlaying = playingOrAboutTo();
+    const at = resolved(doc, selection, readSettings().skip, state.at);
+    const moved = at?.sentenceId !== state.at?.sentenceId;
+    set({ selection, at, ...(moved ? { word: null, into: 0 } : {}) });
     saveNow();
-    if (queue !== null && state.status !== "idle")
-        load(state.at, wasPlaying).catch(() => undefined);
+    if (queue !== null && state.status !== "idle") load(at, wasPlaying).catch(() => undefined);
 }
 
 /** Stops and forgets the current paper, for signing out. */
 export function closePlayback(): void {
     generation += 1;
     queue = null;
+    waiting = false;
     Narrate.stop().catch(() => undefined);
     state = IDLE;
     set({});

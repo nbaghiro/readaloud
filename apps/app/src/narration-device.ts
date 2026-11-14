@@ -10,7 +10,8 @@ import { Directory, File, Paths } from "expo-file-system";
 import { Narrate } from "../modules/narrate/narrate.ts";
 import { narrateErrorCode, narrateErrorMessage } from "../modules/narrate/narrate-error.ts";
 import { database } from "./database.ts";
-import { engineVoice, plainPath } from "./voices-device.ts";
+import { plainPath } from "./plain-path.ts";
+import { engineVoice } from "./voices-device.ts";
 
 /**
  * Narration with the system voices through the `narrate` module. Each render is cached under
@@ -77,13 +78,55 @@ function prune(): void {
     }
 }
 
-/** Marks a section as just played, so pruning keeps it. */
-export function touchNarration(key: string): void {
-    database().runSync(
-        "UPDATE narration_cache SET last_played_at = ? WHERE key = ?",
-        Date.now(),
-        key,
-    );
+/** Renders in progress by key, so a second caller shares the first one's work. */
+const rendering = new Map<string, Promise<NarrationAudio>>();
+
+async function render(key: string, request: NarrationRequest): Promise<NarrationAudio> {
+    const cached = await readCached(key);
+    if (cached !== null) return cached;
+    const engine = await engineVoice(request.voiceId);
+    const directory = folder(request);
+    try {
+        const rendered = await Narrate.renderSection({
+            key,
+            directory: plainPath(directory.uri),
+            voice: engine.identifier,
+            utterances: request.utterances.map((utterance) => ({
+                id: utterance.id,
+                text: utterance.text,
+                pauseAfterMs: utterance.pauseAfterMs ?? 250,
+            })),
+        });
+        const now = Date.now();
+        const bytes = new File(rendered.audioFile).size + new File(rendered.timingsFile).size;
+        database().runSync(
+            `INSERT OR REPLACE INTO narration_cache (key, document_id, section_id, voice_id,
+                    engine_voice_id, settings_version, directory, duration_ms, bytes, last_played_at,
+                    created_at, updated_at, deleted_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
+            key,
+            request.documentId,
+            request.sectionId,
+            request.voiceId,
+            engine.identifier,
+            request.settingsVersion,
+            directory.uri,
+            Math.round(rendered.durationMs),
+            bytes,
+            now,
+            now,
+            now,
+        );
+        prune();
+        return {
+            key,
+            audioFile: rendered.audioFile,
+            durationMs: rendered.durationMs,
+            utterances: rendered.utterances,
+        };
+    } catch (error) {
+        throw toServiceError(error);
+    }
 }
 
 export const deviceNarration: NarrationService = {
@@ -93,56 +136,27 @@ export const deviceNarration: NarrationService = {
 
     async render(request, onProgress) {
         const key = narrationKey(request);
-        const cached = await readCached(key);
-        if (cached !== null) return cached;
-        const engine = await engineVoice(request.voiceId);
-        const directory = folder(request);
         const subscription = Narrate.addListener("renderProgress", (event) => {
             if (event.key === key) onProgress?.(event.fraction);
         });
         try {
-            const rendered = await Narrate.renderSection({
-                key,
-                directory: plainPath(directory.uri),
-                voice: engine.identifier,
-                utterances: request.utterances.map((utterance) => ({
-                    id: utterance.id,
-                    text: utterance.text,
-                    pauseAfterMs: utterance.pauseAfterMs ?? 250,
-                })),
-            });
-            const now = Date.now();
-            const bytes = new File(rendered.audioFile).size + new File(rendered.timingsFile).size;
-            database().runSync(
-                `INSERT OR REPLACE INTO narration_cache (key, document_id, section_id, voice_id,
-                    engine_voice_id, settings_version, directory, duration_ms, bytes, last_played_at,
-                    created_at, updated_at, deleted_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
-                key,
-                request.documentId,
-                request.sectionId,
-                request.voiceId,
-                engine.identifier,
-                request.settingsVersion,
-                directory.uri,
-                Math.round(rendered.durationMs),
-                bytes,
-                now,
-                now,
-                now,
-            );
-            prune();
-            return {
-                key,
-                audioFile: rendered.audioFile,
-                durationMs: rendered.durationMs,
-                utterances: rendered.utterances,
-            };
-        } catch (error) {
-            throw toServiceError(error);
+            let work = rendering.get(key);
+            if (work === undefined) {
+                work = render(key, request).finally(() => rendering.delete(key));
+                rendering.set(key, work);
+            }
+            return await work;
         } finally {
             subscription.remove();
         }
+    },
+
+    async played(key) {
+        database().runSync(
+            "UPDATE narration_cache SET last_played_at = ? WHERE key = ?",
+            Date.now(),
+            key,
+        );
     },
 
     async cancel(key) {

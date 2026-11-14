@@ -17,6 +17,7 @@ import { narrateErrorMessage } from "../modules/narrate/narrate-error.ts";
 import { backend } from "./backend.ts";
 import { loadDocument } from "./document-files.ts";
 import { useJob, useLibraryItems } from "./library.ts";
+import { plainPath } from "./plain-path.ts";
 import { trackJob } from "./sync.ts";
 import type { Palette } from "./theme.ts";
 import { usePalette } from "./use-palette.ts";
@@ -34,10 +35,6 @@ let expected: { ids: string[]; timings: UtteranceTiming[] } = { ids: [], timings
 
 function expect(next: typeof expected): void {
     expected = next;
-}
-
-function plainPath(uri: string): string {
-    return decodeURIComponent(uri.replace(/^file:\/\//, "")).replace(/\/$/, "");
 }
 
 /** The spoken text with the default skips, until core's speech functions replace this. */
