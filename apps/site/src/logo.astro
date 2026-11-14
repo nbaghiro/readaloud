@@ -1,0 +1,46 @@
+---
+// The open journal mark: two pages seen from above, one line on the right-hand page lit in the
+// wash and the accent. Colours come from the page tokens.
+interface Props {
+    size?: number;
+}
+
+const { size = 28 } = Astro.props;
+const lines: [number, number, number, string, number][] = [
+    [19, 38, 41, "var(--logo-soft)", 4],
+    [19, 48, 41, "var(--logo-soft)", 4],
+    [19, 58, 35, "var(--logo-soft)", 4],
+    [59, 37, 81, "var(--logo-soft)", 4],
+    [59, 59, 75, "var(--logo-soft)", 4],
+];
+---
+
+<svg class="logo" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+    <path
+        d="M50 28C40 21 24 21 10 25V77C24 73 40 73 50 80Z"
+        style="fill: var(--bg); stroke: var(--ink)"
+        stroke-width="5"
+        stroke-linejoin="round"
+    ></path>
+    <path
+        d="M50 28C60 21 76 21 90 25V77C76 73 60 73 50 80Z"
+        style="fill: var(--bg); stroke: var(--ink)"
+        stroke-width="5"
+        stroke-linejoin="round"
+    ></path>
+    {lines.map(([x1, y, x2, c, w]) => (
+        <path
+            d={`M${x1} ${y}H${x2}`}
+            style={`stroke: ${c}`}
+            stroke-width={w}
+            stroke-linecap="round"
+        />
+    ))}
+    <rect x="56" y="42" width="28" height="12" rx="1.5" style="fill: var(--wash)"></rect>
+    <path
+        d="M59 48H81"
+        style="stroke: var(--accent)"
+        stroke-width="4.5"
+        stroke-linecap="round"
+    ></path>
+</svg>

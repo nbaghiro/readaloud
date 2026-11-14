@@ -1,0 +1,121 @@
+---
+// One band of the Margin notes background, placed inside a section that is position: relative.
+// It spans the full window width behind the content and draws nothing a screen reader reads.
+import { band } from "./margin-notes.ts";
+
+interface Props {
+    /** The band's place on the page, from 0 at the top. */
+    index: number;
+}
+
+const { notes, big } = band(Astro.props.index);
+const px = (n: number) => `${n.toFixed(1)}px`;
+---
+
+<div class="mn" aria-hidden="true">
+    {notes.map((n) => (
+        <>
+            <span
+                class:list={["mn-note", n.side, { "wide-only": n.wideOnly }]}
+                style={`--size: ${px(n.size)}; --at: ${(n.at * 100).toFixed(2)}%`}
+            >
+                {n.text}
+            </span>
+            <span
+                class:list={["mn-bracket", n.side, n.bracket]}
+                style={`--size: ${px(n.size)}; --at: ${(n.at * 100).toFixed(2)}%; --len: ${px(n.text.length * n.size * 0.24)}`}
+            />
+        </>
+    ))}
+    {big && (
+        <span class:list={["mn-big", big.side]} style={`--at: ${big.at * 100}%`}>
+            {big.text}
+        </span>
+    )}
+</div>
+
+<style>
+    .mn {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(50% - 50vw);
+        width: 100vw;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+        /* The notes sit in the margin outside a centred 1200 px column, never closer than 30 px. */
+        --x: max(30px, calc((100vw - 1200px) * 0.225));
+    }
+    .mn-note {
+        position: absolute;
+        top: var(--at);
+        font: italic 400 var(--size) / 1 var(--serif);
+        color: var(--ink);
+        opacity: 0.2;
+        white-space: nowrap;
+    }
+    .mn-note.left {
+        left: var(--x);
+        transform: translate(-50%, -50%) rotate(-90deg);
+    }
+    .mn-note.right {
+        right: var(--x);
+        transform: translate(50%, -50%) rotate(90deg);
+    }
+    .mn-bracket {
+        position: absolute;
+        top: calc(var(--at) - var(--len));
+        width: 6px;
+        height: calc(2 * var(--len));
+        border: 1.2px solid var(--ink);
+        opacity: 0.16;
+    }
+    .mn-bracket.accent {
+        border-color: var(--accent);
+        opacity: 0.45;
+    }
+    .mn-bracket.left {
+        left: calc(var(--x) + var(--size) * 0.9);
+        border-right: 0;
+    }
+    .mn-bracket.right {
+        right: calc(var(--x) + var(--size) * 0.9);
+        border-left: 0;
+    }
+    .mn-big {
+        position: absolute;
+        top: var(--at);
+        font: italic 400 96px / 1 var(--serif);
+        color: var(--ink);
+        opacity: 0.035;
+        white-space: nowrap;
+        transform: translateY(-80%);
+    }
+    .mn-big.left {
+        left: -40px;
+    }
+    .mn-big.right {
+        right: -40px;
+    }
+
+    @media (max-width: 699px) {
+        .mn {
+            --x: 7px;
+        }
+        .mn-note {
+            font-size: 15px;
+            opacity: 0.13;
+        }
+        .mn-note.wide-only,
+        .mn-bracket,
+        .mn-big {
+            display: none;
+        }
+    }
+    @media print {
+        .mn {
+            display: none;
+        }
+    }
+</style>
