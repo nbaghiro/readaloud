@@ -30,7 +30,8 @@
         "./ingest-route": "./src/ingest-route.ts",
         "./stats": "./src/stats.ts",
         "./paste": "./src/paste.ts",
-        "./reading-settings": "./src/reading-settings.ts"
+        "./reading-settings": "./src/reading-settings.ts",
+        "./number-words": "./src/number-words.ts"
     },
     "scripts": {
         "typecheck": "tsc",

@@ -1062,3 +1062,43 @@ Left for later builders:
   before the fake ingest finds the existing copy (adding builder).
 - `paste.ts` still has its own sentence splitter; it can move to `splitSentences`.
 - Lock screen, headphone, interruption and route-change handling still need a real iPhone.
+
+### 13 November 2026: the Journal kit and Home
+
+- **Kit.** Every file in the kit row of "Who owns which file" exists: `motion.ts`, `type.tsx`,
+  `rules.tsx`, `icons.tsx` (all 45 glyphs from the design), `button.tsx` (`Button`, `IconButton`,
+  `PlayButton`), `chip.tsx`, `toggle.tsx`, `segmented.tsx`, `option-row.tsx` (`OptionRow`, `Group`),
+  `radio.tsx`, `field.tsx` (`Field`, `SearchField`), `top-bar.tsx`, `section-head.tsx`,
+  `contents-row.tsx`, `folder-row.tsx` (`FolderRow`, `FolderPaperRow`, `roman`), `sheet-page.tsx`,
+  `toast.tsx` (`useToast` plus `<Toast state>` rendered by the screen, so no provider is needed in
+  `root.tsx`), `tab-bar.tsx`, `tabs.tsx`, `mini-player.tsx`, `page-thumbnail.tsx`,
+  `section-strip.tsx`, `scrubber.tsx`, `speed-slider.tsx` (`snapSpeed`, 0.5 to 4 in 0.05 steps) and
+  `cover.tsx`. Sliders use the responder props rather than `PanResponder`, which the React hooks
+  lint rejects when its handlers read a ref.
+- **Italics.** EB Garamond Italic shares its family name with the upright face, and React Native
+  picks the face from the family plus `fontStyle`, so `fontFamily: FONT.serifItalic` alone renders
+  upright. Use `SERIF_ITALIC` from `fonts.ts`, which sets both.
+- **Fonts before the first screen.** The `expo-font` plugin embeds the files in the app and lists
+  them in `UIAppFonts`, so they're registered at launch; nothing loads at runtime.
+- **Section heads** on Home are sentence case ("Add a paper"), as `index.html` draws them. The
+  design notes call them small capitals, but the page's `font` shorthand on `.j-hd b` resets the
+  `.sc` small capitals, so the approved drawing is sentence case. Flipping it is one line in
+  `section-head.tsx`. The masthead notes, mini player meta and labels are small capitals, as drawn.
+- **Home** (`home.tsx`, built here although the table lists it under adding): masthead with the
+  wordmark and "N in progress" counted from progress (`numberWord` in core's new
+  `number-words.ts`), the four sources and the "also" line linking to their routes, and Continue:
+  the paper being read, then others part-way through by last opened, then papers not started,
+  newest first, four rows, finished papers left out. Folios are minutes left at the account's speed
+  for papers in progress, the whole paper otherwise. The design draws no covers in these rows, so
+  Home shows none; `cover.tsx` is ready for Discover and the player. With no papers, Continue reads
+  "Papers you add will appear here."
+- **Now reading** (`now-reading.ts`, new): the most recently opened unfinished paper, its section
+  ("§4 Empirical Evaluation") from the saved body, and time left from core's `timeline`. Home marks
+  it "Paused · §4 …" and the dock shows it in the mini player. Until `playback.ts` exists the mini
+  player never claims to play: its title, previous and play buttons all open the reader. The
+  playback builder replaces `useNowReading` in `tabs.tsx` and Home with the playback store.
+- **Tab bar** is the kit's own (`tabBar` on `Tabs`), with the mini player above it; the add button
+  opens `/sheet/add`.
+- **Checked** on "Readaloud iPhone 17 Pro" as the researcher, light and dark, against
+  `index.html` rendered in Chrome: masthead, rules, sources, Continue with real papers and the mini
+  player match. Tab switching and the add sheet open. Routes for every screen already existed.

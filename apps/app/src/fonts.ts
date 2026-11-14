@@ -20,6 +20,12 @@ export const FONT = {
     mono: "Menlo",
 } as const;
 
+/**
+ * Italic faces share a family name with their upright face, and React Native picks the face from
+ * the family plus `fontStyle`, so an italic needs both or it renders upright.
+ */
+export const SERIF_ITALIC = { fontFamily: FONT.serifItalic, fontStyle: "italic" } as const;
+
 /** Every bundled file, for the `expo-font` plugin in `app.config.ts`. */
 export const FONT_FILES = [
     "EBGaramond-Regular",
