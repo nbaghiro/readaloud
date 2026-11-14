@@ -2,6 +2,27 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 14 November 2026: the app ships the open journal icon and an opening splash
+
+**Decision.** The app icon is the open journal from the logo page: white pages on an ink blue
+tile, with one line lit in the wash and ink blue. The dark icon keeps the same pages on `#111317`,
+and the tinted icon is a grey version for iOS to tint. Android gets an adaptive icon (the same
+pages on ink blue) and a monochrome layer. The launch splash shows the mark on the page colour,
+light or dark, with its pages a few degrees short of flat. When the JavaScript starts,
+`src/splash.tsx` takes over on the same frame, opens the pages, draws the lines in reading order,
+lights the one line and fades as the first screen appears.
+
+**Why.** The old icon was the sound-wave lines from before the logo was chosen. The splash plays
+the app's idea, a sentence being read, once and quietly. The fade starts once the drawing is
+done (0.66 s after JavaScript starts) and the first screen is ready, and lasts 0.26 s. A quick
+launch sees it for about 0.9 s; a slower one keeps the finished mark until loading is done. The
+overlay never takes touches. With Reduce Motion on, the lines fade in
+and the mark fades out, with no movement.
+
+**Watch.** The dark icon's lit line stays ink blue on the pale wash, as on the logo page. iOS 26
+also has a clear (glass) icon style, which the system makes from these images; check it on a
+device. Android isn't built yet, so its icons are configured but not seen.
+
 ## 14 November 2026: the first build is finished
 
 **Decision.** The first build is done on `build/v1` and ready to try in the simulator: the whole

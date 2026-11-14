@@ -11,7 +11,7 @@
 | `packages/core`     | Plain TypeScript with tests: the document model, speech text, maths in words, skip rules, plan gating, contracts.                   |
 | `packages/arxiv`    | Plain TypeScript with tests: arXiv ids, and fetching and parsing arXiv's HTML into the core document model.                         |
 | `scripts`           | The demo data build (`pnpm demo:build`). Downloads are cached in `scripts/.cache/`, which git ignores.                              |
-| `brand/`            | The icon source.                                                                                                                    |
+| `brand/`            | The icon and splash sources (SVG) and `render.sh`, which renders them into `apps/app/assets`.                                       |
 | `.docs/`            | Architecture, decisions, the design system, the Listening teardown, the v1 plan, the backend contracts and the demo accounts guide. |
 | `.scratchpad/`      | `index.html`, the clickable Journal design with all 23 screens. Earlier explorations are in `archive/`.                             |
 
@@ -79,7 +79,12 @@ use its simulator, its ports (8160 to 8169) or its DerivedData.
   variable files (made with fontTools, so `smcp` and `c2sc` survive), and referred to by
   PostScript name through `FONT` in `apps/app/src/fonts.ts`.
 - **Theme:** light and dark follow the system, with an override in Settings.
-- **Icon:** three lines of text with the middle one drawn as a sound wave, white on ink blue
-  (`brand/icon.svg`).
+- **Icon:** the open journal, white pages on ink blue with one line lit (`brand/icon.svg`), with
+  dark and tinted versions for iOS and an adaptive and monochrome icon for Android. The splash
+  images are `brand/splash-light.svg` and `brand/splash-dark.svg`. Run `sh brand/render.sh` after
+  changing any of them; `app.config.ts` points at the PNGs it writes.
+- **Splash:** the native splash shows the mark with its pages almost flat, and `src/splash.tsx`
+  takes over on the same frame: the pages open, the lines draw in, one line lights, and the mark
+  fades once the first screen is ready. `SPLASH_SIZE` in `src/brand.ts` sets its size for both.
 - Must not share a look with Listening, LingerCam, Oncesaid or lumischool (App Store guideline
   4.3); see the brief in `.docs/design-system.md`.
