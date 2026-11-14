@@ -10,6 +10,7 @@ import { useReadingPosition } from "./reading-position.ts";
 import { updateSettings, useSettings } from "./settings.ts";
 import { SheetPage } from "./sheet-page.tsx";
 import { snapSpeed, SPEED_MAX, SPEED_STEP, SpeedSlider } from "./speed-slider.tsx";
+import { CHROME_SCALE } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
 
 const PRESETS = [1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3] as const;
@@ -33,7 +34,12 @@ export function SpeedSheet() {
     const left = position === null ? null : formatClock((position.msLeft * position.speed) / speed);
     return (
         <SheetPage title="Speed" subtitle="Changes apply right away. The voice keeps its pitch.">
-            <Text style={[styles.readout, { color: palette.ink }]}>
+            <Text
+                maxFontSizeMultiplier={CHROME_SCALE}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[styles.readout, { color: palette.ink }]}
+            >
                 {speed.toFixed(2)}
                 <Text style={[styles.times, { color: palette.ink3 }]}>×</Text>
             </Text>
@@ -47,7 +53,12 @@ export function SpeedSheet() {
                     onPress={() => set(speed - SPEED_STEP)}
                     style={[styles.step, { borderColor: palette.line2 }]}
                 >
-                    <Text style={[styles.sign, { color: palette.ink }]}>−</Text>
+                    <Text
+                        maxFontSizeMultiplier={CHROME_SCALE}
+                        style={[styles.sign, { color: palette.ink }]}
+                    >
+                        −
+                    </Text>
                 </IconButton>
                 <View style={styles.slider}>
                     <SpeedSlider value={speed} max={limit} onChange={set} />
@@ -57,7 +68,12 @@ export function SpeedSheet() {
                     onPress={() => set(speed + SPEED_STEP)}
                     style={[styles.step, { borderColor: palette.line2 }]}
                 >
-                    <Text style={[styles.sign, { color: palette.ink }]}>+</Text>
+                    <Text
+                        maxFontSizeMultiplier={CHROME_SCALE}
+                        style={[styles.sign, { color: palette.ink }]}
+                    >
+                        +
+                    </Text>
                 </IconButton>
             </View>
             <View style={styles.presets}>
@@ -79,6 +95,7 @@ export function SpeedSheet() {
                             ]}
                         >
                             <Text
+                                maxFontSizeMultiplier={CHROME_SCALE}
                                 style={[
                                     styles.presetText,
                                     { color: on ? palette.onAccent : palette.ink },

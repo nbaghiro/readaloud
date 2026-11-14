@@ -34,6 +34,8 @@ export function DisplaySheet() {
                         ]}
                     >
                         <Text
+                            // Each name is set in its own face; capped so a long word still fits.
+                            maxFontSizeMultiplier={2}
                             style={[
                                 styles.fontName,
                                 readingFaces(font.id).regular,

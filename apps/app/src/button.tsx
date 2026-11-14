@@ -56,7 +56,12 @@ export function Button({
             {!busy && icon !== undefined ? (
                 <Icon name={icon} color={colors.text} size={ICON_SIZE.small} />
             ) : null}
-            <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+            <Text
+                maxFontSizeMultiplier={LABEL_SCALE}
+                style={[styles.label, { color: colors.text }]}
+            >
+                {label}
+            </Text>
         </Pressable>
     );
 }
@@ -139,9 +144,13 @@ export function PlayButton({
     );
 }
 
+/** Labels grow with the text size up to this much, and wrap inside a button that grows with them. */
+const LABEL_SCALE = 2;
+
 const styles = StyleSheet.create({
     button: {
-        height: 50,
+        minHeight: 50,
+        paddingVertical: 10,
         paddingHorizontal: 22,
         borderRadius: 4,
         flexDirection: "row",
@@ -150,8 +159,8 @@ const styles = StyleSheet.create({
         gap: 8,
         alignSelf: "stretch",
     },
-    ghost: { height: 44 },
-    label: { fontFamily: FONT.sansSemiBold, fontSize: 16 },
+    ghost: { minHeight: 44, paddingVertical: 8 },
+    label: { fontFamily: FONT.sansSemiBold, fontSize: 16, textAlign: "center", flexShrink: 1 },
     icon: {
         width: 40,
         height: 40,

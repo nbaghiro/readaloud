@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
 import { FONT } from "./fonts.ts";
 import { Icon, ICON_SIZE, type IconName } from "./icons.tsx";
+import { CHROME_SCALE } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
 
 /** An outlined chip with a 3 pt radius. Selected, it fills with ink blue. */
@@ -40,7 +41,11 @@ export function Chip({
             ]}
         >
             {icon !== undefined ? <Icon name={icon} color={color} size={ICON_SIZE.small} /> : null}
-            <Text style={[styles.label, size === "large" && styles.largeLabel, { color }]}>
+            <Text
+                maxFontSizeMultiplier={CHROME_SCALE}
+                numberOfLines={1}
+                style={[styles.label, size === "large" && styles.largeLabel, { color }]}
+            >
                 {label}
             </Text>
         </Pressable>

@@ -3,7 +3,7 @@ import { numberWord } from "@readaloud/core/number-words";
 import { minutes } from "@readaloud/core/timing";
 import { router, type Href } from "expo-router";
 import { useMemo } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BRAND } from "./brand.ts";
 import { ContentsRow } from "./contents-row.tsx";
@@ -73,6 +73,8 @@ function continueList(
 export function Home() {
     const palette = usePalette();
     const insets = useSafeAreaInsets();
+    // At accessibility text sizes the two columns are too narrow for a word, so they stack.
+    const oneColumn = useWindowDimensions().fontScale > 1.5;
     const items = useLibraryItems();
     const all = useAllProgress();
     const { speed, voiceId } = useSettings();
@@ -111,9 +113,11 @@ export function Home() {
                             onPress={() => router.push(source.href)}
                             style={({ pressed }) => [
                                 styles.source,
-                                i % 2 === 0
-                                    ? styles.sourceLeft
-                                    : [styles.sourceRight, { borderLeftColor: palette.line }],
+                                oneColumn
+                                    ? styles.sourceWide
+                                    : i % 2 === 0
+                                      ? styles.sourceLeft
+                                      : [styles.sourceRight, { borderLeftColor: palette.line }],
                                 { borderBottomColor: palette.line, opacity: pressed ? 0.6 : 1 },
                             ]}
                         >
@@ -206,6 +210,7 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
     },
     sourceLeft: { paddingRight: 10 },
+    sourceWide: { width: "100%" },
     sourceRight: { paddingLeft: 12, borderLeftWidth: 1 },
     sourceIcon: { marginTop: 1 },
     sourceText: { flex: 1, minWidth: 0 },
