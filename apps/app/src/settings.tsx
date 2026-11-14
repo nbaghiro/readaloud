@@ -92,7 +92,16 @@ export function Settings() {
             "Sign out",
             false,
         );
-        if (ok) await run("out", signOut);
+        if (!ok) return;
+        await run("out", async () => {
+            if ((await signOut()) === "signedOut") return;
+            const anyway = await confirm(
+                "Some changes haven't been sent",
+                "Your latest notes, progress or folder changes couldn't be sent, so signing out now would remove them from this iPhone. Check your connection and sign out again, or sign out anyway and lose them.",
+                "Sign out anyway",
+            );
+            if (anyway) await signOut({ discard: true });
+        });
     };
 
     const askDelete = async () => {

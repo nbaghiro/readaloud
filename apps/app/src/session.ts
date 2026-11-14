@@ -6,7 +6,7 @@ import { backend, demoSignIn } from "./backend.ts";
 import { deleteDatabase, openDatabase } from "./database.ts";
 import { demoAccountFor, demoFixtures, type DemoAccount } from "./demo-fixtures.ts";
 import { deleteAllDocumentFiles, deleteDocumentFiles } from "./document-files.ts";
-import { clearAccount, resetLibraryCache, setLibraryAccount } from "./library.ts";
+import { clearAccount, pendingRecords, resetLibraryCache, setLibraryAccount } from "./library.ts";
 import { closePlayback } from "./playback.ts";
 import { pullAll, pushNow, startSync, stopSync } from "./sync.ts";
 
@@ -112,12 +112,20 @@ async function finishSignOut(): Promise<void> {
     setState({ status: "signedOut", error: null });
 }
 
-/** Sends any unsent edits, then signs out and clears this account from the phone. */
-export async function signOut(): Promise<void> {
+/**
+ * Sends any unsent edits, then signs out and clears this account from the phone. When some edits
+ * can't be sent, nothing is cleared and it resolves "unsent", unless `discard` is set.
+ */
+export async function signOut(
+    options: { discard?: boolean } = {},
+): Promise<"signedOut" | "unsent"> {
     if (state.status === "signedIn") {
-        await pushNow(state.accountId).catch(() => undefined);
+        const accountId = state.accountId;
+        await pushNow(accountId).catch(() => undefined);
+        if (options.discard !== true && pendingRecords(accountId).length > 0) return "unsent";
     }
     await finishSignOut();
+    return "signedOut";
 }
 
 /** Deletes the account on the service, then everything kept for it here. */
@@ -137,7 +145,7 @@ export async function signInAsDemo(key: DemoAccount["key"]): Promise<void> {
     if (demoSignIn === null || account === undefined) return;
     if (state.status === "signedIn") {
         if (state.email === account.email) return;
-        await signOut();
+        await signOut({ discard: true });
     }
     await signIn(account.email, demoSignIn.code);
 }

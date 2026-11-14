@@ -36,7 +36,7 @@ export function DevLink() {
         const key = demoFixtures?.accounts.find((candidate) => candidate.key === account)?.key;
         const work: Promise<void> =
             account === "out"
-                ? signOut()
+                ? signOut({ discard: true }).then(() => undefined)
                 : key === undefined
                   ? Promise.reject(new Error(`There's no demo account called "${account}".`))
                   : arrive(

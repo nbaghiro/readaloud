@@ -235,7 +235,7 @@ export function Onboarding({
                         kind="ghost"
                         label="I already have an account"
                         onPress={() => {
-                            signOut().catch(() => undefined);
+                            signOut({ discard: true }).catch(() => undefined);
                         }}
                     />
                 ) : null}
