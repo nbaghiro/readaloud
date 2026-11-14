@@ -44,6 +44,7 @@ describe("texToSpeech", () => {
             ["h^{\\prime}(t)", "h prime of t"],
             ["x_i^2", "x sub i squared"],
             ["x^{(i)}", "x super i"],
+            ["\\mathbf{x}_{1:T}", "x sub 1 to T"],
             ["e^{-x}+1", "e to the minus x, plus 1"],
             ["x^23", "x squared 3"],
             ["W^{O}", "W super O"],

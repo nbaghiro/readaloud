@@ -44,7 +44,11 @@ export class DownloadCache {
         await this.pace();
         this.downloads += 1;
         try {
-            return await fetch(url, { headers: { "User-Agent": USER_AGENT }, redirect: "follow" });
+            return await fetch(url, {
+                headers: { "User-Agent": USER_AGENT },
+                redirect: "follow",
+                signal: AbortSignal.timeout(90_000),
+            });
         } catch (error) {
             const reason = error instanceof Error ? error.message : String(error);
             throw new Error(

@@ -1,6 +1,6 @@
 import type { Block, Document, Sentence, Span } from "@readaloud/core/document";
 import { describe, expect, it } from "vitest";
-import { parsePaper, resolveUrl } from "./parse.ts";
+import { citationsIn, parsePaper, resolveUrl } from "./parse.ts";
 import { savedPage } from "./saved-page.ts";
 
 const attention = parsePaper(savedPage("1706.03762/ar5iv.html"), {
@@ -307,6 +307,18 @@ describe("a maths-heavy paper (Perelman, 2002)", () => {
         expect(doc.sections.some((s) => s.title === "References")).toBe(false);
     });
 
+    it("marks plain-text citations that match the reference labels", () => {
+        const sentence = allSentences(doc).find((s) =>
+            text(s.spans).includes("introduced by Richard Hamilton"),
+        );
+        expect(sentence?.spans.find((s) => s.kind === "citation")).toEqual({
+            kind: "citation",
+            text: "[H 1]",
+            referenceIds: ["R14"],
+            spoken: "H 1",
+        });
+    });
+
     it("uses the metadata for the byline, the running head and the page count", () => {
         expect(doc.byline).toBe("Perelman");
         expect(doc.shortTitle).toBe("The entropy formula");
@@ -353,4 +365,24 @@ it("throws on a page with no LaTeXML article", () => {
             htmlUrl: "https://arxiv.org/html/1",
         }),
     ).toThrow();
+});
+
+describe("citationsIn", () => {
+    const labels = new Map([
+        ["[H 1]", "R1"],
+        ["[H 2]", "R2"],
+    ]);
+
+    it("splits out citations whose parts are all labels", () => {
+        expect(citationsIn("by Hamilton [H 1,H 2] on [0,T].", labels)).toEqual([
+            { kind: "text", text: "by Hamilton " },
+            {
+                kind: "citation",
+                text: "[H 1,H 2]",
+                referenceIds: ["R1", "R2"],
+                spoken: "H 1 and H 2",
+            },
+            { kind: "text", text: " on [0,T]." },
+        ]);
+    });
 });

@@ -6,12 +6,18 @@ import { promisify } from "node:util";
 
 /** ImageMagick and Poppler, from Homebrew, for figures and covers. */
 
-const run = promisify(execFile);
+const execFileAsync = promisify(execFile);
+
+/** Runs a tool, giving up after two minutes so one broken image can't stall the build. */
+function run(tool: string, args: string[]): Promise<{ stdout: string }> {
+    return execFileAsync(tool, args, { timeout: 120_000, maxBuffer: 1 << 26 });
+}
 
 const TOOLS: [string, string][] = [
     ["magick", "brew install imagemagick"],
     ["pdftoppm", "brew install poppler"],
     ["pdfinfo", "brew install poppler"],
+    ["rsvg-convert", "brew install librsvg"],
 ];
 
 /** Fails with what to install when a tool is missing. */
@@ -33,8 +39,25 @@ export async function imageSize(path: string): Promise<{ width: number; height: 
 
 function input(path: string): string[] {
     // Vector figures are drawn at a resolution that stays sharp at 1200 px.
-    const density = /\.(svg|pdf|eps)$/i.test(path) ? ["-density", "200"] : [];
+    const density = /\.(pdf|eps)$/i.test(path) ? ["-density", "200"] : [];
     return [...density, `${path}[0]`];
+}
+
+/** SVG drawn by librsvg, since ImageMagick's own renderer drops strokes from matplotlib plots. */
+async function rasterSvg(path: string, dir: string, index: number): Promise<string> {
+    if (!/\.svg$/i.test(path)) return path;
+    const output = join(dir, `svg-${index}.png`);
+    await run("rsvg-convert", [
+        "--width",
+        "2000",
+        "--keep-aspect-ratio",
+        "--background-color",
+        "white",
+        "--output",
+        output,
+        path,
+    ]);
+    return output;
 }
 
 /**
@@ -42,6 +65,19 @@ function input(path: string): string[] {
  * panels are set in rows of up to three at the same height.
  */
 export async function figureWebp(
+    sources: string[],
+    output: string,
+): Promise<{ width: number; height: number }> {
+    const dir = await mkdtemp(join(tmpdir(), "readaloud-figure-"));
+    try {
+        const paths = await Promise.all(sources.map((path, i) => rasterSvg(path, dir, i)));
+        return await composeWebp(paths, output);
+    } finally {
+        await rm(dir, { recursive: true, force: true });
+    }
+}
+
+async function composeWebp(
     paths: string[],
     output: string,
 ): Promise<{ width: number; height: number }> {
@@ -69,7 +105,7 @@ export async function figureWebp(
         args.push("-background", "white", "-gravity", "center", "-append");
     }
     args.push("-resize", "1200x>", "-quality", "80", output);
-    await run("magick", args, { maxBuffer: 1 << 26 });
+    await run("magick", args);
     return imageSize(output);
 }
 

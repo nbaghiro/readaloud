@@ -833,3 +833,48 @@ contract they extended.
 - `listVoices` works in the skeleton; everything else in `narrate` throws "isn't built yet".
 - `npx expo install --check` asks for `react-native-safe-area-context` 5.11; the shared catalog's
   5.10.1 was kept, as in Oncesaid.
+
+### 13 November 2026: arxiv, TeX speech and the demo fixtures
+
+- **Core.** `tex-speech.ts`, `sentences.ts` and `skip.ts` with tests. `texToSpeech(tex, { number })`
+  takes an optional equation number so a fallback reads "equation 3"; `unreadableEquation(number)`
+  is exported for the same wording elsewhere. `sentences.ts` also exports `sentenceRanges(text)`,
+  which the parser uses to cut spans at sentence boundaries. `skip.ts` is byte for byte the data
+  builder's, so the merge is clean. Of the 5,643 maths expressions in the fifteen papers, 99.4% are
+  read in words; the rest are bare symbols such as an algorithm's comment marker.
+- **arxiv.** `parse.ts` (`parsePaper(html, options)` returns the document, every image of each figure
+  and a body word count), `metadata.ts`, `atom-feed.ts`, `fetch-paper.ts` (`fetchPaper(ref, { id,
+fetch, onStage })`, html then ar5iv, `ServiceError`s with the plan's messages), `listing.ts` for
+  Discover (`newestIn`, `searchArxiv`, `shortReads`, `forYouCategories`, `listeningMinutes`) and
+  `request.ts`. A fetch function can be passed in; it defaults to the global `fetch`. Tests run against
+  saved pages of an older ar5iv paper (Attention), a recent one (Mamba), a maths-heavy one
+  (Perelman) and a PDF-only page (Adam v9), listed in `packages/arxiv/fixtures/README.md`.
+- **What the parser does with the awkward parts.** Display maths split across rows or across
+  separate displays is joined into one equation when a row starts with a relation or the brackets
+  are still open. Textual citations ("Gu et al. (2021)") keep the names in the sentence and only
+  the year is a citation span. Theorem and proof labels start their first paragraph. A page with no
+  abstract gets one from the API; a plain "References" section becomes the reference list; notes
+  above the abstract (permissions, equal contribution) are left out; tables after the references
+  go in an "Appendix" section; empty sections are dropped and the rest renumbered. Plain-text
+  citations ("[H 1, H 2]") become citation spans when the reference list is plain too. Algorithm
+  lines are plain strings, so their maths is written from the MathML with Unicode scripts and
+  accents ("mₜ ← β₁·mₜ₋₁", "m̂ₜ").
+- **Adam.** Its latest version (v9) replaced the source with an included PDF, so both arxiv.org/html
+  and ar5iv have no text. The manifest pins `version: "v8"`, which has full HTML; the fixture's
+  `source.version` says so.
+- **Fixtures.** `pnpm demo:build` wrote all fifteen papers. `index.ts` follows the data builder's
+  format (`MANIFEST`, `DOCUMENTS`, `IMAGES`); `manifest.json` has `accounts` (the demo manifest as is)
+  and `papers` (`arxivId`, `version`, `dir`, `title`, `byline`, `license`, `htmlUrl`, `pageCount`,
+  `spokenWords`, `categories`, `files`). Figures with several panels are set in rows of up to three
+  in one WebP. SVG figures are drawn with `rsvg-convert` (`brew install librsvg`), because
+  ImageMagick's own renderer drops the lines from matplotlib plots. Drawings inline in the page
+  (TikZ, pgfplots) are saved as SVG with their labels turned into SVG text, then drawn the same
+  way. The build checks that every note's `nearText` and every `sectionsOff` title exists in its
+  paper. A rerun reads everything from `scripts/.cache/` and takes under a minute.
+- **Known faults in arXiv's own HTML**, kept as they are rather than patched in the fixtures:
+  Perelman's introduction paragraphs are numbered from 3 instead of 1, and a few LaTeX macros
+  arXiv couldn't convert are missing from the text.
+- **Not checked here:** the release-bundle search for fixture titles, because nothing on this
+  branch imports `fixtures/demo/index.ts` yet; it belongs after the merge with `demo-fixtures.ts`.
+- **Spoken words** in the manifest come from `scripts/spoken-words.ts` with the default skips and
+  `texToSpeech`; the app can recount with core's progress functions once they land.

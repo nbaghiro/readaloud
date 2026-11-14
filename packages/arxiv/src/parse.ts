@@ -14,6 +14,7 @@ import {
 } from "@readaloud/core/document";
 import { texToSpeech } from "@readaloud/core/tex-speech";
 import { type ChildNode, isTag } from "domhandler";
+import { DomUtils } from "htmlparser2";
 import { bylineFor, shortTitleFor } from "./byline.ts";
 import {
     type Element,
@@ -50,7 +51,8 @@ export type ParseOptions = {
     metadata?: ArxivMetadata | null;
 };
 
-export type FigureImage = { url: string; width: number; height: number };
+/** An image file, or an inline SVG drawing (TikZ, pgfplots) as its markup with `url` empty. */
+export type FigureImage = { url: string; width: number; height: number; svg?: string };
 
 export type ParsedPaper = {
     document: Document;
@@ -153,6 +155,7 @@ class PaperParser {
     private prefix: Span[] = [];
     private afterReferences = false;
     private hasAbstract = false;
+    private plainReferences = false;
     private readonly pending: Element[] = [];
     private footnoteSeen = new Map<string, string>();
 
@@ -532,18 +535,24 @@ class PaperParser {
     private images(figure: Element): FigureImage[] {
         const found = findAll(
             figure.children,
-            (e) => e.name === "img" || e.name === "object" || e.name === "figcaption",
+            (e) =>
+                e.name === "img" ||
+                e.name === "object" ||
+                e.name === "figcaption" ||
+                (e.name === "svg" && hasClass(e, "ltx_picture")),
         );
         return found
             .filter((e) => e.name !== "figcaption")
-            .map((e) => {
+            .map((e): FigureImage | null => {
+                const width = Number.parseFloat(e.attribs["width"] ?? "0") || 0;
+                const height = Number.parseFloat(e.attribs["height"] ?? "0") || 0;
+                if (e.name === "svg") {
+                    const svg = DomUtils.getOuterHTML(e, { xmlMode: true });
+                    return { url: "", width, height, svg };
+                }
                 const src = e.name === "img" ? e.attribs["src"] : e.attribs["data"];
                 if (src === undefined || src.startsWith("data:")) return null;
-                return {
-                    url: resolveUrl(src, this.options.htmlUrl),
-                    width: Number(e.attribs["width"] ?? 0) || 0,
-                    height: Number(e.attribs["height"] ?? 0) || 0,
-                };
+                return { url: resolveUrl(src, this.options.htmlUrl), width, height };
             })
             .filter((image): image is FigureImage => image !== null);
     }
@@ -561,10 +570,7 @@ class PaperParser {
             this.code(listing, label === "" ? null : label);
             return;
         }
-        const tabulars = findAll(
-            figure.children,
-            (e) => e.name === "table" && hasClass(e, "ltx_tabular"),
-        );
+        const tabulars = findAll(figure.children, byClass("ltx_tabular"));
         const images = this.images(figure);
         const isTable = names.includes("ltx_table") || /^table/i.test(label);
         if (tabulars.length > 0 && (isTable || images.length === 0)) {
@@ -577,7 +583,7 @@ class PaperParser {
             return;
         }
         const id = this.blockId();
-        const first = images[0];
+        const first = images.find((i) => i.url !== "");
         const image: ImageRef | null =
             first === undefined
                 ? null
@@ -597,9 +603,12 @@ class PaperParser {
         const list = Array.isArray(tables) ? tables : [tables];
         const rows: Span[][][] = [];
         for (const table of list) {
-            for (const tr of findAll(table.children, (e) => e.name === "tr")) {
+            for (const tr of findAll(
+                table.children,
+                (e) => e.name === "tr" || hasClass(e, "ltx_tr"),
+            )) {
                 const cells = elementChildren(tr)
-                    .filter((c) => c.name === "td" || c.name === "th")
+                    .filter((c) => c.name === "td" || c.name === "th" || hasClass(c, "ltx_td"))
                     .map((cell) => inlineSpans(cell.children, this.context()));
                 if (cells.some((c) => c.length > 0)) rows.push(cells);
             }
@@ -644,7 +653,7 @@ class PaperParser {
     }
 
     private listingLines(root: Element): string[] {
-        const lines = findAll(root.children, byClass("ltx_listingline"));
+        const lines = leafLines(root.children);
         if (lines.length > 0)
             return lines.map((line) => this.lineText(line)).filter((l) => l !== "");
         return findAll(root.children, (e) => e.name === "p")
@@ -654,10 +663,12 @@ class PaperParser {
 
     private algorithm(figure: Element, label: string, captionSpans: Span[]): void {
         const id = this.blockId();
-        const title = plainText(captionSpans);
+        // A long caption ("Adam, our proposed algorithm... See section 2") is titled by its first sentence.
+        const first = sentencesFromSpans(captionSpans, "caption", String)[0]?.spans ?? [];
+        const title = plainText(first).replace(/\.$/, "");
         const lines = this.listingLines(figure);
         const name = label === "" ? "An algorithm" : label;
-        const spokenName = spokenTitle(captionSpans);
+        const spokenName = spokenTitle(first).replace(/\.$/, "");
         this.push({
             type: "algorithm",
             id,
@@ -674,7 +685,7 @@ class PaperParser {
     }
 
     private code(listing: Element, label: string | null): void {
-        const lines = findAll(listing.children, byClass("ltx_listingline")).map((line) =>
+        const lines = leafLines(listing.children).map((line) =>
             textContent(line, (e) => hasClass(e, "ltx_tag"))
                 .replace(/\s+$/, "")
                 .replace(/\u00a0/g, " "),
@@ -749,6 +760,7 @@ class PaperParser {
     }
 
     private parsePlainReferences(section: Element): void {
+        this.plainReferences = true;
         const paragraphs = findAll(section.children, (e) => e.name === "p");
         paragraphs.forEach((p, index) => {
             const spans = inlineSpans(p.children, this.context());
@@ -790,6 +802,26 @@ class PaperParser {
         if (arxivId !== undefined) reference.arxivId = arxivId;
         if (url !== undefined) reference.url = url;
         this.references.push(reference);
+    }
+
+    /** Citations written as plain text ("[H 1, H 2]") when the reference list is plain too. */
+    private markPlainCitations(): void {
+        const labels = new Map(this.references.map((r) => [r.label, r.id]));
+        const mark = (sentence: Sentence): Sentence => ({
+            ...sentence,
+            spans: sentence.spans.flatMap((span) =>
+                span.kind === "text" ? citationsIn(span.text, labels) : [span],
+            ),
+        });
+        for (const draft of this.drafts) {
+            draft.blocks = draft.blocks.map((block) => {
+                if (block.type === "paragraph")
+                    return { ...block, sentences: block.sentences.map(mark) };
+                if (block.type === "list")
+                    return { ...block, items: block.items.map((item) => item.map(mark)) };
+                return block;
+            });
+        }
     }
 
     private htmlAuthors(article: Element): Author[] {
@@ -840,6 +872,7 @@ class PaperParser {
             });
         }
 
+        if (this.plainReferences) this.markPlainCitations();
         const kept = this.drafts.filter((d) => d.blocks.length > 0);
         const renumber = new Map<string, string>();
         const sections: Section[] = kept.map((draft, index) => {
@@ -943,6 +976,39 @@ function balanced(tex: string): boolean {
         if (ch === ")" || ch === "]" || ch === "}") depth -= 1;
     }
     return depth === 0;
+}
+
+/** Splits text around bracketed citations whose every part is a reference label. */
+export function citationsIn(text: string, labels: ReadonlyMap<string, string>): Span[] {
+    const spans: Span[] = [];
+    let last = 0;
+    for (const match of text.matchAll(/\[([^[\]]{1,60})\]/g)) {
+        const parts = (match[1] ?? "").split(/\s*,\s*/);
+        const ids = parts.map((part) => labels.get(`[${part.trim()}]`));
+        if (ids.some((id) => id === undefined)) continue;
+        const index = match.index ?? 0;
+        if (index > last) spans.push({ kind: "text", text: text.slice(last, index) });
+        spans.push({
+            kind: "citation",
+            text: match[0],
+            referenceIds: ids.filter((id): id is string => id !== undefined),
+            spoken: parts.map((p) => p.trim()).join(" and "),
+        });
+        last = index + match[0].length;
+    }
+    if (last < text.length) spans.push({ kind: "text", text: text.slice(last) });
+    return spans;
+}
+
+/** Listing lines that hold no lines of their own (some algorithms nest a listing in a line). */
+function leafLines(roots: readonly ChildNode[]): Element[] {
+    const out: Element[] = [];
+    for (const line of findAll(roots, byClass("ltx_listingline"))) {
+        const inner = leafLines(line.children);
+        if (inner.length > 0) out.push(...inner);
+        else out.push(line);
+    }
+    return out;
 }
 
 function renameId(id: string, renumber: ReadonlyMap<string, string>): string {

@@ -1,4 +1,4 @@
-import { type Element, collapse, textContent } from "./dom.ts";
+import { type Element, collapse, elementChildren, textContent } from "./dom.ts";
 
 /**
  * LaTeXML's <math> elements. `alttext` holds the TeX; the MathML inside is the same maths as
@@ -40,9 +40,169 @@ export function plainMathLetters(text: string): string {
     return out;
 }
 
-/** The maths as Unicode text, from the MathML, without the TeX annotation. */
+const SUBSCRIPTS: Record<string, string> = {
+    "0": "₀",
+    "1": "₁",
+    "2": "₂",
+    "3": "₃",
+    "4": "₄",
+    "5": "₅",
+    "6": "₆",
+    "7": "₇",
+    "8": "₈",
+    "9": "₉",
+    "+": "₊",
+    "−": "₋",
+    "-": "₋",
+    "=": "₌",
+    "(": "₍",
+    ")": "₎",
+    a: "ₐ",
+    e: "ₑ",
+    h: "ₕ",
+    i: "ᵢ",
+    j: "ⱼ",
+    k: "ₖ",
+    l: "ₗ",
+    m: "ₘ",
+    n: "ₙ",
+    o: "ₒ",
+    p: "ₚ",
+    r: "ᵣ",
+    s: "ₛ",
+    t: "ₜ",
+    u: "ᵤ",
+    v: "ᵥ",
+    x: "ₓ",
+    β: "ᵦ",
+    γ: "ᵧ",
+    ρ: "ᵨ",
+    φ: "ᵩ",
+    χ: "ᵪ",
+};
+
+const SUPERSCRIPTS: Record<string, string> = {
+    "0": "⁰",
+    "1": "¹",
+    "2": "²",
+    "3": "³",
+    "4": "⁴",
+    "5": "⁵",
+    "6": "⁶",
+    "7": "⁷",
+    "8": "⁸",
+    "9": "⁹",
+    "+": "⁺",
+    "−": "⁻",
+    "-": "⁻",
+    "=": "⁼",
+    "(": "⁽",
+    ")": "⁾",
+    a: "ᵃ",
+    b: "ᵇ",
+    c: "ᶜ",
+    d: "ᵈ",
+    e: "ᵉ",
+    f: "ᶠ",
+    g: "ᵍ",
+    h: "ʰ",
+    i: "ⁱ",
+    j: "ʲ",
+    k: "ᵏ",
+    l: "ˡ",
+    m: "ᵐ",
+    n: "ⁿ",
+    o: "ᵒ",
+    p: "ᵖ",
+    r: "ʳ",
+    s: "ˢ",
+    t: "ᵗ",
+    u: "ᵘ",
+    v: "ᵛ",
+    w: "ʷ",
+    x: "ˣ",
+    y: "ʸ",
+    z: "ᶻ",
+    T: "ᵀ",
+    "′": "′",
+    "*": "*",
+    "⊤": "ᵀ",
+};
+
+const ACCENTS: Record<string, string> = {
+    "^": "\u0302",
+    ˆ: "\u0302",
+    "¯": "\u0304",
+    "‾": "\u0304",
+    "―": "\u0304",
+    "~": "\u0303",
+    "˜": "\u0303",
+    "→": "\u20d7",
+    "˙": "\u0307",
+};
+
+function script(text: string, table: Record<string, string>, marker: string): string {
+    const chars = [...text];
+    if (chars.length > 0 && chars.every((c) => table[c] !== undefined)) {
+        return chars.map((c) => table[c]).join("");
+    }
+    return chars.length === 1 ? `${marker}${text}` : `${marker}(${text})`;
+}
+
+function grouped(text: string): string {
+    return /^[\p{L}\p{N}.]+$/u.test(text) || /^\(.*\)$/.test(text) ? text : `(${text})`;
+}
+
+function presentation(element: Element): string {
+    const kids = elementChildren(element);
+    const part = (i: number) => (kids[i] === undefined ? "" : presentation(kids[i]));
+    switch (element.name) {
+        case "annotation":
+        case "annotation-xml":
+        case "mphantom":
+            return "";
+        case "mi":
+        case "mn":
+        case "mo":
+        case "mtext":
+        case "ms":
+            return plainMathLetters(textContent(element));
+        case "mspace":
+            return " ";
+        case "msub":
+            return part(0) + script(part(1), SUBSCRIPTS, "_");
+        case "msup":
+            return part(0) + script(part(1), SUPERSCRIPTS, "^");
+        case "msubsup":
+            return part(0) + script(part(1), SUBSCRIPTS, "_") + script(part(2), SUPERSCRIPTS, "^");
+        case "munder":
+            return part(0) + script(part(1), SUBSCRIPTS, "_");
+        case "munderover":
+            return part(0) + script(part(1), SUBSCRIPTS, "_") + script(part(2), SUPERSCRIPTS, "^");
+        case "mover": {
+            const base = part(0);
+            const accent = ACCENTS[part(1).trim()];
+            if (accent !== undefined && [...base].length === 1) return base + accent;
+            return base + script(part(1), SUPERSCRIPTS, "^");
+        }
+        case "mfrac":
+            return `${grouped(part(0))}/${grouped(part(1))}`;
+        case "msqrt": {
+            const inner = kids.map(presentation).join("");
+            return `√${grouped(inner)}`;
+        }
+        case "mroot":
+            return `${script(part(1), SUPERSCRIPTS, "^")}√${grouped(part(0))}`;
+        case "mtr":
+            return kids.map(presentation).join(" ");
+        case "mtable":
+            return kids.map(presentation).join("; ");
+        default:
+            return kids.map(presentation).join("");
+    }
+}
+
+/** The maths as Unicode text from the MathML, with scripts as Unicode where they exist: "mₜ₋₁". */
 export function mathText(math: Element): string {
-    return plainMathLetters(
-        textContent(math, (e) => e.name === "annotation" || e.name === "annotation-xml"),
-    );
+    return presentation(math).replace(/\s+/g, " ").trim();
 }

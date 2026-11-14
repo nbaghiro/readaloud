@@ -12,7 +12,8 @@ type Base =
     | { k: "symbol"; v: string }
     | { k: "op"; v: string }
     | { k: "rel"; v: string }
-    | { k: "punct" }
+    /** A comma, semicolon or colon; a colon in a subscript is a range ("x sub 1 to T"). */
+    | { k: "punct"; colon?: boolean }
     | { k: "slash" }
     | { k: "open"; v: string }
     | { k: "close"; v: string }
@@ -530,7 +531,7 @@ const CHAR_OPS: Record<string, Base> = {
     "/": { k: "slash" },
     ",": { k: "punct" },
     ";": { k: "punct" },
-    ":": { k: "punct" },
+    ":": { k: "punct", colon: true },
     "!": { k: "factorial" },
     "|": { k: "bar", norm: false },
     "‖": { k: "bar", norm: true },
@@ -1181,7 +1182,10 @@ function supWords(sup: Atom[], more: boolean): string[] {
 function scriptWords(atom: Atom, more: boolean): string[] {
     const words: string[] = [];
     if (atom.sub !== undefined && atom.sub.length > 0) {
-        words.push("sub", speak(atom.sub));
+        const sub = atom.sub.map((a): Atom =>
+            a.k === "punct" && a.colon ? { k: "rel", v: "to" } : a,
+        );
+        words.push("sub", speak(sub));
         if ((more || atom.sup !== undefined) && hasOperator(atom.sub)) words.push(",");
     }
     if (atom.sup !== undefined && atom.sup.length > 0) words.push(...supWords(atom.sup, more));

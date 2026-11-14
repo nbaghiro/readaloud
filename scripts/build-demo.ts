@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
@@ -10,6 +11,7 @@ import { DownloadCache, USER_AGENT } from "./download-cache.ts";
 import { checkTools, coverWebp, figureWebp, pdfPageCount } from "./image-tools.ts";
 import { checkManifest } from "./manifest-check.ts";
 import { spokenWords } from "./spoken-words.ts";
+import { standaloneSvg } from "./svg-drawing.ts";
 
 /**
  * The demo data build: `pnpm demo:build [--refresh] [--only <arxivId>]`. Fetches each paper in
@@ -46,7 +48,7 @@ function dirFor(arxivId: string): string {
     return arxivId.replace("/", "_");
 }
 
-function imageName(url: string, figure: number, index: number): string {
+function imageName(url: string): string {
     const base = (
         url
             .replace(/[?#].*$/, "")
@@ -54,7 +56,8 @@ function imageName(url: string, figure: number, index: number): string {
             .pop() ?? "image"
     ).replace(/[^a-zA-Z0-9._-]/g, "_");
     const named = extname(base) === "" ? `${base}.png` : base;
-    return `img-${figure}-${index}-${named.slice(-60)}`;
+    const hash = createHash("sha1").update(url).digest("hex").slice(0, 8);
+    return `img-${hash}-${named.slice(-60)}`;
 }
 
 async function buildPaper(
@@ -86,7 +89,14 @@ async function buildPaper(
             try {
                 const paths: string[] = [];
                 for (const [index, image] of images.entries()) {
-                    paths.push(await cache.file(image.url, dir, imageName(image.url, n, index)));
+                    if (image.svg !== undefined) {
+                        // A drawing inline in the page: saved as an SVG file and drawn like the rest.
+                        const path = join(CACHE, dir, `drawing-${n}-${index}.svg`);
+                        await writeFile(path, standaloneSvg(image.svg));
+                        paths.push(path);
+                    } else {
+                        paths.push(await cache.file(image.url, dir, imageName(image.url)));
+                    }
                 }
                 const size = await figureWebp(paths, join(out, name));
                 block.image = { uri: `fixture:${dir}/${name}`, ...size };

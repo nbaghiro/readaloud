@@ -91,6 +91,11 @@ describe("inlineSpans", () => {
         expect(footnotes).toEqual(["1"]);
     });
 
+    it("drops font switches LaTeXML left in the text, except in code", () => {
+        expect(spans("Step \\small2 runs")).toEqual([{ kind: "text", text: "Step 2 runs" }]);
+        expect(spans("<code>\\small</code>")).toEqual([{ kind: "code", text: "\\small" }]);
+    });
+
     it("drops LaTeXML errors, tags and author notes", () => {
         expect(
             spans(

@@ -37,6 +37,16 @@ describe("mathText", () => {
         ).toBe("A:D");
     });
 
+    it("writes scripts, accents, roots and fractions as Unicode", () => {
+        expect(
+            mathText(
+                math(
+                    "<math><msub><mi>m</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msup><mi>g</mi><mn>2</mn></msup><mo>+</mo><mover><mi>m</mi><mo>^</mo></mover><mo>+</mo><msqrt><mi>v</mi><mo>+</mo><mi>ϵ</mi></msqrt><mo>+</mo><mfrac><mi>M</mi><mrow><mn>4</mn><mi>d</mi></mrow></mfrac><mo>+</mo><msub><mi>B</mi><mi>c</mi></msub></math>",
+                ),
+            ),
+        ).toBe("mₜ₋₁+g²+m\u0302+√(v+ϵ)+M/4d+B_c");
+    });
+
     it("maps styled letters and digits to plain ones", () => {
         expect(plainMathLetters("𝐱𝟏⁢y")).toBe("x1y");
     });

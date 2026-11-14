@@ -25,6 +25,10 @@ const SKIPPED_CLASSES = [
     "ltx_pagination",
 ];
 
+/** Font-size and style switches LaTeXML sometimes leaves in the text ("\\small2⃝"). */
+const STRAY_TEX =
+    /\\(?:small|footnotesize|scriptsize|tiny|normalsize|large|Large|LARGE|huge|bf|it|rm|sf|tt|em|scshape|selectfont)(?![a-zA-Z]) ?/g;
+
 const SKIPPED_TAGS = new Set([
     "script",
     "style",
@@ -180,7 +184,9 @@ function walk(
 ): void {
     for (const node of nodes) {
         if (isText(node)) {
-            out.push(textSpan(node.data, style));
+            out.push(
+                textSpan(style === "code" ? node.data : node.data.replace(STRAY_TEX, ""), style),
+            );
             continue;
         }
         if (!isTag(node)) continue;
