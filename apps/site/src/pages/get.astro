@@ -1,0 +1,296 @@
+---
+import Layout from "../layout.astro";
+import MarginNotes from "../margin-notes.astro";
+import Phone from "../phone.astro";
+import StoreBadges from "../store-badges.astro";
+import { APP_STORE_URL, NAME, PLAY_STORE_URL } from "../site.ts";
+
+const live = { ios: Boolean(APP_STORE_URL), android: Boolean(PLAY_STORE_URL) };
+const anyLive = live.ios || live.android;
+const allLive = live.ios && live.android;
+---
+
+<Layout
+    title={`Get ${NAME}`}
+    description={`${NAME} for iPhone and Android: technical papers read aloud, with the text in sync. Get it from the App Store or Google Play, or join the list to hear when it's available.`}
+    footBand={1}
+>
+    <section class="getpage">
+        <MarginNotes index={0} />
+        <div class="intro">
+            <span class="label">For iPhone and Android</span>
+            <h1>Get {NAME}</h1>
+            {anyLive && (
+                <div class="live">
+                    <StoreBadges
+                        stores={[
+                            ...(live.ios ? (["ios"] as const) : []),
+                            ...(live.android ? (["android"] as const) : []),
+                        ]}
+                    />
+                </div>
+            )}
+            {!allLive && (
+                <>
+                    <p class="lede">
+                        {anyLive
+                            ? `Leave your email address and we'll write to you when ${NAME} is available on ${live.ios ? "Google Play" : "the App Store"}.`
+                            : `Leave your email address and we'll write to you when ${NAME} is available on the App Store and Google Play.`}{" "}
+                        We use your address only for that email.
+                    </p>
+                    <form class="join" novalidate data-waitlist>
+                        <label class="field">
+                            <span class="label">Email address</span>
+                            <input
+                                type="email"
+                                name="email"
+                                autocomplete="email"
+                                inputmode="email"
+                                required
+                                placeholder="name@example.com"
+                            />
+                        </label>
+                        <fieldset class="phones">
+                            <legend class="label">Your phone, if you'd like to say</legend>
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="platform"
+                                    value="ios"
+                                    checked={live.android}
+                                />
+                                <span>iPhone</span>
+                            </label>
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="platform"
+                                    value="android"
+                                    checked={live.ios}
+                                />
+                                <span>Android</span>
+                            </label>
+                        </fieldset>
+                        <button type="submit">Join the list</button>
+                        <p class="msg" role="status" aria-live="polite" data-msg />
+                    </form>
+                    <p class="fine">
+                        See the <a href="/privacy/#website">privacy policy</a> for how the list is
+                        kept.
+                    </p>
+                </>
+            )}
+        </div>
+        <div class="shots" aria-hidden="true">
+            <div class="a">
+                <Phone shot="reader" eager />
+            </div>
+            <div class="b">
+                <Phone shot="player" eager />
+            </div>
+        </div>
+    </section>
+</Layout>
+
+<script>
+    import { joinWaitlist, platformOf, storeFor, type Platform } from "../waitlist.ts";
+    import { SUPPORT_EMAIL } from "../site.ts";
+
+    const store = storeFor(platformOf(navigator.userAgent));
+    if (store) location.replace(store);
+
+    const form = document.querySelector<HTMLFormElement>("[data-waitlist]");
+    const msg = form?.querySelector<HTMLElement>("[data-msg]");
+    const button = form?.querySelector<HTMLButtonElement>("button");
+
+    function show(kind: "ok" | "error", text: string, html?: string) {
+        if (!msg) return;
+        msg.dataset.kind = kind;
+        if (html) msg.innerHTML = html;
+        else msg.textContent = text;
+    }
+
+    form?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const email = String(data.get("email") ?? "").trim();
+        const picked = data.get("platform");
+        const platform: Platform | null = picked === "ios" || picked === "android" ? picked : null;
+        if (button) button.disabled = true;
+        show("ok", "Adding you to the list…");
+        const result = await joinWaitlist({ email, platform, source: location.pathname });
+        if (button) button.disabled = false;
+        if (result === "joined") {
+            form.classList.add("done");
+            show("ok", `Thank you. We'll email ${email} when it's available.`);
+        } else if (result === "invalid") {
+            show("error", "Please enter a full email address, such as name@example.com.");
+            form.querySelector<HTMLInputElement>("input[name=email]")?.focus();
+        } else {
+            const link = `<a href="mailto:${SUPPORT_EMAIL}?subject=Join%20the%20list">${SUPPORT_EMAIL}</a>`;
+            show(
+                "error",
+                "",
+                `Your address couldn't be added just now. Please try again, or email ${link} and we'll add you.`,
+            );
+        }
+    });
+</script>
+
+<style is:global>
+    .getpage {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 48px 96px;
+        max-width: var(--wide);
+        margin: 0 auto;
+        padding-top: 56px;
+    }
+    .getpage h1 {
+        font: 500 clamp(40px, 4.6vw, 64px)/1.02 var(--serif);
+        letter-spacing: -0.025em;
+        margin: 8px 0 0;
+    }
+    .getpage .lede {
+        font-size: clamp(18px, 1.45vw, 20px);
+        line-height: 1.55;
+        color: var(--ink2);
+        margin: 16px 0 0;
+        max-width: 32em;
+        text-wrap: pretty;
+    }
+    .getpage .live {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+    }
+    .join {
+        margin-top: 28px;
+        max-width: 30em;
+        border-top: 3px double var(--rule);
+        padding-top: 20px;
+        display: grid;
+        gap: 18px;
+    }
+    .join .field {
+        display: grid;
+        gap: 6px;
+    }
+    .join input[type="email"] {
+        height: 50px;
+        border: 1px solid var(--line2);
+        border-radius: 4px;
+        padding: 0 14px;
+        font: 17px var(--sans);
+        background: var(--bg);
+    }
+    .join input[type="email"]:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 0;
+        border-color: var(--accent);
+    }
+    .phones {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 22px;
+        align-items: center;
+    }
+    .phones legend {
+        padding: 0;
+        margin-bottom: 8px;
+        width: 100%;
+    }
+    .phones label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font: 16px var(--sans);
+        cursor: pointer;
+    }
+    .phones input {
+        accent-color: var(--fill);
+        width: 18px;
+        height: 18px;
+        margin: 0;
+    }
+    .join button {
+        justify-self: start;
+        height: 50px;
+        padding: 0 26px;
+        border: 0;
+        border-radius: 4px;
+        background: var(--fill);
+        color: var(--on-accent);
+        font: 600 16px var(--sans);
+        cursor: pointer;
+    }
+    .join button:hover {
+        background: var(--fill-hi);
+    }
+    .join button:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+    .join.done .field,
+    .join.done .phones,
+    .join.done button {
+        display: none;
+    }
+    .join .msg {
+        margin: 0;
+        font: 15px/1.5 var(--sans);
+        color: var(--ink2);
+        min-height: 1.5em;
+    }
+    .join .msg:empty {
+        display: none;
+    }
+    .join .msg[data-kind="error"] {
+        color: var(--danger);
+    }
+    .join.done .msg {
+        font: 500 20px/1.4 var(--serif);
+        color: var(--ink);
+    }
+    .getpage .fine {
+        font: 13.5px/1.45 var(--sans);
+        color: var(--ink3);
+        margin: 18px 0 0;
+    }
+    .getpage .shots {
+        display: flex;
+        align-items: flex-start;
+    }
+    .getpage .shots .dev {
+        --w: 250px;
+    }
+    .getpage .shots .b {
+        margin: 64px 0 0 -40px;
+    }
+    @media (max-width: 960px) {
+        .getpage {
+            grid-template-columns: minmax(0, 1fr);
+            padding-top: 28px;
+        }
+        .getpage .shots {
+            justify-content: center;
+        }
+        .getpage .shots .dev {
+            --w: 200px;
+        }
+    }
+    @media (max-width: 480px) {
+        .getpage .shots .dev {
+            --w: 170px;
+        }
+        .getpage .shots .b {
+            margin: 48px 0 0 -30px;
+        }
+    }
+</style>
