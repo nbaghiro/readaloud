@@ -83,7 +83,7 @@ export function Settings() {
     const askSignOut = async () => {
         const ok = await confirm(
             "Sign out?",
-            "Your library stays with your account. Papers saved on this iPhone are removed until you sign in again.",
+            "You can sign in again on this iPhone to get your library back.",
             "Sign out",
             false,
         );
