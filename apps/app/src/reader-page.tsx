@@ -26,6 +26,7 @@ import { Chip } from "./chip.tsx";
 import { Equation } from "./equation.tsx";
 import { FigureImage } from "./figure-block.tsx";
 import { FONT, SERIF_ITALIC } from "./fonts.ts";
+import { hyphenate } from "./hyphenate.ts";
 import { MathText } from "./math-text.tsx";
 import { readingFaces, readingLineHeight, readingSize } from "./reading-fonts.ts";
 import { useReduceMotion } from "./motion.ts";
@@ -157,10 +158,11 @@ function SpanText({
                     : span.kind === "code"
                       ? { fontFamily: FONT.mono, fontSize: style.size * 0.8 }
                       : null;
+            const shown = span.kind === "code" ? span.text : hyphenate(span.text);
             if (!accent || word === null || word.span !== index) {
-                return <Text style={face}>{span.text}</Text>;
+                return <Text style={face}>{shown}</Text>;
             }
-            const pieces = span.text.split(/(\s+)/);
+            const pieces = shown.split(/(\s+)/);
             const wordNumbers = pieces.map(
                 (piece, i) =>
                     pieces.slice(0, i).filter((before) => before.trim() !== "").length -

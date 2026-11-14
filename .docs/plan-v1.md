@@ -697,9 +697,10 @@ Shared building blocks, owned by the kit builder, so the screens look the same e
 
 The reader's own pieces (`reader-page.tsx`, `math-text.tsx` drawing `texToRuns`, `equation.tsx`,
 `algorithm-block.tsx`, `figure-block.tsx`, `reader-dock.tsx`) belong to the reader builder.
-Justified text uses `textAlign: "justify"`. React Native doesn't hyphenate on iOS; if testing shows
-rivers, insert soft hyphens with an English pattern set (a merge step adds the package) or offer
-ragged right, as `design-system.md` suggests.
+Justified text uses `textAlign: "justify"`. React Native doesn't hyphenate on iOS, and testing
+showed rivers, so `src/hyphenate.ts` inserts soft hyphens into the shown text (never the spoken
+text) with the US English patterns from the `hyphen` package (ISC, TeX patterns), words of six
+letters or more.
 
 ## Purchases and the paywall
 
@@ -1154,8 +1155,6 @@ Left for the merge step and later builders:
   uses the measured rate, so the two can differ.
 - `root.tsx`: give `notes/[id]` a presentation (it opens from the modal player, and Expo Router
   warns that it falls back to a modal).
-- Justified text has no hyphenation on iOS, so narrow lines (list items) can space out. A soft
-  hyphen pass with an English pattern package would need a dependency.
 - The sentence wash appears without the 250 ms fade: nested text can't be animated.
 - `readaloud://dev/<account>` isn't routed yet; sign in from the picker.
 
