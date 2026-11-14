@@ -22,7 +22,7 @@ name: Maths, on an expired plan, resumes Adam with its maths and is asked for a 
 - tapOn: "Close"
 - tapOn: "Back"
 # Four papers on an expired plan: adding a fifth asks for a plan.
-- tapOn: "Paste a link, arXiv, DOI or URL"
+- tapOn: "Paste a link, arXiv link or ID"
 - tapOn: "Link.*"
 - inputText: "1706.03762"
 - tapOn: "Add to library"

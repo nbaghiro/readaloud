@@ -31,7 +31,7 @@ const SOURCES: { icon: IconName; title: string; note: string; href: Href }[] = [
     {
         icon: "link",
         title: "Paste a link",
-        note: "arXiv, DOI or URL",
+        note: "arXiv link or ID",
         href: { pathname: "/link", params: { mode: "link" } },
     },
     { icon: "mail", title: "Forward email", note: "newsletters", href: "/sheet/email" },

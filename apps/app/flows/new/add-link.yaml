@@ -13,7 +13,7 @@ name: Add a fixture paper and a live one by arXiv link, through processing and c
     visible: "Papers you add will appear here."
     timeout: 10000
 # A paper in the fixtures.
-- tapOn: "Paste a link, arXiv, DOI or URL"
+- tapOn: "Paste a link, arXiv link or ID"
 - assertVisible: "Paste a link"
 - tapOn: "Link.*"
 - inputText: "https://arxiv.org/abs/1706.03762"
@@ -33,7 +33,7 @@ name: Add a fixture paper and a live one by arXiv link, through processing and c
 - tapOn: "Back"
 - assertVisible: "Attention Is All You Need.*"
 # A live paper that isn't in the fixtures, fetched and parsed on the phone.
-- tapOn: "Paste a link, arXiv, DOI or URL"
+- tapOn: "Paste a link, arXiv link or ID"
 - tapOn: "Link.*"
 - inputText: "2401.04088"
 - tapOn: "Add to library"
