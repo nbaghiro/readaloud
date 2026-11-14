@@ -5,9 +5,9 @@ import { ServiceError, toServiceError } from "@readaloud/core/service-error";
 import { Directory, File, Paths } from "expo-file-system";
 import { useEffect, useState } from "react";
 import { backend } from "./backend.ts";
-import { toFakeError } from "./fake-server.ts";
 import { libraryAccount, progressFor, saveProgress, setBody } from "./library.ts";
 import { readSettings } from "./settings.ts";
+import { toStorageError } from "./storage-error.ts";
 
 /**
  * Document bodies, saved the first time each is opened as
@@ -66,7 +66,7 @@ export async function loadDocument(documentId: string): Promise<Document> {
         file.write(JSON.stringify(doc));
         setBody(documentId, file.uri, doc.modelVersion);
     } catch (error) {
-        throw toFakeError(error);
+        throw toStorageError(error);
     }
     keepProgressValid(documentId, doc);
     remember(key, doc);

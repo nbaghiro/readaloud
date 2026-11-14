@@ -1,7 +1,8 @@
-import { ServiceError, toServiceError } from "@readaloud/core/service-error";
+import { ServiceError } from "@readaloud/core/service-error";
 import { Directory, File, Paths } from "expo-file-system";
 import { deleteDatabaseAsync, openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 import { migrate, openDatabase } from "./database.ts";
+import { toStorageError } from "./storage-error.ts";
 
 /**
  * What the fake services share: their own database, `fake-server.db`, kept apart from the app's
@@ -92,8 +93,6 @@ export function subscribeNetworkFlags(listener: () => void): () => void {
 }
 
 export const OFFLINE_MESSAGE = "You're offline. Check your connection and try again.";
-export const DISK_FULL_MESSAGE = "Your iPhone is out of storage. Free up some space and try again.";
-
 /** A random wait like a round trip: 150 to 600 ms, or 1.5 to 3 s with "Slow network" on. */
 export function latency(): Promise<void> {
     const [low, high] = flags.slow ? [1500, 3000] : [150, 600];
@@ -111,14 +110,7 @@ export function offline(): void {
 }
 
 /** Maps storage failures to a message the person can act on; keeps service errors as they are. */
-export function toFakeError(error: unknown): ServiceError {
-    if (error instanceof ServiceError) return error;
-    const message = error instanceof Error ? error.message : String(error);
-    if (/disk is full|SQLITE_FULL|no space|ENOSPC|out of space/i.test(message)) {
-        return new ServiceError("unknown", DISK_FULL_MESSAGE);
-    }
-    return toServiceError(error);
-}
+export const toFakeError = toStorageError;
 
 /** One call to the fake server: offline check, a wait, then the work, with errors mapped. */
 export async function call<T>(work: (db: SQLiteDatabase) => Promise<T>): Promise<T> {

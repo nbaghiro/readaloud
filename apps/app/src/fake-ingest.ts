@@ -25,7 +25,6 @@ import {
 import {
     authorize,
     call,
-    DISK_FULL_MESSAGE,
     offline,
     serverDatabase,
     serverDocumentFile,
@@ -33,6 +32,7 @@ import {
     wait,
 } from "./fake-server.ts";
 import { newId } from "./ids.ts";
+import { DISK_FULL_MESSAGE } from "./storage-error.ts";
 
 /**
  * Adding papers. Jobs run in the app process and are kept in `server_jobs`, so the screens see

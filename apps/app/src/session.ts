@@ -2,12 +2,10 @@ import type { CodeRequest } from "@readaloud/core/account";
 import { normalizeEmail } from "@readaloud/core/sign-in-code";
 import { toServiceError, type ServiceError } from "@readaloud/core/service-error";
 import { useSyncExternalStore } from "react";
-import { backend } from "./backend.ts";
+import { backend, demoSignIn } from "./backend.ts";
 import { deleteDatabase, openDatabase } from "./database.ts";
 import { demoAccountFor, demoFixtures, type DemoAccount } from "./demo-fixtures.ts";
 import { deleteAllDocumentFiles, deleteDocumentFiles } from "./document-files.ts";
-import { DEV_CODE } from "./fake-account.ts";
-import { deleteServerDatabase } from "./fake-server.ts";
 import { clearAccount, resetLibraryCache, setLibraryAccount } from "./library.ts";
 import { closePlayback } from "./playback.ts";
 import { pullAll, pushNow, startSync, stopSync } from "./sync.ts";
@@ -136,12 +134,12 @@ export function currentDemoAccount(): DemoAccount | null {
 /** Signs in to a demo account with the development code. Development builds only. */
 export async function signInAsDemo(key: DemoAccount["key"]): Promise<void> {
     const account = demoFixtures?.accounts.find((candidate) => candidate.key === key);
-    if (!__DEV__ || account === undefined) return;
+    if (demoSignIn === null || account === undefined) return;
     if (state.status === "signedIn") {
         if (state.email === account.email) return;
         await signOut();
     }
-    await signIn(account.email, DEV_CODE);
+    await signIn(account.email, demoSignIn.code);
 }
 
 /**
@@ -149,7 +147,8 @@ export async function signInAsDemo(key: DemoAccount["key"]): Promise<void> {
  * which seeds it fresh from the fixtures. Development builds only.
  */
 export async function resetToFixtures(): Promise<void> {
-    if (!__DEV__) return;
+    if (demoSignIn === null) return;
+    const demoServer = demoSignIn;
     const demo = currentDemoAccount();
     closePlayback();
     stopSync();
@@ -157,10 +156,10 @@ export async function resetToFixtures(): Promise<void> {
     setLibraryAccount(null);
     setState({ status: "loading" });
     await deleteDatabase();
-    await deleteServerDatabase();
+    await demoServer.resetServer();
     deleteAllDocumentFiles();
     resetLibraryCache();
     await openDatabase();
     setState({ status: "signedOut", error: null });
-    if (demo !== null) await signIn(demo.email, DEV_CODE);
+    if (demo !== null) await signIn(demo.email, demoServer.code);
 }

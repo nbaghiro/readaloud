@@ -6,10 +6,11 @@ import type { NarrationService } from "@readaloud/core/narration";
 import { effectiveState } from "@readaloud/core/plan";
 import type { PurchasesService } from "@readaloud/core/purchases";
 import type { VoicesService } from "@readaloud/core/voices";
-import { fakeAccount } from "./fake-account.ts";
+import { DEV_CODE, fakeAccount } from "./fake-account.ts";
 import { fakeEmailIn } from "./fake-email-in.ts";
 import { createFakeIngest } from "./fake-ingest.ts";
 import { fakeLibrarySync } from "./fake-library-sync.ts";
+import { deleteServerDatabase } from "./fake-server.ts";
 import { liveArxivPaper } from "./live-arxiv.ts";
 import { deviceNarration } from "./narration-device.ts";
 import { revenueCatPurchases } from "./purchases-revenuecat.ts";
@@ -49,3 +50,13 @@ export const backend: Backend = {
     purchases,
     emailIn: fakeEmailIn,
 };
+
+/**
+ * What the demo accounts need from the fakes: the code they accept and a way to wipe the fake
+ * server. Null in release builds and once `account` is a real service, so the sign-in screen's
+ * demo picker and development note go away with the fake.
+ */
+export const demoSignIn: { code: string; resetServer: () => Promise<void> } | null =
+    __DEV__ && backend.account === fakeAccount
+        ? { code: DEV_CODE, resetServer: deleteServerDatabase }
+        : null;

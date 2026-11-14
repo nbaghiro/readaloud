@@ -1,6 +1,6 @@
 import { isServiceError } from "@readaloud/core/service-error";
 import { countOf } from "@readaloud/core/number-words";
-import { cleanCode, CODE_LENGTH, resendWait } from "@readaloud/core/sign-in-code";
+import { cleanCode, CODE_LENGTH, secondsUntil } from "@readaloud/core/sign-in-code";
 import { useEffect, useState } from "react";
 import {
     ActivityIndicator,
@@ -11,9 +11,9 @@ import {
     View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { demoSignIn } from "./backend.ts";
 import { Button, IconButton } from "./button.tsx";
 import { demoFixtures, type DemoAccount } from "./demo-fixtures.ts";
-import { DEV_CODE } from "./fake-account.ts";
 import { Field } from "./field.tsx";
 import { FONT } from "./fonts.ts";
 import { Initial } from "./initial.tsx";
@@ -22,7 +22,8 @@ import { SectionLabel } from "./section-label.tsx";
 import { requestCode, signIn, signInAsDemo, useSession } from "./session.ts";
 import { usePalette } from "./use-palette.ts";
 
-type Step = { kind: "email" } | { kind: "code"; email: string; sentAt: number };
+/** `resendAt` comes from the service: its code request, or a rate limit's `retryAfter`. */
+type Step = { kind: "email" } | { kind: "code"; email: string; resendAt: number };
 
 const PLAN_LABEL: Record<DemoAccount["plan"], (days: number) => string> = {
     trial: (days) => `Free trial, day ${days}`,
@@ -55,7 +56,7 @@ export function SignIn() {
     );
     const [now, setNow] = useState(() => Date.now());
 
-    const wait = step.kind === "code" ? resendWait(step.sentAt, now) : 0;
+    const wait = step.kind === "code" ? secondsUntil(step.resendAt, now) : 0;
     useEffect(() => {
         if (wait <= 0) return;
         const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -67,11 +68,18 @@ export function SignIn() {
         setError(null);
         try {
             const request = await requestCode(address);
-            setStep({ kind: "code", email: request.email, sentAt: Date.now() });
+            setStep({ kind: "code", email: request.email, resendAt: request.resendAt });
             setNow(Date.now());
             setCode("");
         } catch (caught) {
             setError(errorMessage(caught));
+            if (step.kind === "code" && isServiceError(caught, "rate_limited")) {
+                const retryAfter = caught.retryAfter;
+                if (retryAfter !== null) {
+                    setStep({ ...step, resendAt: Date.now() + retryAfter * 1000 });
+                    setNow(Date.now());
+                }
+            }
         } finally {
             setBusy(null);
         }
@@ -202,13 +210,13 @@ export function SignIn() {
                     ) : null}
                 </View>
 
-                {__DEV__ ? (
+                {demoSignIn !== null ? (
                     <Text style={[styles.devNote, { color: palette.ink3 }]}>
-                        Development build: the code is {DEV_CODE}.
+                        Development build: the code is {demoSignIn.code}.
                     </Text>
                 ) : null}
 
-                {__DEV__ && demoFixtures !== null && step.kind === "email" ? (
+                {demoSignIn !== null && demoFixtures !== null && step.kind === "email" ? (
                     <>
                         <SectionLabel title="Demo accounts" />
                         <Group>
