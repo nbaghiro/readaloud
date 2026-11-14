@@ -32,7 +32,6 @@ import { readingFaces, readingLineHeight, readingSize } from "./reading-fonts.ts
 import { useReduceMotion } from "./motion.ts";
 import { SmallCaps } from "./type.tsx";
 import type { Palette } from "./theme.ts";
-import { SkippedCitation } from "./skipped-citation.tsx";
 import { usePalette } from "./use-palette.ts";
 
 /**
@@ -137,7 +136,15 @@ function SpanText({
             if (!skips.citations) {
                 return <Text style={lit ? { color: palette.accent } : null}>{span.text}</Text>;
             }
-            return <SkippedCitation text={span.text} size={style.size} />;
+            // Nested text, not the raised `SkippedCitation`: an inline view would break the line
+            // measuring that follow scroll relies on, the sentence's long press and VoiceOver.
+            return (
+                <Text
+                    style={[styles.citation, { fontSize: style.size * 0.58, color: palette.skip }]}
+                >
+                    {span.text}
+                </Text>
+            );
         case "footnoteMark":
             return (
                 <Text style={[styles.mark, { fontSize: style.size * 0.7, color: palette.skip }]}>
@@ -975,6 +982,10 @@ const styles = StyleSheet.create({
         marginBottom: 6,
     },
     paragraph: { textAlign: "justify", marginBottom: 6 },
+    citation: {
+        fontFamily: FONT.sansMedium,
+        textDecorationLine: "line-through",
+    },
     mark: { fontFamily: FONT.sans },
     figure: { marginBottom: 4 },
     caption: {
