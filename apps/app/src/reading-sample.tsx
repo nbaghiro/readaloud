@@ -1,7 +1,8 @@
 import type { ReadingSettings } from "@readaloud/core/library-sync";
 import { StyleSheet, Text } from "react-native";
-import { FONT, SERIF_ITALIC } from "./fonts.ts";
+import { SERIF_ITALIC } from "./fonts.ts";
 import { readingFaces, readingLineHeight } from "./reading-fonts.ts";
+import { SkippedCitation } from "./skipped-citation.tsx";
 import { usePalette } from "./use-palette.ts";
 
 type SampleSettings = Pick<ReadingSettings, "font" | "sizeDelta" | "lineSpacing" | "highlight">;
@@ -40,14 +41,7 @@ export function ReadingSample({ settings, size }: { settings: SampleSettings; si
                 <Text style={word ? { color: palette.accent } : null}>keeps</Text> the top{" "}
                 {math("k")} blocks
             </Text>
-            <Text
-                style={[
-                    styles.citation,
-                    { color: palette.skip, fontSize: Math.round(size * 0.58) },
-                ]}
-            >
-                [Arora & Lin, 2023]
-            </Text>
+            <SkippedCitation text="[Arora & Lin, 2023]" size={size} />
             <Text style={{ color: palette.ink }}>.</Text>
         </Text>
     );
@@ -55,5 +49,4 @@ export function ReadingSample({ settings, size }: { settings: SampleSettings; si
 
 const styles = StyleSheet.create({
     text: { textAlign: "justify" },
-    citation: { fontFamily: FONT.sansMedium, textDecorationLine: "line-through" },
 });

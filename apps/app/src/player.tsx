@@ -22,6 +22,7 @@ import { SectionStrip } from "./section-strip.tsx";
 import { useSettings } from "./settings.ts";
 import { TopBar } from "./top-bar.tsx";
 import { CHROME_SCALE, Label, SmallCaps } from "./type.tsx";
+import { SkippedCitation } from "./skipped-citation.tsx";
 import { usePalette } from "./use-palette.ts";
 
 const QUOTE_LINES = 4;
@@ -43,7 +44,6 @@ function skipping(skips: SkipSettings): string {
 
 /** The sentence being read as it's shown on the page, for the pull quote. */
 function NowSentence({ doc, at, size }: { doc: Document; at: SentenceRef | null; size: number }) {
-    const palette = usePalette();
     const settings = useSettings();
     const index = useMemo(() => sentenceIndex(doc), [doc]);
     const entry = at === null ? undefined : index.get(at.sentenceId);
@@ -64,15 +64,7 @@ function NowSentence({ doc, at, size }: { doc: Document; at: SentenceRef | null;
                         return <MathText key={i} tex={span.tex} size={size} />;
                     case "citation":
                         return settings.skip.citations ? (
-                            <Text
-                                key={i}
-                                style={[
-                                    styles.citation,
-                                    { fontSize: size * 0.58, color: palette.skip },
-                                ]}
-                            >
-                                {span.text}
-                            </Text>
+                            <SkippedCitation key={i} text={span.text} size={size} />
                         ) : (
                             span.text
                         );
@@ -309,7 +301,6 @@ const styles = StyleSheet.create({
     },
     quoteText: { fontFamily: FONT.serif, fontSize: 20, lineHeight: 28 },
     quoteMeta: { marginTop: 8 },
-    citation: { fontFamily: FONT.sansMedium, textDecorationLine: "line-through" },
     strip: { marginTop: 16, marginHorizontal: 22 },
     scrubber: { marginTop: 12, marginHorizontal: 22 },
     transport: {
