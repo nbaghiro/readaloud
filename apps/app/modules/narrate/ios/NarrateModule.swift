@@ -1,7 +1,61 @@
 import AVFoundation
 import ExpoModulesCore
 
+struct UtteranceRecord: Record {
+    @Field var id: String = ""
+    @Field var text: String = ""
+    @Field var pauseAfterMs: Double = 0
+}
+
+struct RenderOptionsRecord: Record {
+    @Field var key: String = ""
+    @Field var directory: String = ""
+    @Field var voice: String = ""
+    @Field var utterances: [UtteranceRecord] = []
+}
+
+struct QueueItemRecord: Record {
+    @Field var key: String = ""
+    @Field var sectionId: String = ""
+    @Field var audioFile: String = ""
+    @Field var timingsFile: String = ""
+    @Field var skip: [String] = []
+    @Field var title: String = ""
+}
+
+struct NowPlayingRecord: Record {
+    @Field var title: String = ""
+    @Field var artist: String = ""
+    @Field var artworkFile: String?
+}
+
+struct StartRecord: Record {
+    @Field var key: String = ""
+    @Field var utteranceId: String?
+}
+
+struct LoadOptionsRecord: Record {
+    @Field var queue: [QueueItemRecord] = []
+    @Field var start: StartRecord = StartRecord()
+    @Field var rate: Double = 1
+    @Field var nowPlaying: NowPlayingRecord = NowPlayingRecord()
+    @Field var autoplay: Bool = false
+}
+
+struct SeekRecord: Record {
+    @Field var key: String = ""
+    @Field var utteranceId: String = ""
+}
+
 public class NarrateModule: Module {
+    private let renderer = SectionRenderer()
+    private let status = StatusBox()
+    private lazy var player: Player = {
+        let player = Player(status: status)
+        player.emit = { [weak self] name, body in self?.sendEvent(name, body) }
+        return player
+    }()
+
     public func definition() -> ModuleDefinition {
         Name("Narrate")
 
@@ -11,93 +65,127 @@ public class NarrateModule: Module {
         )
 
         AsyncFunction("listVoices") { () -> [[String: Any]] in
-            AVSpeechSynthesisVoice.speechVoices()
-                .filter { $0.language.hasPrefix("en") }
-                .map { voice in
-                    [
-                        "identifier": voice.identifier,
-                        "name": voice.name,
-                        "language": voice.language,
-                        "quality": Self.quality(voice.quality),
-                        "gender": Self.gender(voice.gender),
-                    ]
+            VoiceCatalog.english()
+        }
+
+        AsyncFunction("renderSection") { (options: RenderOptionsRecord) async throws -> [String: Any] in
+            let request = try Self.renderRequest(options)
+            do {
+                let result = try await self.renderer.render(request) { [weak self] fraction in
+                    self?.sendEvent("renderProgress", ["key": request.key, "fraction": fraction])
                 }
+                return result.dictionary
+            } catch {
+                throw NarrateFailure.exception(error)
+            }
         }
 
-        AsyncFunction("renderSection") { (_: [String: Any]) -> [String: Any] in
-            throw NotBuiltException()
+        AsyncFunction("cancelRender") { (key: String) in
+            self.renderer.cancel(key: key)
         }
 
-        AsyncFunction("cancelRender") { (_: String) in
-            throw NotBuiltException()
-        }
+        AsyncFunction("load") { (options: LoadOptionsRecord) in
+            try Self.mapped {
+                let entries = try options.queue.map(Self.entry)
+                try self.player.load(
+                    entries, startKey: options.start.key, startUtterance: options.start.utteranceId,
+                    rate: options.rate, meta: Self.meta(options.nowPlaying),
+                    autoplay: options.autoplay)
+            }
+        }.runOnQueue(.main)
 
-        AsyncFunction("load") { (_: [String: Any]) in
-            throw NotBuiltException()
-        }
+        AsyncFunction("append") { (items: [QueueItemRecord]) in
+            try Self.mapped { self.player.append(try items.map(Self.entry)) }
+        }.runOnQueue(.main)
 
-        AsyncFunction("append") { (_: [[String: Any]]) in
-            throw NotBuiltException()
-        }
-
-        AsyncFunction("setSkips") { (_: String, _: [String]) in
-            throw NotBuiltException()
-        }
+        AsyncFunction("setSkips") { (key: String, skip: [String]) in
+            self.player.setSkips(key: key, skip: skip)
+        }.runOnQueue(.main)
 
         AsyncFunction("play") {
-            throw NotBuiltException()
-        }
+            try Self.mapped { try self.player.play(reason: "user") }
+        }.runOnQueue(.main)
 
         AsyncFunction("pause") {
-            throw NotBuiltException()
-        }
+            self.player.pause(reason: "user")
+        }.runOnQueue(.main)
 
         AsyncFunction("stop") {
-            throw NotBuiltException()
-        }
+            self.player.stop()
+        }.runOnQueue(.main)
 
-        AsyncFunction("seek") { (_: [String: Any]) in
-            throw NotBuiltException()
-        }
+        AsyncFunction("seek") { (target: SeekRecord) in
+            try Self.mapped { try self.player.seek(key: target.key, utteranceId: target.utteranceId) }
+        }.runOnQueue(.main)
 
-        AsyncFunction("step") { (_: String, _: Int) in
-            throw NotBuiltException()
-        }
+        AsyncFunction("step") { (unit: String, delta: Int) in
+            try Self.mapped {
+                guard let unit = StepUnit(rawValue: unit) else {
+                    throw NarrateFailure.invalid("A step moves by a sentence or a section.")
+                }
+                try self.player.step(unit: unit, delta: delta)
+            }
+        }.runOnQueue(.main)
 
-        AsyncFunction("setRate") { (_: Double) in
-            throw NotBuiltException()
-        }
+        AsyncFunction("setRate") { (rate: Double) in
+            self.player.setRate(rate)
+        }.runOnQueue(.main)
 
-        AsyncFunction("setNowPlaying") { (_: [String: Any]) in
-            throw NotBuiltException()
-        }
+        AsyncFunction("setNowPlaying") { (meta: NowPlayingRecord) in
+            self.player.setNowPlaying(Self.meta(meta))
+        }.runOnQueue(.main)
 
         Function("getStatus") { () -> [String: Any] in
-            ["state": "idle", "rate": 1.0]
+            self.status.value
         }
 
-        AsyncFunction("playSample") { (_: String) in
-            throw NotBuiltException()
-        }
+        AsyncFunction("playSample") { (audioFile: String) in
+            try Self.mapped { try self.player.playSample(path: Self.path(audioFile)) }
+        }.runOnQueue(.main)
 
         AsyncFunction("stopSample") {
-            throw NotBuiltException()
-        }
+            self.player.stopSample()
+        }.runOnQueue(.main)
     }
 
-    private static func quality(_ quality: AVSpeechSynthesisVoiceQuality) -> String {
-        switch quality {
-        case .premium: return "premium"
-        case .enhanced: return "enhanced"
-        default: return "default"
+    private static func renderRequest(_ options: RenderOptionsRecord) throws -> RenderRequest {
+        guard !options.key.isEmpty, !options.directory.isEmpty else {
+            throw NarrateFailure.invalid("A render needs a key and a folder.").exception
         }
+        guard !options.utterances.isEmpty else {
+            throw NarrateFailure.invalid("There's nothing in this section to read.").exception
+        }
+        return RenderRequest(
+            key: options.key,
+            directory: URL(fileURLWithPath: path(options.directory), isDirectory: true),
+            voice: options.voice,
+            lines: options.utterances.map {
+                RenderRequest.Line(id: $0.id, text: $0.text, pauseAfterMs: Int($0.pauseAfterMs))
+            })
     }
 
-    private static func gender(_ gender: AVSpeechSynthesisVoiceGender) -> String {
-        switch gender {
-        case .male: return "male"
-        case .female: return "female"
-        default: return "unspecified"
+    private static func entry(_ item: QueueItemRecord) throws -> QueueEntry {
+        try QueueEntry(
+            key: item.key, sectionId: item.sectionId, title: item.title,
+            audioFile: path(item.audioFile), timingsFile: path(item.timingsFile), skip: item.skip)
+    }
+
+    private static func meta(_ record: NowPlayingRecord) -> NowPlayingMeta {
+        NowPlayingMeta(
+            title: record.title, artist: record.artist, artworkFile: record.artworkFile.map(path))
+    }
+
+    /// The contract asks for plain paths; a `file://` URI is accepted too rather than failing.
+    private static func path(_ value: String) -> String {
+        guard value.hasPrefix("file://"), let url = URL(string: value) else { return value }
+        return url.path
+    }
+
+    private static func mapped(_ body: () throws -> Void) throws {
+        do {
+            try body()
+        } catch {
+            throw NarrateFailure.exception(error)
         }
     }
 }

@@ -14,6 +14,8 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
 
   s.source_files = "**/*.swift"
+  # Pure Swift tests run on the Mac with test.sh and stay out of the app.
+  s.exclude_files = "**/*Tests.swift"
   s.frameworks = 'AVFoundation', 'MediaPlayer', 'UIKit'
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',

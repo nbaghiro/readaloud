@@ -878,3 +878,67 @@ fetch, onStage })`, html then ar5iv, `ServiceError`s with the plan's messages), 
   branch imports `fixtures/demo/index.ts` yet; it belongs after the merge with `demo-fixtures.ts`.
 - **Spoken words** in the manifest come from `scripts/spoken-words.ts` with the default skips and
   `texToSpeech`; the app can recount with core's progress functions once they land.
+
+### 13 November 2026: narrate
+
+What's built, in `apps/app/modules/narrate/`:
+
+- Rendering (`SectionRenderer.swift`, `AudioSink.swift`, `Timings.swift`) as the contract says:
+  one synthesizer per render, AAC at 22.05 kHz mono, 48 kbps (`afinfo` reports about 47 kbps),
+  silence for each pause, `timings.json` written last through a temporary name, so a folder with
+  both files is a finished render. A folder that already holds a finished render of the same
+  utterance ids is returned without rendering again; that's the module's part of the cache, and
+  pruning to 1 GB stays with `src/narration-device.ts`. A render checks free space first and
+  deletes its folder when it fails or is cancelled. A voice that goes quiet for 20 seconds fails
+  the render instead of hanging.
+- Two findings about `AVSpeechSynthesizer.write`, measured on macOS 26 and the iOS 26.5
+  simulator with the compact Samantha and Eloquence voices: `toMarkerCallback` never fires, and
+  word markers arrive through the delegate's `willSpeak marker` instead; and
+  `byteSampleOffset` counts bytes (4 a frame for the Float32 the voices produce), as documented.
+  The module listens to both and treats offsets as bytes. The empty buffer that ends a write
+  arrives twice, and the module ends an utterance once both that buffer and `didFinish` have
+  arrived (or 0.3 to 0.4 seconds after either alone).
+- Playback (`Player.swift`, `QueueEntry.swift`, `Timeline.swift`): `AVAudioEngine`, a player node
+  and `AVAudioUnitTimePitch`. Every item is scheduled as segments that leave out skipped
+  utterances together with the pause after each, so the sentences either side join with one
+  pause. Appended items are scheduled after the tail without a gap. Position comes from the
+  player node's sample time mapped through the scheduled segments; `utterance` and `word` fire
+  from a 40 ms timer on main, `progress` every 250 ms. Seek, step, skips and rate changes while
+  playing reschedule from the current position. `play` after the queue has ended starts again
+  from the first item.
+- Now Playing and remote commands (`NowPlaying.swift`), interruptions, route changes, engine
+  configuration changes and media services resets are handled as the contract says. Skip
+  forward and back and seek forward and back are disabled so the lock screen shows track
+  buttons, which move by a sentence.
+- `VoiceCatalog.swift` leaves out novelty voices (Bells, Bad News and the like) and sorts the rest
+  premium first.
+- Errors carry a code and a message written for the person using the app; `narrate-error.ts`
+  lists the codes, and `narrateErrorMessage` drops the "Calling the 'play' function has failed"
+  line Expo adds in front of the module's message.
+
+Measured on "Readaloud narrate" (iPhone 17 Pro, iOS 26.5 simulator, compact Samantha): the
+harness sample, 8 sentences and 27.7 seconds of audio, rendered in 1.1 to 1.4 seconds. Played at
+0.5x, 1x, 2x and 4x with the right words underlined, crossed from the first item to an appended
+second one, skipped and then read a caption with `setSkips`, stepped by sentence and section
+(back by one sentence restarts the current one after 1.5 seconds), kept playing on the home
+screen, played a sample over a paused queue, and returned the voice, cancelled, not queued and
+empty errors. Not checked on the simulator, which shows no Now Playing controls and has no way to
+start a call: the lock screen, Control Center, headphone presses, interruptions and route
+changes. They need a run on an iPhone.
+
+Tests: the pure Swift (timings from markers, played ranges, lookups, steps, rate clamping) runs on
+the Mac with `sh apps/app/modules/narrate/ios/test.sh` (52 checks), and `narrate-error.test.ts`
+runs with `node --test`. Neither runs in `pnpm check` yet.
+
+For the next merge step (shared files this builder didn't change):
+
+- `apps/app/package.json`: add
+  `"test": "node --test modules/narrate/*.test.ts && sh modules/narrate/ios/test.sh"`, so
+  `pnpm check` runs both.
+- The harness is `NarrateHarness` in `modules/narrate/narrate-harness.tsx`. It needs a route, for
+  example `app/dev/narrate.tsx` with
+  `export { NarrateHarness as default } from "../../modules/narrate/narrate-harness.tsx";`, and a
+  "Narration check" row in `src/dev-tools.tsx`. It was tried by pointing `app/dev.tsx` at it
+  locally.
+- Contract additions, all additive: `narrate-error.ts` (`NarrateErrorCode`, `narrateErrorCode`,
+  `narrateErrorMessage`), and `renderSection` returning a finished folder as it is.
