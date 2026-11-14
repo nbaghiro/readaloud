@@ -1,0 +1,635 @@
+{
+    "builtAt": "2026-11-14T00:12:14.864Z",
+    "accounts": [
+        {
+            "key": "researcher",
+            "email": "researcher@demo.readaloud.app",
+            "name": "Amara Okafor",
+            "plan": "trial",
+            "planDays": 2,
+            "folders": [
+                "Reading group, week 9",
+                "Thesis: related work"
+            ],
+            "settings": {
+                "voiceId": "theo",
+                "speed": 1.6,
+                "theme": "system"
+            },
+            "papers": [
+                {
+                    "arxivId": "2312.00752",
+                    "folder": "Thesis: related work",
+                    "progress": 0.42,
+                    "addedDaysAgo": 1,
+                    "favourite": true,
+                    "notes": [
+                        {
+                            "nearText": "selection mechanism",
+                            "body": "Compare with the gating in the related-work table."
+                        }
+                    ]
+                },
+                {
+                    "arxivId": "1706.03762",
+                    "folder": "Reading group, week 9",
+                    "progress": 1,
+                    "addedDaysAgo": 9
+                },
+                {
+                    "arxivId": "2106.09685",
+                    "folder": "Thesis: related work",
+                    "progress": 0.15,
+                    "addedDaysAgo": 3,
+                    "sectionsOff": [
+                        "Related Works"
+                    ]
+                },
+                {
+                    "arxivId": "2006.11239",
+                    "folder": "Reading group, week 9",
+                    "progress": 0.68,
+                    "addedDaysAgo": 6,
+                    "notes": [
+                        {
+                            "nearText": "variational bound",
+                            "body": "Ask about the weighting."
+                        }
+                    ]
+                },
+                {
+                    "arxivId": "2203.15556",
+                    "folder": "Thesis: related work",
+                    "progress": 0,
+                    "addedDaysAgo": 2
+                },
+                {
+                    "arxivId": "2307.09288",
+                    "folder": null,
+                    "progress": 0.05,
+                    "addedDaysAgo": 12
+                }
+            ]
+        },
+        {
+            "key": "systems",
+            "email": "systems@demo.readaloud.app",
+            "name": "Daniel Brandt",
+            "plan": "active",
+            "folders": [
+                "Systems",
+                "Inference serving"
+            ],
+            "settings": {
+                "voiceId": "maren",
+                "speed": 2.2,
+                "theme": "dark"
+            },
+            "papers": [
+                {
+                    "arxivId": "2205.14135",
+                    "folder": "Systems",
+                    "progress": 1,
+                    "addedDaysAgo": 20
+                },
+                {
+                    "arxivId": "2307.08691",
+                    "folder": "Systems",
+                    "progress": 0.55,
+                    "addedDaysAgo": 4
+                },
+                {
+                    "arxivId": "2309.06180",
+                    "folder": "Inference serving",
+                    "progress": 0.3,
+                    "addedDaysAgo": 2,
+                    "favourite": true,
+                    "notes": [
+                        {
+                            "nearText": "fragmentation",
+                            "body": "Measure this on our cluster."
+                        }
+                    ]
+                },
+                {
+                    "arxivId": "1910.02054",
+                    "folder": "Systems",
+                    "progress": 0,
+                    "addedDaysAgo": 7
+                },
+                {
+                    "arxivId": "2211.05102",
+                    "folder": "Inference serving",
+                    "progress": 0.8,
+                    "addedDaysAgo": 5
+                }
+            ]
+        },
+        {
+            "key": "maths",
+            "email": "maths@demo.readaloud.app",
+            "name": "Mei Sato",
+            "plan": "expired",
+            "planDays": 3,
+            "folders": [
+                "Convex optimisation",
+                "Geometry"
+            ],
+            "settings": {
+                "voiceId": "priya",
+                "speed": 1.2,
+                "theme": "light"
+            },
+            "papers": [
+                {
+                    "arxivId": "1412.6980",
+                    "version": "v8",
+                    "folder": "Convex optimisation",
+                    "progress": 0.6,
+                    "addedDaysAgo": 8,
+                    "notes": [
+                        {
+                            "nearText": "bias correction",
+                            "body": "Work through the proof."
+                        }
+                    ]
+                },
+                {
+                    "arxivId": "1806.07366",
+                    "folder": "Convex optimisation",
+                    "progress": 0.25,
+                    "addedDaysAgo": 3
+                },
+                {
+                    "arxivId": "math/0211159",
+                    "folder": "Geometry",
+                    "progress": 0.1,
+                    "addedDaysAgo": 14
+                },
+                {
+                    "arxivId": "1512.03385",
+                    "folder": null,
+                    "progress": 0,
+                    "addedDaysAgo": 1
+                }
+            ]
+        },
+        {
+            "key": "new",
+            "email": "new@demo.readaloud.app",
+            "name": null,
+            "plan": "free",
+            "folders": [],
+            "settings": {
+                "voiceId": "theo",
+                "speed": 1,
+                "theme": "system"
+            },
+            "papers": []
+        }
+    ],
+    "papers": [
+        {
+            "arxivId": "2312.00752",
+            "version": "v2",
+            "dir": "2312.00752",
+            "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+            "byline": "Gu and Dao",
+            "license": "cc-by-4.0",
+            "htmlUrl": "https://arxiv.org/html/2312.00752",
+            "pageCount": 36,
+            "spokenWords": 14961,
+            "categories": [
+                "cs.LG",
+                "cs.AI"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "fig-8.webp",
+                "fig-9.webp",
+                "fig-10.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "1706.03762",
+            "version": "v7",
+            "dir": "1706.03762",
+            "title": "Attention Is All You Need",
+            "byline": "Vaswani, Shazeer, Parmar et al.",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/1706.03762",
+            "pageCount": 15,
+            "spokenWords": 4242,
+            "categories": [
+                "cs.CL",
+                "cs.LG"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "2106.09685",
+            "version": "v2",
+            "dir": "2106.09685",
+            "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+            "byline": "Hu, Shen, Wallis et al.",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/2106.09685",
+            "pageCount": 26,
+            "spokenWords": 8906,
+            "categories": [
+                "cs.CL",
+                "cs.AI",
+                "cs.LG"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "fig-8.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "2006.11239",
+            "version": "v2",
+            "dir": "2006.11239",
+            "title": "Denoising Diffusion Probabilistic Models",
+            "byline": "Ho, Jain and Abbeel",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/2006.11239",
+            "pageCount": 25,
+            "spokenWords": 7750,
+            "categories": [
+                "cs.LG",
+                "stat.ML"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "fig-8.webp",
+                "fig-9.webp",
+                "fig-10.webp",
+                "fig-11.webp",
+                "fig-12.webp",
+                "fig-13.webp",
+                "fig-14.webp",
+                "fig-15.webp",
+                "fig-16.webp",
+                "fig-17.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "2203.15556",
+            "version": "v1",
+            "dir": "2203.15556",
+            "title": "Training Compute-Optimal Large Language Models",
+            "byline": "Hoffmann, Borgeaud, Mensch et al.",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/2203.15556",
+            "pageCount": 36,
+            "spokenWords": 8120,
+            "categories": [
+                "cs.CL",
+                "cs.LG"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "fig-8.webp",
+                "fig-9.webp",
+                "fig-10.webp",
+                "fig-11.webp",
+                "fig-12.webp",
+                "fig-13.webp",
+                "fig-14.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "2307.09288",
+            "version": "v2",
+            "dir": "2307.09288",
+            "title": "Llama 2: Open Foundation and Fine-Tuned Chat Models",
+            "byline": "Touvron, Martin, Stone et al.",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/2307.09288",
+            "pageCount": 77,
+            "spokenWords": 21223,
+            "categories": [
+                "cs.CL",
+                "cs.AI"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "fig-8.webp",
+                "fig-9.webp",
+                "fig-10.webp",
+                "fig-11.webp",
+                "fig-12.webp",
+                "fig-13.webp",
+                "fig-14.webp",
+                "fig-15.webp",
+                "fig-16.webp",
+                "fig-17.webp",
+                "fig-18.webp",
+                "fig-19.webp",
+                "fig-20.webp",
+                "fig-21.webp",
+                "fig-22.webp",
+                "fig-23.webp",
+                "fig-24.webp",
+                "fig-25.webp",
+                "fig-26.webp",
+                "fig-27.webp",
+                "fig-28.webp",
+                "fig-29.webp",
+                "fig-30.webp",
+                "fig-31.webp",
+                "fig-32.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "2205.14135",
+            "version": "v2",
+            "dir": "2205.14135",
+            "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+            "byline": "Dao, Fu, Ermon et al.",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/2205.14135",
+            "pageCount": 34,
+            "spokenWords": 12290,
+            "categories": [
+                "cs.LG"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "fig-8.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "2307.08691",
+            "version": "v1",
+            "dir": "2307.08691",
+            "title": "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning",
+            "byline": "Dao",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/2307.08691",
+            "pageCount": 14,
+            "spokenWords": 4998,
+            "categories": [
+                "cs.LG"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "2309.06180",
+            "version": "v1",
+            "dir": "2309.06180",
+            "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+            "byline": "Kwon, Li, Zhuang et al.",
+            "license": "cc-by-4.0",
+            "htmlUrl": "https://arxiv.org/html/2309.06180",
+            "pageCount": 16,
+            "spokenWords": 9578,
+            "categories": [
+                "cs.LG",
+                "cs.DC"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "fig-8.webp",
+                "fig-9.webp",
+                "fig-10.webp",
+                "fig-11.webp",
+                "fig-12.webp",
+                "fig-13.webp",
+                "fig-14.webp",
+                "fig-15.webp",
+                "fig-16.webp",
+                "fig-17.webp",
+                "fig-18.webp",
+                "fig-19.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "1910.02054",
+            "version": "v3",
+            "dir": "1910.02054",
+            "title": "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models",
+            "byline": "Rajbhandari, Rasley, Ruwase et al.",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/1910.02054",
+            "pageCount": 24,
+            "spokenWords": 9355,
+            "categories": [
+                "cs.LG",
+                "cs.DC",
+                "stat.ML"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "2211.05102",
+            "version": "v1",
+            "dir": "2211.05102",
+            "title": "Efficiently Scaling Transformer Inference",
+            "byline": "Pope, Douglas, Chowdhery et al.",
+            "license": "cc-by-4.0",
+            "htmlUrl": "https://arxiv.org/html/2211.05102",
+            "pageCount": 18,
+            "spokenWords": 8652,
+            "categories": [
+                "cs.LG",
+                "cs.CL"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "fig-8.webp",
+                "fig-9.webp",
+                "fig-10.webp",
+                "fig-11.webp",
+                "fig-12.webp",
+                "fig-13.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "1412.6980",
+            "version": "v8",
+            "dir": "1412.6980",
+            "title": "Adam: A Method for Stochastic Optimization",
+            "byline": "Kingma and Ba",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/1412.6980v8",
+            "pageCount": 15,
+            "spokenWords": 9785,
+            "categories": [
+                "cs.LG"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "1806.07366",
+            "version": "v6",
+            "dir": "1806.07366",
+            "title": "Neural Ordinary Differential Equations",
+            "byline": "Chen, Rubanova, Bettencourt et al.",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/1806.07366",
+            "pageCount": 19,
+            "spokenWords": 7931,
+            "categories": [
+                "cs.LG",
+                "cs.AI",
+                "stat.ML"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "fig-8.webp",
+                "fig-9.webp",
+                "fig-10.webp",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "math/0211159",
+            "version": "v1",
+            "dir": "math_0211159",
+            "title": "The entropy formula for the Ricci flow and its geometric applications",
+            "byline": "Perelman",
+            "license": "none",
+            "htmlUrl": "https://arxiv.org/html/math/0211159",
+            "pageCount": 39,
+            "spokenWords": 24066,
+            "categories": [
+                "math.DG"
+            ],
+            "files": [
+                "document.json",
+                "cover.webp"
+            ]
+        },
+        {
+            "arxivId": "1512.03385",
+            "version": "v1",
+            "dir": "1512.03385",
+            "title": "Deep Residual Learning for Image Recognition",
+            "byline": "He, Zhang, Ren et al.",
+            "license": "arxiv-nonexclusive-1.0",
+            "htmlUrl": "https://arxiv.org/html/1512.03385",
+            "pageCount": 12,
+            "spokenWords": 6741,
+            "categories": [
+                "cs.CV"
+            ],
+            "files": [
+                "document.json",
+                "fig-1.webp",
+                "fig-2.webp",
+                "fig-3.webp",
+                "fig-4.webp",
+                "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "cover.webp"
+            ]
+        }
+    ]
+}
