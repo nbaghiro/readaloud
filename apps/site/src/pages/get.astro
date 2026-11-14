@@ -1,6 +1,6 @@
 ---
 import Layout from "../layout.astro";
-import MarginNotes from "../margin-notes.astro";
+import Art from "../art.astro";
 import Phone from "../phone.astro";
 import StoreBadges from "../store-badges.astro";
 import { APP_STORE_URL, NAME, PLAY_STORE_URL } from "../site.ts";
@@ -16,7 +16,7 @@ const allLive = live.ios && live.android;
     footBand={1}
 >
     <section class="getpage">
-        <MarginNotes index={0} />
+        <Art index={0} />
         <div class="intro">
             <span class="label">For iPhone and Android</span>
             <h1>Get {NAME}</h1>

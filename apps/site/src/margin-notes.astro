@@ -6,9 +6,12 @@ import { band } from "./margin-notes.ts";
 interface Props {
     /** The band's place on the page, from 0 at the top. */
     index: number;
+    /** In the mixed background, the side whose note gives way to a figure where figures show. */
+    figureSide?: "left" | "right" | undefined;
 }
 
 const { notes, big } = band(Astro.props.index);
+const { figureSide } = Astro.props;
 const px = (n: number) => `${n.toFixed(1)}px`;
 ---
 
@@ -16,13 +19,17 @@ const px = (n: number) => `${n.toFixed(1)}px`;
     {notes.map((n) => (
         <>
             <span
-                class:list={["mn-note", n.side, { "wide-only": n.wideOnly }]}
+                class:list={[
+                    "mn-note",
+                    n.side,
+                    { "wide-only": n.wideOnly, "fig-alt": n.side === figureSide },
+                ]}
                 style={`--size: ${px(n.size)}; --at: ${(n.at * 100).toFixed(2)}%`}
             >
                 {n.text}
             </span>
             <span
-                class:list={["mn-bracket", n.side, n.bracket]}
+                class:list={["mn-bracket", n.side, n.bracket, { "fig-alt": n.side === figureSide }]}
                 style={`--size: ${px(n.size)}; --at: ${(n.at * 100).toFixed(2)}%; --len: ${px(n.text.length * n.size * 0.24)}`}
             />
         </>
@@ -99,6 +106,12 @@ const px = (n: number) => `${n.toFixed(1)}px`;
         right: -40px;
     }
 
+    /* Keep in step with figures.astro: from here up a figure takes this note's place. */
+    @media (min-width: 1360px) {
+        .fig-alt {
+            display: none;
+        }
+    }
     @media (max-width: 699px) {
         .mn {
             --x: 7px;

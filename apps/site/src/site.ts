@@ -16,3 +16,8 @@ export const APP_STORE_HREF = APP_STORE_URL ?? "/get/";
 export const PLAY_STORE_HREF = PLAY_STORE_URL ?? "/get/";
 /** Where `/get/` posts the waitlist form. Unset means the form shows its error state. */
 export const WAITLIST_URL: string | undefined = import.meta.env.PUBLIC_WAITLIST_URL || undefined;
+/**
+ * The page background: "margin-notes" writes equation fragments up the page edges, "figures"
+ * draws small paper figures in the margins and "mixed" swaps a few notes for figures.
+ */
+export const ART: "margin-notes" | "figures" | "mixed" = "mixed";

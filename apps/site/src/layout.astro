@@ -10,7 +10,7 @@ import "@fontsource/public-sans/600.css";
 import "./site.css";
 import AppIcon from "./app-icon.astro";
 import Logo from "./logo.astro";
-import MarginNotes from "./margin-notes.astro";
+import Art from "./art.astro";
 import StoreBadges from "./store-badges.astro";
 import { NAME, PUBLISHER, SUPPORT_EMAIL, WORDMARK } from "./site.ts";
 
@@ -96,7 +96,7 @@ const year = new Date().getFullYear();
             <slot />
 
             <footer class="foot">
-                <MarginNotes index={footBand} />
+                <Art index={footBand} foot />
                 <div class="who">
                     <AppIcon size={32} />
                     <span>

@@ -1,7 +1,7 @@
 ---
 // The frame for a page of plain text: the privacy policy, the terms and support.
 import Layout from "./layout.astro";
-import MarginNotes from "./margin-notes.astro";
+import Art from "./art.astro";
 
 interface Props {
     title: string;
@@ -16,7 +16,7 @@ const { title, description, effective, lead } = Astro.props;
 
 <Layout title={title} description={description} footBand={2}>
     <main class="prose">
-        <MarginNotes index={1} />
+        <Art index={1} />
         <header>
             <h1>{title}</h1>
             {effective && <p class="effective">Effective {effective}</p>}

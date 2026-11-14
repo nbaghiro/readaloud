@@ -1,0 +1,36 @@
+---
+// The page background for one band, as chosen by ART in site.ts. Every band of every page goes
+// through here, so switching the background is a one-word change.
+import Figures from "./figures.astro";
+import { band as figureBand, single } from "./figures.ts";
+import MarginNotes from "./margin-notes.astro";
+import { band as noteBand } from "./margin-notes.ts";
+import { ART } from "./site.ts";
+
+interface Props {
+    /** The band's place on the page, from 0 at the top. */
+    index: number;
+    /** The footer's band, too short for a figure. */
+    foot?: boolean;
+}
+
+const { index, foot = false } = Astro.props;
+
+// Mixed: every odd band swaps one note for a figure, on the side away from the big equation, so
+// the hero stays notes only and no band has two figures.
+const swap = ART === "mixed" && !foot && index % 2 === 1;
+const swapped = swap
+    ? noteBand(index).notes.find((n) => n.side === (index % 4 === 1 ? "right" : "left"))
+    : undefined;
+---
+
+{ART === "figures" && <Figures figures={figureBand(index)} />}
+{ART === "margin-notes" && <MarginNotes index={index} />}
+{ART === "mixed" && (
+    <>
+        <MarginNotes index={index} figureSide={swapped?.side} />
+        {swapped && (
+            <Figures figures={[single(index, (index + 1) / 2, swapped.side, swapped.at)]} />
+        )}
+    </>
+)}
