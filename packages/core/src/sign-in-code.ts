@@ -34,3 +34,9 @@ export function resendWait(sentAt: number | null, now: number): number {
     if (sentAt === null) return 0;
     return Math.max(0, Math.ceil((sentAt + RESEND_AFTER_MS - now) / 1000));
 }
+
+/** Whole seconds until `at`, 0 once it has passed: the resend countdown from `resendAt`. */
+export function secondsUntil(at: number | null, now: number): number {
+    if (at === null) return 0;
+    return Math.max(0, Math.ceil((at - now) / 1000));
+}

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { checkCode, cleanCode, isEmail, normalizeEmail, resendWait } from "./sign-in-code.ts";
+import {
+    checkCode,
+    cleanCode,
+    isEmail,
+    normalizeEmail,
+    resendWait,
+    secondsUntil,
+} from "./sign-in-code.ts";
 
 describe("sign-in codes", () => {
     it("recognises emails", () => {
@@ -27,5 +34,14 @@ describe("sign-in codes", () => {
         expect(resendWait(0, 1)).toBe(30);
         expect(resendWait(0, 29_001)).toBe(1);
         expect(resendWait(0, 30_000)).toBe(0);
+    });
+});
+
+describe("secondsUntil", () => {
+    it("counts whole seconds down to a time and stops at zero", () => {
+        expect(secondsUntil(null, 0)).toBe(0);
+        expect(secondsUntil(45_000, 0)).toBe(45);
+        expect(secondsUntil(45_000, 44_500)).toBe(1);
+        expect(secondsUntil(45_000, 50_000)).toBe(0);
     });
 });
