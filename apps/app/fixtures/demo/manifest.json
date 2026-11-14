@@ -1,5 +1,5 @@
 {
-    "builtAt": "2026-11-14T00:12:14.864Z",
+    "builtAt": "2026-11-14T15:53:56.630Z",
     "accounts": [
         {
             "key": "researcher",
@@ -251,7 +251,7 @@
             "license": "arxiv-nonexclusive-1.0",
             "htmlUrl": "https://arxiv.org/html/2106.09685",
             "pageCount": 26,
-            "spokenWords": 8906,
+            "spokenWords": 8976,
             "categories": [
                 "cs.CL",
                 "cs.AI",
@@ -315,7 +315,7 @@
             "license": "arxiv-nonexclusive-1.0",
             "htmlUrl": "https://arxiv.org/html/2203.15556",
             "pageCount": 36,
-            "spokenWords": 8120,
+            "spokenWords": 8123,
             "categories": [
                 "cs.CL",
                 "cs.LG"
@@ -348,7 +348,7 @@
             "license": "arxiv-nonexclusive-1.0",
             "htmlUrl": "https://arxiv.org/html/2307.09288",
             "pageCount": 77,
-            "spokenWords": 21223,
+            "spokenWords": 21313,
             "categories": [
                 "cs.CL",
                 "cs.AI"
@@ -513,7 +513,7 @@
             "license": "cc-by-4.0",
             "htmlUrl": "https://arxiv.org/html/2211.05102",
             "pageCount": 18,
-            "spokenWords": 8652,
+            "spokenWords": 8809,
             "categories": [
                 "cs.LG",
                 "cs.CL"
@@ -545,7 +545,7 @@
             "license": "arxiv-nonexclusive-1.0",
             "htmlUrl": "https://arxiv.org/html/1412.6980v8",
             "pageCount": 15,
-            "spokenWords": 9785,
+            "spokenWords": 9789,
             "categories": [
                 "cs.LG"
             ],

@@ -30,6 +30,11 @@ describe("spokenCitation", () => {
             "Smith and colleagues, 2020; Kalman, 1960",
         );
     });
+
+    it("takes brackets off only as a pair", () => {
+        expect(spokenCitation("(2021)")).toBe("2021");
+        expect(spokenCitation("Lieber et al. (2021)")).toBe("Lieber and colleagues (2021)");
+    });
 });
 
 describe("inlineSpans", () => {
@@ -72,6 +77,20 @@ describe("inlineSpans", () => {
                 referenceIds: ["R1", "R2"],
                 spoken: "references 1 and 2",
             },
+            { kind: "text", text: "." },
+        ]);
+    });
+
+    it("keeps the names of an author-year cite as text and makes the year the citation", () => {
+        expect(
+            spans(
+                'as suggested by <cite class="ltx_cite ltx_citemacro_cite"><a href="#bib.bib1">Gupta et al. (2022b)</a>; <a href="#bib.bib2">Gupta et al. (2022a)</a></cite>.',
+            ),
+        ).toEqual([
+            { kind: "text", text: "as suggested by Gupta et al. " },
+            { kind: "citation", text: "(2022b)", referenceIds: ["R1"], spoken: "2022b" },
+            { kind: "text", text: "; Gupta et al. " },
+            { kind: "citation", text: "(2022a)", referenceIds: ["R2"], spoken: "2022a" },
             { kind: "text", text: "." },
         ]);
     });

@@ -73,11 +73,14 @@ function textSpan(text: string, style: Style): Span {
 
 /** "(Arora & Lin, 2023; Smith et al., 2020)" read as "Arora and Lin, 2023; Smith and colleagues, 2020". */
 export function spokenCitation(shown: string): string {
-    const inner = shown
-        .trim()
-        .replace(/^[[(]\s*/, "")
-        .replace(/\s*[\])]$/, "")
-        .trim();
+    const trimmed = shown.trim();
+    // Brackets come off as a pair, so "Lieber et al. (2021)" keeps both of its own.
+    const wrapped = /^\(.*\)$/s.test(trimmed) || /^\[.*\]$/s.test(trimmed);
+    const inner = (wrapped ? trimmed.slice(1, -1) : trimmed).trim();
+    // A bracketed year after the names ("(2021)", "(2019a, 2020)") is read as years.
+    if (trimmed.startsWith("(") && /^\d{4}[a-z]?(?:\s*[,;]\s*\d{4}[a-z]?)*$/.test(inner)) {
+        return inner;
+    }
     if (/^[\d\s,–-]+$/.test(inner)) {
         const parts = inner
             .split(/\s*,\s*/)
@@ -140,11 +143,21 @@ function textualCitation(cite: Element, context: InlineContext): Span[] {
     return spans;
 }
 
+/** "Gupta et al. (2022b)": names then a bracketed year, as natbib's plain cite gives in author-year styles. */
+const AUTHOR_YEAR = /\p{L}.*\(\s*[^()]*\d{4}[a-z]?\s*\)$/u;
+
 function citation(cite: Element, context: InlineContext): Span[] {
-    if (hasClass(cite, "ltx_citemacro_citet") || hasClass(cite, "ltx_citemacro_citeauthor")) {
+    const shown = collapse(textContent(cite));
+    if (
+        hasClass(cite, "ltx_citemacro_citet") ||
+        hasClass(cite, "ltx_citemacro_citeauthor") ||
+        (!/^[[(]/.test(shown) &&
+            findAll(cite.children, (e) => e.name === "a").some((link) =>
+                AUTHOR_YEAR.test(collapse(textContent(link))),
+            ))
+    ) {
         return textualCitation(cite, context);
     }
-    const shown = collapse(textContent(cite));
     if (shown === "") return [];
     return [
         {

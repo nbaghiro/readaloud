@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Sentence } from "./document.ts";
+import type { Sentence, Span } from "./document.ts";
 import { DEFAULT_SKIPS } from "./skip.ts";
 import { spokenSentence, wordAt } from "./speech.ts";
 
@@ -65,5 +65,93 @@ describe("wordAt", () => {
         const offset = text.indexOf("length");
         expect(wordAt(words, offset)?.source).toEqual({ span: 2, word: 2 });
         expect(wordAt(words, 0)?.source).toEqual({ span: 0, word: 0 });
+    });
+});
+
+describe("citations used as nouns", () => {
+    const cite = (n: number): Span => ({
+        kind: "citation",
+        text: `[${n}]`,
+        referenceIds: [`R${n}`],
+        spoken: `reference ${n}`,
+    });
+
+    it("reads a skipped citation that ends a phrase like 'as suggested by'", () => {
+        const spoken = spokenSentence(
+            {
+                spans: [
+                    { kind: "text", text: "This follows the setup in " },
+                    cite(12),
+                    { kind: "text", text: "." },
+                ],
+            },
+            DEFAULT_SKIPS,
+        );
+        expect(spoken.text).toBe("This follows the setup in reference 12.");
+    });
+
+    it("reads a run of them, and still drops an aside", () => {
+        const run = spokenSentence(
+            {
+                spans: [
+                    { kind: "text", text: "as suggested by " },
+                    cite(3),
+                    { kind: "text", text: ", " },
+                    cite(4),
+                    { kind: "text", text: "." },
+                ],
+            },
+            DEFAULT_SKIPS,
+        );
+        expect(run.text).toBe("as suggested by reference 3, reference 4.");
+        const aside = spokenSentence(
+            {
+                spans: [
+                    { kind: "text", text: "Attention helps " },
+                    cite(5),
+                    { kind: "text", text: " a lot." },
+                ],
+            },
+            DEFAULT_SKIPS,
+        );
+        expect(aside.text).toBe("Attention helps a lot.");
+    });
+});
+
+describe("links and preprint numbers", () => {
+    it("reads a URL as a link to its host and maps it to the URL's word", () => {
+        const spoken = spokenSentence(
+            {
+                spans: [
+                    {
+                        kind: "text",
+                        text: "Code: https://github.com/state-spaces/mamba/tree/main.",
+                    },
+                ],
+            },
+            DEFAULT_SKIPS,
+        );
+        expect(spoken.text).toBe("Code: a link to github.com.");
+        expect(spoken.words.at(-1)?.source).toEqual({ span: 0, word: 1 });
+    });
+
+    it("leaves out arXiv preprint numbers", () => {
+        const spoken = spokenSentence(
+            {
+                spans: [
+                    {
+                        kind: "text",
+                        text: "Graves. Generating sequences. arXiv preprint arXiv:1308.0850, 2013.",
+                    },
+                ],
+            },
+            { citations: false },
+        );
+        expect(spoken.text).toBe("Graves. Generating sequences. arXiv preprint, 2013.");
+        const bare = spokenSentence(
+            { spans: [{ kind: "text", text: "Maxout networks. arXiv:1302.4389, 2013." }] },
+            { citations: false },
+        );
+        expect(bare.text).toBe("Maxout networks. arXiv, 2013.");
     });
 });
