@@ -10,6 +10,7 @@ import {
     previousSentence,
     readingOrder,
     REFERENCES_SECTION_ID,
+    resolveAfter,
     sectionSentences,
     sectionStart,
     sentenceIndex,
@@ -99,6 +100,22 @@ describe("moving through the order", () => {
         expect(nextSentence(order, caption)?.sentenceId).toBe("S2.H");
         const goneSection = readingOrder(doc, { S1: true, S2: false, S3: true }, DEFAULT_SKIPS);
         expect(indexIn(goneSection, ref("S2", "S2.B1", "S2.B1.1"))).toBe(0);
+    });
+
+    it("carries on into the next read section when the current one is switched off", () => {
+        const noMethod = readingOrder(doc, { S1: true, S2: false, S3: true }, DEFAULT_SKIPS);
+        const inMethod = ref("S2", "S2.B1", "S2.B1.2");
+        expect(noMethod[resolveAfter(doc, noMethod, inMethod)]?.sentenceId).toBe("S3.H");
+        const caption = ref("S2", "S2.B4", "S2.B4.C1");
+        expect(order[resolveAfter(doc, order, caption)]?.sentenceId).toBe("S3.H");
+        expect(resolveAfter(doc, order, ref("S2", "S2.B1", "S2.B1.2"))).toBe(5);
+    });
+
+    it("starts over when nothing is read after the sentence, and on an empty order", () => {
+        const introOnly = readingOrder(doc, { S1: true, S2: false, S3: false }, DEFAULT_SKIPS);
+        expect(resolveAfter(doc, introOnly, ref("S3", "S3.B1", "S3.B1.1"))).toBe(0);
+        expect(resolveAfter(doc, [], null)).toBe(-1);
+        expect(resolveAfter(doc, order, null)).toBe(0);
     });
 
     it("steps by section", () => {

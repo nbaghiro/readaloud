@@ -128,6 +128,28 @@ export function indexIn(order: readonly SentenceRef[], at: SentenceRef | null): 
     return section >= 0 ? section : 0;
 }
 
+/**
+ * Where `at` sits in `order`, or the first read sentence after it in document order when it's no
+ * longer read (its section was switched off, or its role is now skipped). Past the last read
+ * sentence it's the start. -1 for an empty order.
+ */
+export function resolveAfter(
+    doc: Document,
+    order: readonly SentenceRef[],
+    at: SentenceRef | null,
+): number {
+    if (order.length === 0) return -1;
+    if (at === null) return 0;
+    const exact = order.findIndex((entry) => entry.sentenceId === at.sentenceId);
+    if (exact >= 0) return exact;
+    const rank = new Map<string, number>();
+    for (const id of sentenceIndex(doc).keys()) rank.set(id, rank.size);
+    const target = rank.get(at.sentenceId);
+    if (target === undefined) return indexIn(order, at);
+    const after = order.findIndex((entry) => (rank.get(entry.sentenceId) ?? -1) >= target);
+    return after >= 0 ? after : 0;
+}
+
 function toRef(entry: SentenceRef | undefined): SentenceRef | null {
     if (entry === undefined) return null;
     return { sectionId: entry.sectionId, blockId: entry.blockId, sentenceId: entry.sentenceId };
