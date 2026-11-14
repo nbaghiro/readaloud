@@ -3,7 +3,7 @@ import { isServiceError } from "@readaloud/core/service-error";
 import type { Voice } from "@readaloud/core/voices";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Narrate } from "../modules/narrate/narrate.ts";
 import { backend } from "./backend.ts";
 import { Chip } from "./chip.tsx";
@@ -69,7 +69,12 @@ export function VoiceSheet() {
     return (
         <View>
             <SheetPage title="Voice" subtitle="Tap the play button to hear a sample.">
-                <View style={styles.chips}>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={styles.chipStrip}
+                    contentContainerStyle={styles.chips}
+                >
                     {locales.map((locale) => (
                         <Chip
                             key={locale}
@@ -78,7 +83,7 @@ export function VoiceSheet() {
                             onPress={() => setFilter(locale)}
                         />
                     ))}
-                </View>
+                </ScrollView>
                 {shown.map((voice, index) => {
                     const locked = plan !== null && !canUseVoice(plan, voice.id);
                     const note = voice.available
@@ -146,7 +151,9 @@ export function VoiceSheet() {
 }
 
 const styles = StyleSheet.create({
-    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12, marginBottom: 8 },
+    // One row that runs to the sheet's edges, as on Discover.
+    chipStrip: { marginHorizontal: -22, marginTop: 12, marginBottom: 8, flexGrow: 0 },
+    chips: { gap: 8, paddingHorizontal: 22 },
     row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
     initial: {
         width: 32,
