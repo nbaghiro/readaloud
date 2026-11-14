@@ -1,8 +1,13 @@
 # Brand
 
-- `icon.svg`: the app icon, three lines of text with the middle one drawn as a sound wave, white
-  on ink blue `#1f3d6b`. `apps/app/assets/icon.png` is rendered from it at 1024 px with
-  `rsvg-convert -w 1024 -h 1024 brand/icon.svg | magick - -alpha off -depth 8 apps/app/assets/icon.png`.
+The open journal, as chosen on the logo page (`.docs/decisions.md`, 14 November 2026). Run
+`sh brand/render.sh` after changing any SVG here; it writes the PNGs in `apps/app/assets` that
+`apps/app/app.config.ts` uses. It needs `rsvg-convert` and ImageMagick.
 
-The light, dark and tinted variants and the store screenshots are drawn in `.scratchpad/index.html`
-and described in `.docs/design-system.md`.
+- `icon.svg`, `icon-dark.svg`, `icon-tinted.svg`: the iOS icon in its default, dark and tinted
+  appearances, rendered at 1024 px with no transparency.
+- `adaptive-foreground.svg`, `adaptive-monochrome.svg`: the Android adaptive icon layers, drawn
+  inside the safe zone. The background is ink blue `#1f3d6b`, set in the config.
+- `splash-light.svg`, `splash-dark.svg`: the native splash image, the mark with its pages a few
+  degrees short of flat and no lines. `apps/app/src/splash.tsx` starts from this frame, so its
+  geometry has to match.
