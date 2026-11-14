@@ -10,6 +10,7 @@ import {
     pendingRecords,
     rememberJob,
     saveSyncState,
+    unfinishedJobs,
     syncCursor,
 } from "./library.ts";
 
@@ -104,6 +105,50 @@ export function trackJob(job: IngestJob): void {
     });
     tracked.set(job.id, unsubscribe);
 }
+
+/**
+ * Brings the local job list in step with the service: follows jobs that are still running and
+ * records how the others ended, including ones that ended while the app wasn't running.
+ */
+export async function reconcileJobs(): Promise<void> {
+    const local = unfinishedJobs();
+    const waiting = new Set(local.map((job) => job.id));
+    const jobs = await backend.ingest.list();
+    const listed = new Set(jobs.map((job) => job.id));
+    let finished = false;
+    for (const job of jobs) {
+        if (job.state === "queued" || job.state === "running") {
+            trackJob(job);
+        } else if (waiting.has(job.id)) {
+            finished ||= job.state === "done";
+            rememberJob(job);
+        }
+    }
+    for (const stale of local) {
+        if (listed.has(stale.id)) continue;
+        try {
+            const job = await backend.ingest.get(stale.id);
+            if (job.state === "queued" || job.state === "running") {
+                trackJob(job);
+            } else {
+                finished ||= job.state === "done";
+                rememberJob(job);
+            }
+        } catch (error) {
+            if (!isServiceError(error, "not_found")) throw error;
+            rememberJob({
+                ...stale,
+                state: "failed",
+                error: { code: "not_found", message: JOB_LOST },
+                updatedAt: Date.now(),
+            });
+        }
+    }
+    if (finished) await syncNow();
+}
+
+const JOB_LOST = "This paper couldn't be added. Try adding it again.";
+
 let syncing: string | null = null;
 
 /**
@@ -132,6 +177,7 @@ export function startSync(accountId: string, onSignedOut: () => void): void {
     };
     const pull = () => {
         pullAll(accountId).catch(failed);
+        reconcileJobs().catch(failed);
     };
     const push = () => {
         if (pushTimer !== null) clearTimeout(pushTimer);
@@ -147,6 +193,7 @@ export function startSync(accountId: string, onSignedOut: () => void): void {
         if (state === "background") push();
     });
     const interval = setInterval(pull, PULL_EVERY_MS);
+    reconcileJobs().catch(failed);
     stop = () => {
         offChange();
         appState.remove();

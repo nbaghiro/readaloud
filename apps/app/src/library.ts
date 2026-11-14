@@ -907,6 +907,18 @@ export function useJob(id: string): IngestJob | null {
     );
 }
 
+/** Jobs this phone last saw queued or running, to check with the service after a restart. */
+export function unfinishedJobs(): IngestJob[] {
+    const account = accountId;
+    if (account === null) return [];
+    return database()
+        .getAllSync<JobRow>(
+            "SELECT * FROM ingest_jobs WHERE account_id = ? AND state IN ('queued', 'running') AND deleted_at IS NULL",
+            account,
+        )
+        .map(toLocalJob);
+}
+
 /** The account's jobs, newest first: "Recently added" on the link screen reads these. */
 export function useJobs(): IngestJob[] {
     return useLibrary(
