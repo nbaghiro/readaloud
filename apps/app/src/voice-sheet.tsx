@@ -14,6 +14,7 @@ import { Radio } from "./radio.tsx";
 import { updateSettings, useSettings } from "./settings.ts";
 import { SheetPage } from "./sheet-page.tsx";
 import { Toast, useToast } from "./toast.tsx";
+import { CHROME_SCALE } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
 
 /** Six voices across accents, shown by initial, with a sample of each. */
@@ -68,22 +69,29 @@ export function VoiceSheet() {
 
     return (
         <View>
-            <SheetPage title="Voice" subtitle="Tap the play button to hear a sample.">
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    style={styles.chipStrip}
-                    contentContainerStyle={styles.chips}
-                >
-                    {locales.map((locale) => (
-                        <Chip
-                            key={locale}
-                            label={locale}
-                            selected={filter === locale}
-                            onPress={() => setFilter(locale)}
-                        />
-                    ))}
-                </ScrollView>
+            <SheetPage
+                title="Voice"
+                subtitle="Tap the play button to hear a sample."
+                // The native sheet takes the first scroll view it finds as its own and pins it to
+                // the top; the page's own vertical one keeps the chip row in its place.
+                scroll
+            >
+                <View style={styles.chipStrip}>
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.chips}
+                    >
+                        {locales.map((locale) => (
+                            <Chip
+                                key={locale}
+                                label={locale}
+                                selected={filter === locale}
+                                onPress={() => setFilter(locale)}
+                            />
+                        ))}
+                    </ScrollView>
+                </View>
                 {shown.map((voice, index) => {
                     const locked = plan !== null && !canUseVoice(plan, voice.id);
                     const note = voice.available
@@ -109,7 +117,10 @@ export function VoiceSheet() {
                             ]}
                         >
                             <View style={[styles.initial, { backgroundColor: palette.wash }]}>
-                                <Text style={[styles.initialText, { color: palette.accent }]}>
+                                <Text
+                                    maxFontSizeMultiplier={CHROME_SCALE}
+                                    style={[styles.initialText, { color: palette.accent }]}
+                                >
                                     {voice.name.slice(0, 1)}
                                 </Text>
                             </View>
@@ -152,7 +163,7 @@ export function VoiceSheet() {
 
 const styles = StyleSheet.create({
     // One row that runs to the sheet's edges, as on Discover.
-    chipStrip: { marginHorizontal: -22, marginTop: 12, marginBottom: 8, flexGrow: 0 },
+    chipStrip: { height: 32, marginHorizontal: -22, marginTop: 12, marginBottom: 8 },
     chips: { gap: 8, paddingHorizontal: 22 },
     row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
     initial: {
