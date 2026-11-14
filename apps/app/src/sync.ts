@@ -10,6 +10,7 @@ import {
     onLocalChange,
     pendingRecords,
     rememberJob,
+    removeUnseen,
     saveSyncState,
     unfinishedJobs,
     syncCursor,
@@ -44,17 +45,31 @@ export function useSyncStatus(): SyncStatus {
     );
 }
 
+/** Pulls every page from `cursor`, and returns the keys of the records it brought. */
+async function pullFrom(accountId: string, from: string | null): Promise<Set<string>> {
+    const seen = new Set<string>();
+    let cursor = from;
+    for (;;) {
+        const page = await backend.library.pull(cursor);
+        applyRecords(accountId, page.records);
+        for (const record of page.records) seen.add(recordKey(record));
+        cursor = page.cursor;
+        saveSyncState(accountId, { cursor });
+        if (!page.more) return seen;
+    }
+}
+
 /** Pulls every page of changes since the last pull. */
 export async function pullAll(accountId: string): Promise<void> {
     setStatus({ busy: true });
     try {
-        let cursor = syncCursor(accountId);
-        for (;;) {
-            const page = await backend.library.pull(cursor);
-            applyRecords(accountId, page.records);
-            cursor = page.cursor;
-            saveSyncState(accountId, { cursor });
-            if (!page.more) break;
+        try {
+            await pullFrom(accountId, syncCursor(accountId));
+        } catch (error) {
+            if (!isServiceError(error, "conflict")) throw error;
+            // The service can't carry on from the saved cursor: pull everything and drop what it
+            // no longer has, keeping edits that haven't been pushed.
+            removeUnseen(accountId, await pullFrom(accountId, null));
         }
         const now = Date.now();
         saveSyncState(accountId, { pulledAt: now });

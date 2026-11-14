@@ -16,7 +16,6 @@ import { backend } from "./backend.ts";
 import { BRAND } from "./brand.ts";
 import { IconButton } from "./button.tsx";
 import { Chip } from "./chip.tsx";
-import { loadDocument } from "./document-files.ts";
 import { SearchField } from "./field.tsx";
 import { FONT, SERIF_ITALIC } from "./fonts.ts";
 import { Icon, ICON_SIZE } from "./icons.tsx";
@@ -53,36 +52,19 @@ function message(error: unknown): string {
     return isServiceError(error) ? error.message : "arXiv didn't answer. Try again in a minute.";
 }
 
-/** Primary categories of the papers in the library, for "For you". */
-function useLibraryCategories(): string[] | null {
+/** Primary categories of the papers in the library, for "For you", from the synced items. */
+function useLibraryCategories(): string[] {
     const items = useLibraryItems();
-    const ids = items
-        .filter((item) => item.sourceKind === "arxiv")
-        .slice(0, 8)
-        .map((item) => item.id)
-        .join(",");
-    const [found, setFound] = useState<{ ids: string; categories: string[] } | null>(null);
-    useEffect(() => {
-        let live = true;
-        const list = ids === "" ? [] : ids.split(",");
-        Promise.all(
-            list.map((id) =>
-                loadDocument(id).then(
-                    (doc) => (doc.source.kind === "arxiv" ? doc.source.categories : []),
-                    () => [],
-                ),
+    return useMemo(
+        () =>
+            forYouCategories(
+                items
+                    .filter((item) => item.sourceKind === "arxiv")
+                    .slice(0, 8)
+                    .map((item) => item.categories),
             ),
-        ).then(
-            (all) => {
-                if (live) setFound({ ids, categories: forYouCategories(all) });
-            },
-            () => undefined,
-        );
-        return () => {
-            live = false;
-        };
-    }, [ids]);
-    return found !== null && found.ids === ids ? found.categories : null;
+        [items],
+    );
 }
 
 // arXiv asks clients to go easy on its API, so each listing is kept for a while.
@@ -243,7 +225,7 @@ export function Discover() {
 
     const newTitle =
         chip === FOR_YOU
-            ? forYou !== null && forYou.length === 1
+            ? forYou.length === 1
                 ? `New in ${forYou[0]} this week`
                 : "New for you this week"
             : `New in ${chip} this week`;

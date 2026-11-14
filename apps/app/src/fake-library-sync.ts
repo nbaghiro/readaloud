@@ -14,7 +14,12 @@ import { documentWords, sentenceAtFraction, timeline } from "@readaloud/core/pro
 import { withDefaults } from "@readaloud/core/reading-settings";
 import { defaultSelection, selectionWithout } from "@readaloud/core/sections";
 import { ServiceError } from "@readaloud/core/service-error";
-import { acceptsIncoming, latestPerRecord, PULL_PAGE_SIZE } from "@readaloud/core/sync-merge";
+import {
+    acceptsIncoming,
+    latestPerRecord,
+    mergeItemPush,
+    PULL_PAGE_SIZE,
+} from "@readaloud/core/sync-merge";
 import { durationMs } from "@readaloud/core/timing";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { demoFixtures, type DemoAccount } from "./demo-fixtures.ts";
@@ -34,12 +39,15 @@ type RecordRow = {
 };
 
 function toRecord(row: RecordRow): SyncRecord {
+    const data: unknown = JSON.parse(row.data_json);
     return {
         kind: row.kind,
         id: row.id,
         updatedAt: row.updated_at,
         deletedAt: row.deleted_at,
-        data: JSON.parse(row.data_json),
+        // Items stored before categories and body revisions were kept get empty ones.
+        data:
+            row.kind === "item" ? { categories: [], bodyRevision: "", ...(data as object) } : data,
     } as SyncRecord;
 }
 
@@ -56,6 +64,14 @@ export async function putServerRecord(
         record.id,
     );
     if (!acceptsIncoming(stored?.updated_at ?? null, record.updatedAt)) return false;
+    return writeServerRecord(db, accountId, record);
+}
+
+async function writeServerRecord(
+    db: SQLiteDatabase,
+    accountId: string,
+    record: SyncRecord,
+): Promise<boolean> {
     const seq = await nextSeq(db, accountId);
     await db.runAsync(
         `INSERT INTO server_records (account_id, kind, id, data_json, seq, created_at, updated_at, deleted_at)
@@ -143,7 +159,15 @@ export function itemFor(doc: Document, documentId: string, now: number): Library
         spokenWords: documentWords(doc, defaultSelection(doc), withDefaults(null).skip),
         addedAt: now,
         favourite: false,
+        categories: doc.source.kind === "arxiv" ? doc.source.categories : [],
+        bodyRevision: bodyRevision(doc),
     };
+}
+
+/** The fake's body revision: the model version and, for arXiv, the paper's version. */
+export function bodyRevision(doc: Document): string {
+    const version = doc.source.kind === "arxiv" ? (doc.source.version ?? "") : "";
+    return `${doc.modelVersion}${version}`;
 }
 
 /**
@@ -231,11 +255,37 @@ export async function seedAccount(
 
 const GONE = "This paper is no longer in your library.";
 
+/** A pushed item keeps the server's own fields; only the person's are taken from the push. */
+async function owned(
+    db: SQLiteDatabase,
+    accountId: string,
+    incoming: SyncRecord,
+): Promise<SyncRecord> {
+    if (incoming.kind !== "item") return incoming;
+    const row = await db.getFirstAsync<{ data_json: string }>(
+        "SELECT data_json FROM server_records WHERE account_id = ? AND kind = 'item' AND id = ?",
+        accountId,
+        incoming.id,
+    );
+    const stored = row === null ? null : (JSON.parse(row.data_json) as LibraryItem);
+    return { ...incoming, data: mergeItemPush(stored, incoming.data) };
+}
+
 export const fakeLibrarySync: LibrarySyncService = {
     pull: (cursor) =>
         call(async (db) => {
             const { accountId } = await authorize(db);
-            const after = cursor === null ? 0 : Number(cursor) || 0;
+            const after = cursor === null ? 0 : Number(cursor);
+            const top = await db.getFirstAsync<{ seq: number | null }>(
+                "SELECT MAX(seq) AS seq FROM server_records WHERE account_id = ?",
+                accountId,
+            );
+            if (!Number.isInteger(after) || after < 0 || after > (top?.seq ?? 0)) {
+                throw new ServiceError(
+                    "conflict",
+                    "Your library needs to be loaded again from the start.",
+                );
+            }
             const rows = await db.getAllAsync<RecordRow>(
                 `SELECT kind, id, data_json, seq, updated_at, deleted_at FROM server_records
                  WHERE account_id = ? AND seq > ? ORDER BY seq LIMIT ?`,
@@ -258,14 +308,20 @@ export const fakeLibrarySync: LibrarySyncService = {
             const rejected: { kind: RecordKind; id: string }[] = [];
             await db.withTransactionAsync(async () => {
                 for (const incoming of latestPerRecord(records)) {
-                    if (!(await putServerRecord(db, accountId, incoming)))
+                    if (
+                        !(await putServerRecord(
+                            db,
+                            accountId,
+                            await owned(db, accountId, incoming),
+                        ))
+                    )
                         rejected.push({ kind: incoming.kind, id: incoming.id });
                 }
             });
             return { rejected };
         }),
 
-    getDocument: (id) =>
+    getDocument: (id, options) =>
         call(async (db) => {
             const { accountId } = await authorize(db);
             const row = await db.getFirstAsync<{ source: string }>(
@@ -289,6 +345,12 @@ export const fakeLibrarySync: LibrarySyncService = {
                 doc = file.exists ? (JSON.parse(await file.text()) as Document) : null;
             }
             if (doc === null) throw new ServiceError("not_found", GONE);
+            if (doc.modelVersion !== options.modelVersion) {
+                throw new ServiceError(
+                    "needs_update",
+                    "This paper needs a newer version of the app. Update it from the App Store to open it.",
+                );
+            }
             return { ...doc, id };
         }),
 };

@@ -11,7 +11,7 @@ import type {
     SyncRecord,
 } from "@readaloud/core/library-sync";
 import { withDefaults } from "@readaloud/core/reading-settings";
-import { acceptsIncoming } from "@readaloud/core/sync-merge";
+import { acceptsIncoming, recordKey } from "@readaloud/core/sync-merge";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { useSyncExternalStore } from "react";
 import { database } from "./database.ts";
@@ -92,6 +92,8 @@ type DocumentRow = {
     spoken_words: number;
     favourite: number;
     added_at: number;
+    categories_json: string;
+    body_revision: string;
     updated_at: number;
     deleted_at: number | null;
 };
@@ -142,6 +144,8 @@ function toItem(row: DocumentRow): LibraryItem {
         spokenWords: row.spoken_words,
         addedAt: row.added_at,
         favourite: row.favourite === 1,
+        categories: JSON.parse(row.categories_json) as string[],
+        bodyRevision: row.body_revision,
     };
 }
 
@@ -557,20 +561,35 @@ function writeSettingsRow(
     );
 }
 
-/** Sets where a paper's saved body is and which model version it holds. Not synced. */
+/** Sets where a paper's saved body is and which model version and revision it holds. Not synced. */
 export function setBody(
     documentId: string,
     bodyPath: string | null,
     modelVersion: number | null,
+    revision: string | null,
 ): void {
     const account = requireAccount();
     database().runSync(
-        "UPDATE documents SET body_path = ?, model_version = ? WHERE id = ? AND account_id = ?",
+        "UPDATE documents SET body_path = ?, model_version = ?, saved_revision = ? WHERE id = ? AND account_id = ?",
         bodyPath,
         modelVersion,
+        revision,
         documentId,
         account,
     );
+}
+
+/** The body revision saved on the phone and the one the library says is current. */
+export function bodyRevisions(
+    documentId: string,
+): { saved: string | null; current: string } | null {
+    const account = requireAccount();
+    const row = database().getFirstSync<{ saved_revision: string | null; body_revision: string }>(
+        "SELECT saved_revision, body_revision FROM documents WHERE id = ? AND account_id = ?",
+        documentId,
+        account,
+    );
+    return row === null ? null : { saved: row.saved_revision, current: row.body_revision };
 }
 
 // Sync.
@@ -610,12 +629,14 @@ function applyRecord(db: SQLiteDatabase, account: string, record: SyncRecord): v
             const item = record.data;
             db.runSync(
                 `INSERT INTO documents (id, account_id, title, byline, source_kind, arxiv_id, folder_id, cover_uri,
-                    page_count, spoken_words, favourite, added_at, created_at, updated_at, deleted_at, synced_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    page_count, spoken_words, favourite, added_at, categories_json, body_revision, created_at,
+                    updated_at, deleted_at, synced_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                  ON CONFLICT (id) DO UPDATE SET title = excluded.title, byline = excluded.byline,
                     source_kind = excluded.source_kind, arxiv_id = excluded.arxiv_id, folder_id = excluded.folder_id,
                     cover_uri = excluded.cover_uri, page_count = excluded.page_count,
                     spoken_words = excluded.spoken_words, favourite = excluded.favourite, added_at = excluded.added_at,
+                    categories_json = excluded.categories_json, body_revision = excluded.body_revision,
                     updated_at = excluded.updated_at, deleted_at = excluded.deleted_at, synced_at = excluded.synced_at`,
                 record.id,
                 account,
@@ -629,6 +650,8 @@ function applyRecord(db: SQLiteDatabase, account: string, record: SyncRecord): v
                 item.spokenWords,
                 item.favourite ? 1 : 0,
                 item.addedAt,
+                JSON.stringify(item.categories),
+                item.bodyRevision,
                 at,
                 at,
                 record.deletedAt,
@@ -709,6 +732,38 @@ function applyRecord(db: SQLiteDatabase, account: string, record: SyncRecord): v
             return;
         }
     }
+}
+
+/**
+ * After a full pull, removes local rows the service no longer has, unless they hold edits that
+ * haven't been pushed. `seen` holds the pulled records' `recordKey`s.
+ */
+export function removeUnseen(account: string, seen: ReadonlySet<string>): void {
+    const db = database();
+    const clean = "account_id = ? AND synced_at IS NOT NULL AND updated_at <= synced_at";
+    const tables = [
+        { kind: "item", table: "documents", key: "id" },
+        { kind: "folder", table: "folders", key: "id" },
+        { kind: "progress", table: "progress", key: "document_id" },
+        { kind: "note", table: "notes", key: "id" },
+    ] as const;
+    db.withTransactionSync(() => {
+        for (const { kind, table, key } of tables) {
+            const rows = db.getAllSync<{ id: string }>(
+                `SELECT ${key} AS id FROM ${table} WHERE ${clean}`,
+                account,
+            );
+            for (const row of rows) {
+                if (seen.has(recordKey({ kind, id: row.id }))) continue;
+                db.runSync(
+                    `DELETE FROM ${table} WHERE ${key} = ? AND account_id = ?`,
+                    row.id,
+                    account,
+                );
+            }
+        }
+    });
+    if (account === accountId) notify(false);
 }
 
 /** Local rows changed since the service last confirmed them, as records to push. */

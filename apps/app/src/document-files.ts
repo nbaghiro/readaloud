@@ -5,7 +5,7 @@ import { ServiceError, toServiceError } from "@readaloud/core/service-error";
 import { Directory, File, Paths } from "expo-file-system";
 import { useEffect, useState } from "react";
 import { backend } from "./backend.ts";
-import { libraryAccount, progressFor, saveProgress, setBody } from "./library.ts";
+import { bodyRevisions, libraryAccount, progressFor, saveProgress, setBody } from "./library.ts";
 import { readSettings } from "./settings.ts";
 import { toStorageError } from "./storage-error.ts";
 
@@ -49,7 +49,10 @@ export async function loadDocument(documentId: string): Promise<Document> {
         return cached;
     }
     const file = documentFile(accountId, documentId);
-    if (file.exists) {
+    const revisions = bodyRevisions(documentId);
+    // A body the server has parsed again since it was saved is fetched again.
+    const current = revisions === null || revisions.saved === revisions.current;
+    if (file.exists && current) {
         try {
             const saved = JSON.parse(await file.text()) as Document;
             if (saved.modelVersion === DOCUMENT_MODEL_VERSION) {
@@ -60,11 +63,19 @@ export async function loadDocument(documentId: string): Promise<Document> {
             // An unreadable file is fetched again below.
         }
     }
-    const doc = await backend.library.getDocument(documentId);
+    const doc = await backend.library.getDocument(documentId, {
+        modelVersion: DOCUMENT_MODEL_VERSION,
+    });
+    if (doc.modelVersion !== DOCUMENT_MODEL_VERSION) {
+        throw new ServiceError(
+            "needs_update",
+            "This paper needs a newer version of the app. Update it from the App Store to open it.",
+        );
+    }
     try {
         file.parentDirectory.create({ intermediates: true, idempotent: true });
         file.write(JSON.stringify(doc));
-        setBody(documentId, file.uri, doc.modelVersion);
+        setBody(documentId, file.uri, doc.modelVersion, revisions?.current ?? null);
     } catch (error) {
         throw toStorageError(error);
     }

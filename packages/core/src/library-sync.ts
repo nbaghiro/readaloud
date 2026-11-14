@@ -22,6 +22,13 @@ export type LibraryItem = {
     spokenWords: number;
     addedAt: number;
     favourite: boolean;
+    /** arXiv categories ("cs.LG"), filled at ingest; empty for other sources. */
+    categories: string[];
+    /**
+     * Changes whenever the server's parsed body changes (a new arXiv version, a parser fix), so
+     * the app fetches the body again instead of keeping the one it saved.
+     */
+    bodyRevision: string;
 };
 
 export type Folder = {
@@ -107,9 +114,21 @@ export type PushResult = {
 };
 
 export interface LibrarySyncService {
-    /** Changes since `cursor`, or everything when it's null. */
+    /**
+     * Changes since `cursor`, or everything when it's null. Rejects with `conflict` when the
+     * cursor can't be used any more (deletions compacted, an account restored); the app then
+     * pulls everything from a null cursor and replaces its copy, keeping edits it hasn't pushed.
+     */
     pull(cursor: string | null): Promise<PullResult>;
+    /**
+     * Stores records, last writer wins by `updatedAt`. For an item, only `folderId` and `favourite`
+     * are taken from the push; the server keeps its own title, cover, categories and the rest.
+     */
     push(records: SyncRecord[]): Promise<PushResult>;
-    /** The full parsed document. Large, so it isn't part of the records. */
-    getDocument(id: string): Promise<Document>;
+    /**
+     * The full parsed document, in the model version the app reads. Rejects with `needs_update`
+     * when the server can't serve that version, and `not_found` when the paper is gone. Large, so
+     * it isn't part of the records.
+     */
+    getDocument(id: string, options: { modelVersion: number }): Promise<Document>;
 }

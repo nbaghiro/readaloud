@@ -63,6 +63,11 @@ const MIGRATIONS: string[] = [
         created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
     );
     `,
+    `
+    ALTER TABLE documents ADD COLUMN categories_json TEXT NOT NULL DEFAULT '[]';
+    ALTER TABLE documents ADD COLUMN body_revision TEXT NOT NULL DEFAULT '';
+    ALTER TABLE documents ADD COLUMN saved_revision TEXT;
+    `,
 ];
 
 /** Applies the migrations after `user_version`, each in its own transaction. */

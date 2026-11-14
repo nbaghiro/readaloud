@@ -19,6 +19,8 @@ export type ServiceErrorCode =
     /** The plan doesn't include this; the screen offers the paywall. */
     | "plan_limit"
     | "conflict"
+    /** The server only serves a newer document model; the app needs updating to read it. */
+    | "needs_update"
     | "cancelled"
     /** Anything unexpected. */
     | "unknown";

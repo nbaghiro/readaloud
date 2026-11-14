@@ -1,4 +1,4 @@
-import type { SyncRecord } from "./library-sync.ts";
+import type { LibraryItem, SyncRecord } from "./library-sync.ts";
 
 /** Records per pull page. */
 export const PULL_PAGE_SIZE = 200;
@@ -14,6 +14,15 @@ export function acceptsIncoming(
 /** A row changed here since the service last confirmed it. */
 export function needsPush(updatedAt: number, syncedAt: number | null): boolean {
     return syncedAt === null || updatedAt > syncedAt;
+}
+
+/**
+ * The item the server keeps after a push: the person's fields from the push, everything else from
+ * what it already holds.
+ */
+export function mergeItemPush(stored: LibraryItem | null, incoming: LibraryItem): LibraryItem {
+    if (stored === null) return incoming;
+    return { ...stored, folderId: incoming.folderId, favourite: incoming.favourite };
 }
 
 export function recordKey(record: Pick<SyncRecord, "kind" | "id">): string {

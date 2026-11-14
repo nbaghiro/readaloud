@@ -202,15 +202,25 @@ data, and `src/sync.ts` keeps it in step with the service.
 
 - `pull(cursor)` returns records changed since the cursor (all of them for null), at most 200 a
   page, with `more` when there's another page. `push(records)` stores them last-writer-wins by
-  `updatedAt` and returns the ids it rejected because it kept a newer version.
+  `updatedAt` and returns the ids it rejected because it kept a newer version. A pushed item only
+  changes `folderId` and `favourite`; the server owns the rest of it (title, cover, categories and
+  so on), so a stale copy on the phone never overwrites what the server filled in after ingest.
+  Times are the phone's clock, so two phones editing the same favourite or folder settle on the
+  later clock; a server version per record would replace this if that matters.
+- When a cursor can't be used any more (deletions compacted, an account restored), `pull` rejects
+  with `conflict`. The app then pulls everything from a null cursor and removes local rows the
+  service no longer has, keeping edits it hasn't pushed.
 - Record kinds: `item` (a library row: title, byline, source, folder, cover, spoken word count,
-  added time, favourite), `folder`, `progress` (current sentence, fraction, listened time, the
+  added time, favourite, arXiv categories and `bodyRevision`), `folder`, `progress` (current sentence, fraction, listened time, the
   section selection, last opened, finished), `note`, and one `settings` record per account (reading
   font, size, line spacing, highlight, theme, skips, speed, voice, topics, onboarded).
-- `getDocument(id)` returns the full parsed `Document`. Bodies aren't records because they're
-  large; the app saves each one as `library/<accountId>/<documentId>/document.json` in the
-  document directory the first time it's opened.
-- Errors: `unauthorized`, `network`, `not_found` (a document deleted elsewhere).
+- `getDocument(id, { modelVersion })` returns the full parsed `Document` in the model version the
+  app reads, or rejects with `needs_update` when the server can't serve it. Bodies aren't records
+  because they're large; the app saves each one as
+  `library/<accountId>/<documentId>/document.json` in the document directory the first time it's
+  opened, with the item's `bodyRevision`, and fetches it again when the revision changes.
+- Errors: `unauthorized`, `network`, `not_found` (a document deleted elsewhere), `needs_update`,
+  and `conflict` from `pull`.
 
 The fake keeps records in `server_records` with a per-account sequence number; the cursor is the
 last sequence number the app has seen. `src/sync.ts` pulls after sign-in (all pages before Home
