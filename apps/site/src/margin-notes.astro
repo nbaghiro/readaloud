@@ -10,8 +10,13 @@ interface Props {
     figureSide?: "left" | "right" | undefined;
 }
 
-const { notes, big } = band(Astro.props.index);
+const { notes, big: drawn } = band(Astro.props.index);
 const { figureSide } = Astro.props;
+// The big equation moves to the other edge when a figure takes its margin.
+const big =
+    drawn && drawn.side === figureSide
+        ? { ...drawn, side: drawn.side === "left" ? ("right" as const) : ("left" as const) }
+        : drawn;
 const px = (n: number) => `${n.toFixed(1)}px`;
 ---
 
@@ -107,7 +112,7 @@ const px = (n: number) => `${n.toFixed(1)}px`;
     }
 
     /* Keep in step with figures.astro: from here up a figure takes this note's place. */
-    @media (min-width: 1360px) {
+    @media (min-width: 1280px) {
         .fig-alt {
             display: none;
         }
