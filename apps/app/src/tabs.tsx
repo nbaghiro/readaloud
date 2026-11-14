@@ -38,11 +38,8 @@ function Dock({ state, navigateToTab }: BottomTabBarProps) {
     const mini =
         now === null ? null : (
             <MiniPlayer
-                meta={[
-                    "now reading",
-                    ...(now.section !== null ? [now.section] : []),
-                    `${formatClock(now.msLeft)} left`,
-                ].join(" · ")}
+                section={now.section}
+                left={`${formatClock(now.msLeft)} left`}
                 title={now.item.title}
                 playing={now.playing}
                 onOpen={() => openReader(now.item.id)}

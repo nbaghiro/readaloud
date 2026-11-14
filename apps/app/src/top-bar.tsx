@@ -29,12 +29,20 @@ export function TopBar({
             <View style={styles.center}>
                 {center}
                 {title !== undefined ? (
-                    <Text numberOfLines={1} style={[styles.title, { color: palette.ink }]}>
+                    <Text
+                        numberOfLines={1}
+                        maxFontSizeMultiplier={1.3}
+                        style={[styles.title, { color: palette.ink }]}
+                    >
                         {title}
                     </Text>
                 ) : null}
                 {subtitle !== undefined ? (
-                    <Text numberOfLines={1} style={[styles.subtitle, { color: palette.ink3 }]}>
+                    <Text
+                        numberOfLines={1}
+                        maxFontSizeMultiplier={1.3}
+                        style={[styles.subtitle, { color: palette.ink3 }]}
+                    >
                         {subtitle}
                     </Text>
                 ) : null}

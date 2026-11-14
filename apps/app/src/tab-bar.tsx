@@ -37,7 +37,13 @@ export function TabBar({
                 style={styles.tab}
             >
                 <Icon name={item.icon} color={color} />
-                <Text style={[styles.label, { color }]}>{item.label}</Text>
+                <Text
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={1.2}
+                    style={[styles.label, { color }]}
+                >
+                    {item.label}
+                </Text>
             </Pressable>
         );
     };

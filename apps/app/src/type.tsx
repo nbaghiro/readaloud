@@ -23,6 +23,12 @@ type TextProps = {
     testID?: string;
 };
 
+/**
+ * How far chrome (mastheads, the tab bar, the mini player, the reader dock) grows with the text
+ * size setting. Body text, list rows and the reading page scale fully.
+ */
+export const CHROME_SCALE = 1.3;
+
 function lower(children: ReactNode): ReactNode {
     return typeof children === "string" ? children.toLowerCase() : children;
 }
@@ -37,9 +43,11 @@ export function SmallCaps({
     style,
     numberOfLines,
     ellipsizeMode,
+    maxFontSizeMultiplier,
     testID,
 }: TextProps & {
     ellipsizeMode?: "head" | "middle" | "tail";
+    maxFontSizeMultiplier?: number;
     size?: number;
     weight?: "regular" | "medium" | "semibold";
     color?: string;
@@ -57,6 +65,7 @@ export function SmallCaps({
             testID={testID}
             numberOfLines={numberOfLines}
             {...(ellipsizeMode !== undefined ? { ellipsizeMode } : {})}
+            {...(maxFontSizeMultiplier !== undefined ? { maxFontSizeMultiplier } : {})}
             style={[
                 {
                     fontFamily: family,
@@ -88,14 +97,20 @@ export function Masthead({
     const palette = usePalette();
     return (
         <View style={[styles.mast, style]}>
-            <Text style={[styles.mastTitle, { color: palette.ink }]} accessibilityRole="header">
+            <Text
+                style={[styles.mastTitle, { color: palette.ink }]}
+                accessibilityRole="header"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                maxFontSizeMultiplier={CHROME_SCALE}
+            >
                 {title}
             </Text>
             <View style={styles.mastNotes}>
-                <SmallCaps size={12.5} color={palette.ink2}>
+                <SmallCaps size={12.5} color={palette.ink2} maxFontSizeMultiplier={CHROME_SCALE}>
                     {left}
                 </SmallCaps>
-                <SmallCaps size={12.5} color={palette.ink2}>
+                <SmallCaps size={12.5} color={palette.ink2} maxFontSizeMultiplier={CHROME_SCALE}>
                     {right}
                 </SmallCaps>
             </View>
@@ -122,7 +137,13 @@ export function Display({ children, style, numberOfLines }: TextProps) {
 export function Label({ children, style, color }: TextProps & { color?: string }) {
     const palette = usePalette();
     return (
-        <SmallCaps size={13} tracking={0.07} color={color ?? palette.ink3} style={style}>
+        <SmallCaps
+            size={13}
+            tracking={0.07}
+            color={color ?? palette.ink3}
+            style={style}
+            maxFontSizeMultiplier={CHROME_SCALE}
+        >
             {children}
         </SmallCaps>
     );
@@ -174,7 +195,14 @@ const styles = StyleSheet.create({
         lineHeight: 34,
         textAlign: "center",
     },
-    mastNotes: { flexDirection: "row", justifyContent: "space-between", marginTop: 4 },
+    // The notes stack when they don't fit side by side.
+    mastNotes: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "space-between",
+        columnGap: 12,
+        marginTop: 4,
+    },
     double: { marginTop: 8 },
     display: {
         fontFamily: FONT.serifMedium,
