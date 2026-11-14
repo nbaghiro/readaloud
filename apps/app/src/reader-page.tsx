@@ -234,6 +234,31 @@ function SentenceText({
 
 type Lines = { lines: { y: number; length: number }[]; starts: Map<string, number> };
 
+/**
+ * Moves a scroll target down to the top of the next line (or row, for figures and equations), so
+ * no line is cut through under the running head: the line's own leading gives it room.
+ */
+function snapToLine(
+    layout: { rows: Map<string, number>; lines: Map<string, Lines> },
+    y: number,
+): number {
+    let best = Number.POSITIVE_INFINITY;
+    const consider = (top: number) => {
+        if (top >= y && top < best) best = top;
+    };
+    for (const [key, rowY] of layout.rows) {
+        if (!key.includes(":")) consider(rowY);
+    }
+    for (const [key, text] of layout.lines) {
+        const [row, item] = key.split(":");
+        let base = layout.rows.get(row ?? key) ?? 0;
+        if (item !== undefined) base += layout.rows.get(key) ?? 0;
+        for (const line of text.lines) consider(base + line.y);
+    }
+    if (!Number.isFinite(best)) return y;
+    return best;
+}
+
 type Measure = {
     row: (key: string, y: number) => void;
     lines: (key: string, lines: Lines) => void;
@@ -753,7 +778,7 @@ export function ReaderPage({
                 lineY = line.y;
             }
         }
-        return Math.max(0, rowY + lineY - viewport * 0.32);
+        return snapToLine(layout.current, Math.max(0, rowY + lineY - viewport * 0.32));
     }, [at, currentRow, viewport]);
 
     const placed = useRef(false);
