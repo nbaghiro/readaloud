@@ -53,7 +53,7 @@ const account = (papers: TestAccount["papers"]): TestAccount => ({
     plan: "trial",
     onboarded: true,
     folders: [],
-    settings: { voiceId: "theo", speed: 1, theme: "system" },
+    settings: { voiceId: "theo", speed: 1, theme: "system", fields: [] },
     papers,
 });
 

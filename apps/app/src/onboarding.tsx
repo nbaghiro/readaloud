@@ -1,41 +1,45 @@
-import type { SkipSettings } from "@readaloud/core/library-sync";
+import { parseArxivId } from "@readaloud/arxiv/arxiv-id";
+import { fieldsPhrase } from "@readaloud/core/fields";
+import { firstPapers, SAMPLE_ARXIV_ID } from "@readaloud/core/first-papers";
+import { readingOrder } from "@readaloud/core/reading-order";
 import { isServiceError } from "@readaloud/core/service-error";
-import { skipsForTopics } from "@readaloud/core/skip";
+import { DEFAULT_SKIPS } from "@readaloud/core/skip";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { addArxivPaper } from "./arxiv-add.ts";
 import { Button, IconButton } from "./button.tsx";
-import { Chip } from "./chip.tsx";
-import { FONT } from "./fonts.ts";
-import { Initial } from "./initial.tsx";
-import { Group, OptionRow } from "./option-row.tsx";
-import { Radio } from "./radio.tsx";
-import { ReadingSample } from "./reading-sample.tsx";
+import { FieldGrid } from "./field-grid.tsx";
+import { FirstPaperList } from "./first-paper.tsx";
+import { FONT, SERIF_ITALIC } from "./fonts.ts";
+import { HearAPage, SAMPLE_SPEEDS, type SampleChoice } from "./hear-a-page.tsx";
+import { libraryItems, progressFor, saveProgress, useJob } from "./library.ts";
+import { ONBOARDING_SAMPLE } from "./onboarding-sample.ts";
+import { usePlanState } from "./plan-status.ts";
+import { closePlayback, playingSample } from "./playback.ts";
 import { signOut } from "./session.ts";
 import { updateSettings, useSettings } from "./settings.ts";
-import { SKIP_ROWS } from "./skip-rows.ts";
-import { Toast, useToast } from "./toast.tsx";
-import { Toggle } from "./toggle.tsx";
+import { SmallCaps } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
-import { playVoiceSample, useVoiceChoices } from "./voice-choices.ts";
 
-const TOPICS: readonly { id: string; label: string }[] = [
-    { id: "papers", label: "Research papers" },
-    { id: "text", label: "Textbooks and lecture notes" },
-    { id: "articles", label: "Technical articles" },
-    { id: "news", label: "Email newsletters" },
-    { id: "work", label: "Specs and reports" },
-    { id: "books", label: "Books" },
-];
+const NOT_ARXIV = "That doesn't look like an arXiv link or ID.";
+const NOT_ADDED = "The paper couldn't be added. Check your connection and try again.";
 
-const STEPS = 4;
-const ONBOARDING_VOICES = 5;
+type Step = "hear" | "fields" | "pick";
+
+const SAMPLE_START = readingOrder(ONBOARDING_SAMPLE, {}, DEFAULT_SKIPS).map((entry) => ({
+    sectionId: entry.sectionId,
+    blockId: entry.blockId,
+    sentenceId: entry.sentenceId,
+}))[0];
 
 /**
- * Welcome and the three questions, in one screen with the dots. Choices stay in memory until the
- * last step. A new account then goes to the paywall, which marks onboarding done when it closes.
- * `replay` is the introduction opened again from Settings: it saves on the last step and closes.
+ * Three steps: hear a real page and set the voice, speed and citation skipping on it, choose
+ * fields, then pick a first paper or paste an arXiv link. The paper is added before the plan
+ * shows, and the plan opens it playing. Choices stay in memory until the last step. `replay` is
+ * the introduction opened again from Settings: it has the first two steps, saves on the second
+ * and closes.
  */
 export function Onboarding({
     replay = false,
@@ -47,53 +51,126 @@ export function Onboarding({
     const palette = usePalette();
     const insets = useSafeAreaInsets();
     const settings = useSettings();
-    const voices = useVoiceChoices();
-    const toast = useToast();
-    const [step, setStep] = useState(0);
-    const [topics, setTopics] = useState<string[]>(() =>
-        settings.topics.length > 0 ? settings.topics : ["papers"],
-    );
-    const [voiceId, setVoiceId] = useState(settings.voiceId);
-    const [skip, setSkip] = useState<SkipSettings>(settings.skip);
-    const [topicsChanged, setTopicsChanged] = useState(false);
+    const plan = usePlanState() ?? "free";
+    const steps: Step[] = replay ? ["hear", "fields"] : ["hear", "fields", "pick"];
+    const [index, setIndex] = useState(0);
+    const step = steps[index] ?? "hear";
+    const [choice, setChoice] = useState<SampleChoice>(() => ({
+        voiceId: settings.voiceId,
+        speed: (SAMPLE_SPEEDS as readonly number[]).includes(settings.speed) ? settings.speed : 1,
+        citations: settings.skip.citations,
+    }));
+    const [fields, setFields] = useState<string[]>(settings.fields);
+    const papers = useMemo(() => firstPapers(fields), [fields]);
+    const [picked, setPicked] = useState<string | null>(SAMPLE_ARXIV_ID);
+    const [link, setLink] = useState("");
+    const [adding, setAdding] = useState<{
+        jobId: string;
+        title: string | null;
+        arxivId: string;
+    } | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const job = useJob(adding?.jobId ?? "");
 
-    const finish = () => {
+    const save = () => {
+        updateSettings({
+            voiceId: choice.voiceId,
+            speed: choice.speed,
+            skip: { ...settings.skip, citations: choice.citations },
+            fields,
+        });
+    };
+
+    const toPlan = (paper?: { id: string; title: string; arxivId: string }) => {
+        if (playingSample()) closePlayback();
+        // The sample's own paper carries on from the page that was heard.
+        if (paper?.arxivId === SAMPLE_ARXIV_ID && progressFor(paper.id) === null) {
+            saveProgress(paper.id, { at: SAMPLE_START ?? null });
+        }
+        // navigate, not push: a second tap while the paywall slides up mustn't stack another one.
+        router.navigate(
+            paper === undefined
+                ? "/paywall"
+                : { pathname: "/paywall", params: { paper: paper.id, title: paper.title } },
+        );
+    };
+
+    const jobEnded = job !== null && job.state !== "queued" && job.state !== "running";
+    const busy = adding !== null && !jobEnded;
+    const shown =
+        error ??
+        (adding !== null && jobEnded && job?.state !== "done"
+            ? (job?.error?.message ?? NOT_ADDED)
+            : null);
+
+    useEffect(() => {
+        if (adding === null || job?.state !== "done" || job.documentId === null) return;
+        const item = libraryItems().find((candidate) => candidate.id === job.documentId);
+        toPlan({
+            id: job.documentId,
+            title: item?.title ?? adding.title ?? "",
+            arxivId: adding.arxivId,
+        });
+        // Only the job finishing moves on.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [job?.state]);
+
+    const startListening = async () => {
+        setError(null);
+        setAdding(null);
+        const ref = picked ?? link.trim();
+        const id = parseArxivId(ref);
+        if (id === null) {
+            setError(NOT_ARXIV);
+            return;
+        }
+        save();
+        const title = papers.find((paper) => paper.arxivId === picked)?.title ?? null;
+        const existing = libraryItems().find((item) => item.arxivId === id.id);
+        if (existing !== undefined) {
+            toPlan({ id: existing.id, title: existing.title, arxivId: id.id });
+            return;
+        }
+        try {
+            const started = await addArxivPaper(ref);
+            setAdding({ jobId: started.id, title, arxivId: id.id });
+        } catch (caught) {
+            if (isServiceError(caught, "plan_limit")) toPlan();
+            else setError(isServiceError(caught) ? caught.message : NOT_ADDED);
+        }
+    };
+
+    const skip = () => {
         if (replay) {
             onClose?.();
             return;
         }
-        // navigate, not push: a second tap while the paywall slides up mustn't stack another one.
-        router.navigate("/paywall");
+        toPlan();
     };
 
     const next = () => {
-        if (step === 1 && topicsChanged) {
-            setSkip(skipsForTopics(topics));
-            setTopicsChanged(false);
-        }
-        if (step < STEPS - 1) {
-            setStep(step + 1);
+        if (index < steps.length - 1) {
+            setIndex(index + 1);
             return;
         }
-        updateSettings({ topics, voiceId, skip });
-        finish();
+        save();
+        onClose?.();
     };
 
-    const toggleTopic = (id: string) => {
-        setTopics((current) =>
-            current.includes(id) ? current.filter((topic) => topic !== id) : [...current, id],
+    const toggleField = (id: string) => {
+        setFields((current) =>
+            current.includes(id) ? current.filter((field) => field !== id) : [...current, id],
         );
-        setTopicsChanged(true);
+        setPicked((current) => current ?? SAMPLE_ARXIV_ID);
     };
 
-    const chooseVoice = (id: string) => {
-        setVoiceId(id);
-        playVoiceSample(id).catch((error: unknown) => {
-            toast.show(
-                isServiceError(error) ? error.message : "The sample couldn't be played just now.",
-            );
-        });
-    };
+    const phrase = fieldsPhrase(fields);
+    const fieldsLabel =
+        replay && index === steps.length - 1
+            ? "Done"
+            : fields.length === 0
+              ? "Continue"
+              : `Continue with ${fields.length} ${fields.length === 1 ? "field" : "fields"}`;
 
     return (
         <View
@@ -103,144 +180,155 @@ export function Onboarding({
             ]}
         >
             <View style={styles.topbar}>
-                {step > 0 ? (
-                    <IconButton icon="chevL" label="Back" onPress={() => setStep(step - 1)} />
+                {index > 0 ? (
+                    <IconButton
+                        icon="chevL"
+                        label="Back"
+                        color={palette.accent}
+                        onPress={() => setIndex(index - 1)}
+                    />
                 ) : (
                     <View style={styles.spacer} />
                 )}
-                <View style={styles.flex} />
-                <Pressable accessibilityRole="button" hitSlop={8} onPress={finish}>
+                <SmallCaps
+                    size={13}
+                    color={palette.ink3}
+                    style={styles.count}
+                    maxFontSizeMultiplier={1.3}
+                >
+                    {`step ${index + 1} of ${steps.length}`}
+                </SmallCaps>
+                <Pressable accessibilityRole="button" hitSlop={8} onPress={skip}>
                     <Text style={[styles.skip, { color: palette.accent }]}>Skip</Text>
                 </Pressable>
             </View>
             <View
-                style={styles.dots}
+                style={styles.progress}
                 accessible
-                accessibilityLabel={`Step ${step + 1} of ${STEPS}`}
+                accessibilityLabel={`Step ${index + 1} of ${steps.length}`}
             >
-                {Array.from({ length: STEPS }, (_, i) => (
+                {steps.map((name, i) => (
                     <View
-                        key={i}
+                        key={name}
                         style={[
-                            styles.dot,
-                            { backgroundColor: i <= step ? palette.accent : palette.line },
+                            styles.bar,
+                            { backgroundColor: i <= index ? palette.accent : palette.line },
                         ]}
                     />
                 ))}
             </View>
 
-            <ScrollView style={styles.flex} contentContainerStyle={styles.body}>
-                {step === 0 ? (
+            <ScrollView
+                style={styles.flex}
+                contentContainerStyle={styles.body}
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets
+            >
+                {step === "hear" ? (
                     <>
-                        <Heading>Listen to the papers you need to read</Heading>
+                        <Heading>Hear how a paper sounds</Heading>
                         <Lead>
-                            Add a paper by its arXiv link, or paste its text. A natural voice reads
-                            it while the sentence it&apos;s on stays marked in the text.
+                            The opening of{" "}
+                            <Text style={SERIF_ITALIC}>Attention Is All You Need</Text>. Press play,
+                            then try another voice or speed.
                         </Lead>
-                        <View
-                            style={[
-                                styles.sample,
-                                { borderTopColor: palette.line, borderBottomColor: palette.line },
-                            ]}
-                        >
-                            <ReadingSample
-                                settings={{ ...settings, highlight: "word" }}
-                                size={17}
-                            />
-                        </View>
-                        <Text style={[styles.lead, styles.note, { color: palette.ink3 }]}>
-                            The citation is skipped. Equations are read in words.
-                        </Text>
+                        <HearAPage choice={choice} onChange={setChoice} plan={plan} />
                     </>
                 ) : null}
 
-                {step === 1 ? (
+                {step === "fields" ? (
                     <>
-                        <Heading>What will you listen to?</Heading>
+                        <Heading>Which fields do you read?</Heading>
                         <Lead>
-                            This sets what&apos;s skipped by default. Choose as many as you like.
+                            {replay
+                                ? "Discover shows new papers from these. Choose any number."
+                                : "Discover shows new papers from these, and the next step offers a first paper from them. Choose any number."}
                         </Lead>
-                        <View style={styles.pick}>
-                            {TOPICS.map((topic) => {
-                                const on = topics.includes(topic.id);
-                                return (
-                                    <Chip
-                                        key={topic.id}
-                                        label={topic.label}
-                                        size="large"
-                                        selected={on}
-                                        {...(on ? { icon: "check" as const } : {})}
-                                        onPress={() => toggleTopic(topic.id)}
-                                    />
-                                );
-                            })}
-                        </View>
+                        <FieldGrid chosen={fields} onToggle={toggleField} />
                     </>
                 ) : null}
 
-                {step === 2 ? (
+                {step === "pick" ? (
                     <>
-                        <Heading>Choose a voice</Heading>
+                        <Heading>Pick your first paper</Heading>
                         <Lead>
-                            Tap a voice to hear a sample. You can change it any time from the
-                            player.
+                            {phrase === ""
+                                ? "Well-known papers to start with. It goes into your library and starts playing."
+                                : `From ${phrase}. It goes into your library and starts playing.`}
                         </Lead>
-                        <Group style={styles.rows}>
-                            {voices.slice(0, ONBOARDING_VOICES).map((voice, i) => (
-                                <OptionRow
-                                    key={voice.id}
-                                    first={i === 0}
-                                    title={voice.name}
-                                    note={voice.accent}
-                                    leading={<Initial name={voice.name} />}
-                                    trailing={<Radio on={voiceId === voice.id} />}
-                                    onPress={() => chooseVoice(voice.id)}
-                                />
-                            ))}
-                        </Group>
-                    </>
-                ) : null}
-
-                {step === 3 ? (
-                    <>
-                        <Heading>What should be skipped?</Heading>
-                        <Lead>
-                            Most people skip these in papers. The text stays on screen either way.
-                        </Lead>
-                        <Group style={styles.rows}>
-                            {SKIP_ROWS.map((row, i) => (
-                                <OptionRow
-                                    key={row.key}
-                                    first={i === 0}
-                                    title={row.title}
-                                    note={row.note}
-                                    trailing={<Toggle on={skip[row.key]} />}
-                                    onPress={() =>
-                                        setSkip((current) => ({
-                                            ...current,
-                                            [row.key]: !current[row.key],
-                                        }))
-                                    }
-                                />
-                            ))}
-                        </Group>
+                        <FirstPaperList
+                            papers={papers}
+                            picked={picked}
+                            onPick={(arxivId) => {
+                                setPicked(arxivId);
+                                setError(null);
+                                setAdding(null);
+                            }}
+                            link={link}
+                            onLink={(text) => {
+                                setLink(text);
+                                setError(null);
+                                setAdding(null);
+                                setPicked(text.trim() === "" ? SAMPLE_ARXIV_ID : null);
+                            }}
+                            onSubmit={() => {
+                                startListening().catch(() => undefined);
+                            }}
+                            sampleId={SAMPLE_ARXIV_ID}
+                        />
+                        {shown !== null ? (
+                            <Text
+                                accessibilityRole="alert"
+                                style={[
+                                    styles.error,
+                                    { color: palette.ink, borderLeftColor: palette.accent },
+                                ]}
+                            >
+                                {shown}
+                            </Text>
+                        ) : null}
                     </>
                 ) : null}
             </ScrollView>
 
             <View style={[styles.foot, { paddingBottom: insets.bottom + 6 }]}>
-                <Button label="Continue" onPress={next} />
-                {step === 0 && !replay ? (
-                    <Button
-                        kind="ghost"
-                        label="I already have an account"
-                        onPress={() => {
-                            signOut({ discard: true }).catch(() => undefined);
-                        }}
-                    />
+                {step === "hear" ? (
+                    <>
+                        <Button label="Continue" onPress={next} />
+                        {!replay ? (
+                            <Button
+                                kind="ghost"
+                                label="I already have an account"
+                                onPress={() => {
+                                    if (playingSample()) closePlayback();
+                                    signOut({ discard: true }).catch(() => undefined);
+                                }}
+                            />
+                        ) : null}
+                    </>
+                ) : null}
+                {step === "fields" ? <Button label={fieldsLabel} onPress={next} /> : null}
+                {step === "pick" ? (
+                    <>
+                        <Button
+                            label="Start listening"
+                            busy={busy}
+                            onPress={() => {
+                                startListening().catch(() => undefined);
+                            }}
+                        />
+                        <Button
+                            kind="ghost"
+                            label="Not now"
+                            disabled={busy}
+                            onPress={() => {
+                                save();
+                                toPlan();
+                            }}
+                        />
+                    </>
                 ) : null}
             </View>
-            <Toast state={toast} bottom={insets.bottom + 120} />
         </View>
     );
 }
@@ -254,7 +342,7 @@ function Heading({ children }: { children: string }) {
     );
 }
 
-function Lead({ children }: { children: string }) {
+function Lead({ children }: { children: ReactNode }) {
     const palette = usePalette();
     return <Text style={[styles.lead, { color: palette.ink2 }]}>{children}</Text>;
 }
@@ -267,32 +355,32 @@ const styles = StyleSheet.create({
         alignItems: "center",
         minHeight: 40,
         paddingHorizontal: 12,
-        paddingTop: 4,
+        paddingTop: 2,
     },
     spacer: { width: 40 },
+    count: { flex: 1, textAlign: "center" },
     skip: { fontFamily: FONT.sansMedium, fontSize: 13.5, paddingHorizontal: 10 },
-    dots: { flexDirection: "row", gap: 6, paddingTop: 6, paddingHorizontal: 22 },
-    dot: { flex: 1, height: 3, borderRadius: 2 },
+    progress: { flexDirection: "row", gap: 6, paddingTop: 4, paddingHorizontal: 22 },
+    bar: { flex: 1, height: 3, borderRadius: 2 },
     body: { paddingBottom: 24 },
     heading: {
         fontFamily: FONT.serifMedium,
-        fontSize: 32,
-        lineHeight: 36,
+        fontSize: 29,
+        lineHeight: 32,
         letterSpacing: -0.3,
-        marginTop: 30,
+        marginTop: 18,
         marginHorizontal: 22,
-        marginBottom: 10,
+        marginBottom: 8,
     },
-    lead: { fontFamily: FONT.sans, fontSize: 15.5, lineHeight: 23, marginHorizontal: 22 },
-    note: { fontSize: 13, lineHeight: 19, marginTop: 12 },
-    sample: {
-        marginTop: 24,
+    lead: { fontFamily: FONT.sans, fontSize: 15, lineHeight: 22, marginHorizontal: 22 },
+    error: {
+        fontFamily: FONT.sans,
+        fontSize: 13.5,
+        lineHeight: 19,
+        marginTop: 12,
         marginHorizontal: 22,
-        paddingVertical: 12,
-        borderTopWidth: 1,
-        borderBottomWidth: 1,
+        paddingLeft: 10,
+        borderLeftWidth: 2,
     },
-    pick: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 24, marginHorizontal: 22 },
-    rows: { marginTop: 20 },
-    foot: { paddingTop: 12, paddingHorizontal: 22, gap: 4 },
+    foot: { paddingTop: 10, paddingHorizontal: 22, gap: 2 },
 });

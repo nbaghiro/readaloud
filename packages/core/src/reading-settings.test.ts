@@ -10,4 +10,11 @@ describe("reading settings", () => {
         expect(settings.skip.footnotes).toBe(true);
         expect(settings.onboarded).toBe(false);
     });
+
+    it("drops the old topics and starts fields empty", () => {
+        const settings = withDefaults({ topics: ["papers"], skip: { citations: false } } as never);
+        expect(settings).not.toHaveProperty("topics");
+        expect(settings.fields).toEqual([]);
+        expect(settings.skip.citations).toBe(false);
+    });
 });

@@ -1,12 +1,15 @@
 import {
+    canUseVoice,
     effectiveState,
     FREE_DOCUMENT_LIMIT,
+    FREE_VOICES,
     TRIAL_DAYS,
     trialTimeline,
 } from "@readaloud/core/plan";
-import type { Entitlement, Offer } from "@readaloud/core/purchases";
+import { numberWord } from "@readaloud/core/number-words";
+import type { Entitlement, Offer, PlanState } from "@readaloud/core/purchases";
 import { isServiceError } from "@readaloud/core/service-error";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -15,10 +18,12 @@ import { backend } from "./backend.ts";
 import { BRAND } from "./brand.ts";
 import { Button, IconButton } from "./button.tsx";
 import { FONT } from "./fonts.ts";
-import { planLine, restorePurchases, useEntitlement } from "./plan-status.ts";
+import { Icon } from "./icons.tsx";
+import { planLine, planState, restorePurchases, useEntitlement } from "./plan-status.ts";
 import { Radio } from "./radio.tsx";
 import { updateSettings, readSettings } from "./settings.ts";
 import { scheduleTrialReminder } from "./trial-reminder.ts";
+import { SmallCaps } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -53,11 +58,29 @@ function modeFor(entitlement: Entitlement | null, offer: Offer | undefined, now:
 }
 
 /**
+ * Ends onboarding: marks it done and, for anyone who carries on without a plan, moves a voice
+ * that comes with the plan back to Theo. With a first paper, opens the reader playing it.
+ */
+function finishOnboarding(state: PlanState, paper: string | undefined): void {
+    const settings = readSettings();
+    updateSettings({
+        onboarded: true,
+        ...(canUseVoice(state, settings.voiceId) ? {} : { voiceId: FREE_VOICES[0] ?? "theo" }),
+    });
+    router.replace("/");
+    if (paper !== undefined && paper !== "") {
+        router.push({ pathname: "/reader/[id]", params: { id: paper, play: "1" } });
+    }
+}
+
+/**
  * The plans, from the end of onboarding and from Settings. A first visit offers the 7 day trial
  * with its dated timeline; after a trial it offers the plans; with a plan it says what's active.
- * Closing it either way finishes onboarding.
+ * Closing it either way finishes onboarding. From onboarding with a first paper, it names the
+ * paper and opens it playing on either button.
  */
 export function Paywall() {
+    const { paper, title: paperTitle } = useLocalSearchParams<{ paper?: string; title?: string }>();
     const palette = usePalette();
     const insets = useSafeAreaInsets();
     const { fontScale } = useWindowDimensions();
@@ -86,10 +109,9 @@ export function Paywall() {
         };
     }, []);
 
-    const close = () => {
+    const close = (state: PlanState = planState(entitlement)) => {
         if (!readSettings().onboarded) {
-            updateSettings({ onboarded: true });
-            router.replace("/");
+            finishOnboarding(state, paper);
             return;
         }
         if (router.canGoBack()) router.back();
@@ -107,7 +129,7 @@ export function Paywall() {
             if (state === "trial" && next.trialStartedAt !== null) {
                 await scheduleTrialReminder(next.trialStartedAt).catch(() => undefined);
             }
-            if (state === "trial" || state === "active") close();
+            if (state === "trial" || state === "active") close(state);
         } catch (caught) {
             setError(message(caught));
         } finally {
@@ -161,12 +183,15 @@ export function Paywall() {
         renewal: { title: "Plan starts", note: "Unless you cancel before then." },
     } as const;
 
+    const firstPaper =
+        paper !== undefined && paper !== "" && mode !== "subscribed" && !readSettings().onboarded;
+
     // At accessibility text sizes the buttons and links scroll with the page instead of covering it.
     const inlineFoot = fontScale > 1.5;
     const foot = (
         <View style={[styles.foot, { paddingBottom: inlineFoot ? 16 : insets.bottom + 6 }]}>
             {mode === "subscribed" ? (
-                <Button label="Done" onPress={close} />
+                <Button label="Done" onPress={() => close()} />
             ) : (
                 <>
                     <Button
@@ -190,8 +215,13 @@ export function Paywall() {
                                 ? `Continue with ${FREE_DOCUMENT_LIMIT} free documents`
                                 : "Not now"
                         }
-                        onPress={close}
+                        onPress={() => close()}
                     />
+                    {firstPaper ? (
+                        <Text style={[styles.fine, { color: palette.ink3 }]}>
+                            {`Either way, it starts playing next. It's the first of the ${numberWord(FREE_DOCUMENT_LIMIT)} free papers.`}
+                        </Text>
+                    ) : null}
                 </>
             )}
             <View style={styles.links}>
@@ -212,9 +242,27 @@ export function Paywall() {
     return (
         <View style={[styles.page, { backgroundColor: palette.bg }]}>
             <View style={styles.topbar}>
-                <IconButton icon="x" label="Close" onPress={close} />
+                <IconButton icon="x" label="Close" onPress={() => close()} />
             </View>
             <ScrollView contentContainerStyle={styles.body}>
+                {firstPaper ? (
+                    <View style={[styles.ready, { borderBottomColor: palette.line }]}>
+                        <View style={[styles.readyCheck, { backgroundColor: palette.wash }]}>
+                            <Icon name="check" color={palette.accent} size={15} />
+                        </View>
+                        <View style={styles.readyText}>
+                            <SmallCaps size={12.5} color={palette.accent}>
+                                added to your library
+                            </SmallCaps>
+                            <Text
+                                numberOfLines={2}
+                                style={[styles.readyTitle, { color: palette.ink }]}
+                            >
+                                {paperTitle ?? ""}
+                            </Text>
+                        </View>
+                    </View>
+                ) : null}
                 <Text
                     accessibilityRole="header"
                     maxFontSizeMultiplier={2}
@@ -435,6 +483,31 @@ const styles = StyleSheet.create({
         borderLeftWidth: 2,
     },
     foot: { paddingTop: 12, paddingHorizontal: 22, gap: 4 },
+    ready: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+        marginHorizontal: 22,
+        marginBottom: 14,
+        paddingBottom: 12,
+        borderBottomWidth: 1,
+    },
+    readyCheck: {
+        width: 26,
+        height: 26,
+        borderRadius: 999,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    readyText: { flex: 1, minWidth: 0 },
+    readyTitle: { fontFamily: FONT.serifMedium, fontSize: 16, lineHeight: 19 },
+    fine: {
+        fontFamily: FONT.sans,
+        fontSize: 12.5,
+        lineHeight: 18,
+        textAlign: "center",
+        marginBottom: 4,
+    },
     links: {
         flexDirection: "row",
         flexWrap: "wrap",

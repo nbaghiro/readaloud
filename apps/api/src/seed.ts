@@ -123,7 +123,7 @@ export function plannedLibrary(
         voiceId: account.settings.voiceId,
         speed: account.settings.speed,
         theme: account.settings.theme,
-        topics: onboarded ? ["papers"] : [],
+        fields: account.settings.fields,
         onboarded,
     });
     const out: SyncRecord[] = [record("settings", "settings", settings, now)];

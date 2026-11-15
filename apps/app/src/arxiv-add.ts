@@ -12,6 +12,16 @@ export type AddState = "added" | "adding" | "add";
 const FAILED = "arXiv didn't answer. Try again in a minute.";
 
 /**
+ * Starts adding an arXiv paper by id or link and follows the job, which syncs the library when
+ * it's done. Rejects with a `ServiceError` (`plan_limit` when the plan's limit is reached).
+ */
+export async function addArxivPaper(ref: string): Promise<IngestJob> {
+    const job = await backend.ingest.start({ kind: "arxiv", ref });
+    trackJob(job);
+    return job;
+}
+
+/**
  * Adding an arXiv paper in place, from a row's add button, without opening Processing: the button
  * turns into a spinner while the paper is fetched and parsed, and the toast says when it's in the
  * library or why it couldn't be added. A paper already in the library opens instead.
@@ -69,9 +79,8 @@ export function useArxivAdd(toast: ToastState): {
         }
         setStarting((current) => new Set(current).add(arxivId));
         try {
-            const job = await backend.ingest.start({ kind: "arxiv", ref: arxivId });
+            const job = await addArxivPaper(arxivId);
             watched.current.set(job.id, arxivId);
-            trackJob(job);
         } catch (error) {
             if (isServiceError(error, "plan_limit")) router.push("/paywall");
             else toast.show(isServiceError(error) ? error.message : FAILED);

@@ -650,8 +650,8 @@ type Row =
     | { kind: "footnotes"; key: string }
     | { kind: "references"; key: string };
 
-function buildRows(doc: Document, selection: SectionSelection): Row[] {
-    const rows: Row[] = [{ kind: "title", key: "title" }];
+function buildRows(doc: Document, selection: SectionSelection, titled: boolean): Row[] {
+    const rows: Row[] = titled ? [{ kind: "title", key: "title" }] : [];
     for (const section of doc.sections) {
         const on = isSectionOn(selection, section.id);
         rows.push({ kind: "section", key: `sec:${section.id}`, section, on });
@@ -697,6 +697,7 @@ export function ReaderPage({
     onSentence,
     onHold,
     onInclude,
+    titled = true,
 }: {
     doc: Document;
     kicker: string;
@@ -711,13 +712,15 @@ export function ReaderPage({
     onSentence: (sentenceId: string) => void;
     onHold: (sentenceId: string) => void;
     onInclude: (sectionId: string) => void;
+    /** False for a page without the title block, such as onboarding's sample. */
+    titled?: boolean;
 }) {
     const palette = usePalette();
     const reduceMotion = useReduceMotion();
     const { height: screenHeight } = useWindowDimensions();
     const style = useMemo(() => readingStyle(settings, palette), [settings, palette]);
     const skips = settings.skip;
-    const rows = useMemo(() => buildRows(doc, selection), [doc, selection]);
+    const rows = useMemo(() => buildRows(doc, selection, titled), [doc, selection, titled]);
 
     const handlers = useRef({ onSentence, onHold });
     useEffect(() => {

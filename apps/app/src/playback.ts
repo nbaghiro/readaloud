@@ -47,6 +47,9 @@ import { readSettings, updateSettings } from "./settings.ts";
  * current sentence, and the next parts are rendered and appended while it plays. When the part
  * holding the start isn't rendered yet, a few sentences from the start are rendered first so the
  * voice starts at once, and the rest of the part follows them.
+ *
+ * Onboarding plays its sample page as a sample session: the voice, speed and citation skipping
+ * come from the session instead of the account's settings, and nothing is saved to progress.
  */
 
 export type PlaybackStatus = "idle" | "preparing" | "playing" | "paused" | "ended";
@@ -87,6 +90,17 @@ const SAVE_EVERY_MS = 2000;
 
 let state: PlaybackState = IDLE;
 const listeners = new Set<() => void>();
+
+export type SampleSettings = Pick<ReadingSettings, "voiceId" | "speed" | "skip">;
+
+/** The sample session's own settings, while one is open. */
+let sample: SampleSettings | null = null;
+
+/** The settings playback follows: the account's, or a sample session's over them. */
+function activeSettings(): ReadingSettings {
+    const settings = readSettings();
+    return sample === null ? settings : { ...settings, ...sample };
+}
 
 function set(patch: Partial<PlaybackState>): void {
     state = { ...state, ...patch };
@@ -448,7 +462,7 @@ async function load(at: SentenceRef | null, autoplay: boolean): Promise<void> {
     const doc = state.document;
     if (doc === null) return;
     const mine = ++generation;
-    const settings = readSettings();
+    const settings = activeSettings();
     applied = settings;
     adopted.set(settings.voiceId, measuredRate(settings.voiceId));
     autoplayPending = autoplay;
@@ -594,7 +608,7 @@ async function fillOnce(mine: number): Promise<void> {
         if (queue !== q || mine !== generation) return;
         const queued = toQueued(part, audio, after(q.parts, last.next.part, to));
         q.items.push(queued);
-        await Narrate.append([queueItem(queued, q, readSettings().skip)]);
+        await Narrate.append([queueItem(queued, q, activeSettings().skip)]);
         if (queue !== q || mine !== generation || !waiting) continue;
         if (!autoplayPending) {
             // Paused while it waited: the next part is ready, and stays paused.
@@ -637,12 +651,12 @@ let listeningSince: number | null = null;
 
 function saveNow(extra: { finished?: boolean } = {}): void {
     const doc = state.document;
-    if (doc === null || state.documentId === null) return;
+    if (doc === null || state.documentId === null || sample !== null) return;
     const now = Date.now();
     const listenedMs = listeningSince === null ? 0 : now - listeningSince;
     listeningSince = state.status === "playing" ? now : null;
     lastSave = now;
-    const line = playbackTimeline(doc, state.selection, readSettings().skip);
+    const line = playbackTimeline(doc, state.selection, activeSettings().skip);
     try {
         saveProgress(state.documentId, {
             at: state.at,
@@ -670,7 +684,7 @@ let applied: ReadingSettings | null = null;
 function applySettings(): void {
     let next: ReadingSettings;
     try {
-        next = readSettings();
+        next = activeSettings();
     } catch {
         return;
     }
@@ -771,6 +785,10 @@ function start(): void {
             return;
         }
         if (event.command !== "rate" || event.value === undefined) return;
+        if (sample !== null) {
+            setSampleSettings({ speed: event.value });
+            return;
+        }
         try {
             // The module has changed the rate; keep the setting, and so the sheet, in step.
             updateSettings({ speed: event.value });
@@ -783,7 +801,7 @@ function start(): void {
         if (next !== "active") saveNow();
     });
     try {
-        applied = readSettings();
+        applied = activeSettings();
     } catch {
         applied = null;
     }
@@ -815,21 +833,28 @@ function resolved(
 
 /**
  * Makes `doc` the paper being read, at its saved place, unless another paper is playing and
- * `force` isn't set. Returns whether it's now the current paper.
+ * `force` isn't set. Returns whether it's now the current paper. With `sample`, it's a sample
+ * session that plays with those settings and saves nothing.
  */
 export function openDocument(
     doc: Document,
     item: PlaybackState["item"],
-    options: { force?: boolean; at?: SentenceRef } = {},
+    options: { force?: boolean; at?: SentenceRef; sample?: SampleSettings } = {},
 ): boolean {
     start();
+    const isSample = options.sample !== undefined;
     // The same paper may come back as a new object once it has left the memory cache.
-    if (state.documentId === doc.id && state.document?.modelVersion === doc.modelVersion) {
+    if (
+        state.documentId === doc.id &&
+        state.document?.modelVersion === doc.modelVersion &&
+        (sample !== null) === isSample
+    ) {
         if (options.at !== undefined) jumpTo(options.at);
         return true;
     }
     if (state.documentId !== null && state.status === "playing" && !options.force) return false;
     if (state.documentId !== null && state.documentId !== doc.id) saveNow();
+    sample = options.sample ?? null;
     listeningSince = null;
     generation += 1;
     queue = null;
@@ -837,7 +862,7 @@ export function openDocument(
     Narrate.stop().catch(() => undefined);
     const progress = progressFor(doc.id);
     const selection = progress?.sections ?? {};
-    const skips = readSettings().skip;
+    const skips = activeSettings().skip;
     const index = indexOf(doc);
     const saved = progress?.at ?? null;
     const at =
@@ -847,6 +872,7 @@ export function openDocument(
             : firstRef(doc, selection, skips));
     state = { ...IDLE, documentId: doc.id, document: doc, item, selection, at };
     set({});
+    if (isSample) return true;
     try {
         saveProgress(doc.id, { opened: true, finished: false, ...(at !== null ? { at } : {}) });
     } catch {
@@ -875,7 +901,7 @@ export function play(): void {
     }
     if (state.status === "ended") {
         const doc = state.document;
-        const at = doc === null ? null : firstRef(doc, state.selection, readSettings().skip);
+        const at = doc === null ? null : firstRef(doc, state.selection, activeSettings().skip);
         set({ at });
         load(at, true).catch(() => undefined);
         return;
@@ -915,7 +941,8 @@ export function jumpTo(ref: SentenceRef): void {
     const queued = queuedHolding(ref.sentenceId);
     const target = queued?.part.utterances.some(
         (utterance) =>
-            utterance.id === ref.sentenceId && !isSkipped(utterance.sentence, readSettings().skip),
+            utterance.id === ref.sentenceId &&
+            !isSkipped(utterance.sentence, activeSettings().skip),
     );
     if (queued !== null && target) {
         Narrate.seek({ key: queued.key, utteranceId: ref.sentenceId })
@@ -929,7 +956,7 @@ export function jumpTo(ref: SentenceRef): void {
 function order(): SentenceRef[] {
     const doc = state.document;
     if (doc === null) return [];
-    return playbackTimeline(doc, state.selection, readSettings().skip).entries;
+    return playbackTimeline(doc, state.selection, activeSettings().skip).entries;
 }
 
 /** How long the current sentence has been playing, in the listener's time. */
@@ -976,7 +1003,7 @@ export function setSelection(selection: SectionSelection): void {
     const doc = state.document;
     if (doc === null) return;
     const wasPlaying = playingOrAboutTo();
-    const at = resolved(doc, selection, readSettings().skip, state.at);
+    const at = resolved(doc, selection, activeSettings().skip, state.at);
     const moved = at?.sentenceId !== state.at?.sentenceId;
     set({ selection, at, ...(moved ? { word: null, into: 0 } : {}) });
     saveNow();
@@ -986,8 +1013,21 @@ export function setSelection(selection: SectionSelection): void {
     }
 }
 
-/** Stops and forgets the current paper, for signing out. */
+/** Changes a sample session's voice, speed or skipping, as a settings change would. */
+export function setSampleSettings(patch: Partial<SampleSettings>): void {
+    if (sample === null) return;
+    sample = { ...sample, ...patch };
+    applySettings();
+}
+
+/** Whether a sample session is open. */
+export function playingSample(): boolean {
+    return sample !== null;
+}
+
+/** Stops and forgets the current paper, for signing out and when a sample session ends. */
 export function closePlayback(): void {
+    sample = null;
     generation += 1;
     queue = null;
     waiting = false;

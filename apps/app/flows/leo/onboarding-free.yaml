@@ -1,0 +1,57 @@
+appId: app.readaloud
+name: Onboarding without a paper or a plan keeps Theo for a plan voice, and the replay sets fields for Discover
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      EMAIL: leo.martin@example.org
+      WAIT: "Hear how a paper sounds"
+# "I already have an account" goes back to sign-in.
+- tapOn: "I already have an account"
+- runFlow:
+    file: ../_sign-in.yaml
+    env:
+      EMAIL: leo.martin@example.org
+      WAIT: "Hear how a paper sounds"
+# Priya comes with the plan: she can be chosen here, and plays.
+- tapOn: "Priya, .*comes with the plan"
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Heard: .*"
+    timeout: 30000
+- tapOn: "Continue"
+- assertVisible: "Which fields do you read?"
+- tapOn: "Continue"
+- assertVisible: "Pick your first paper"
+- assertVisible: "Well-known papers to start with.*"
+- tapOn: "Not now"
+- extendedWaitUntil:
+    visible: "Try everything free for 7.days"
+    timeout: 10000
+- assertNotVisible: "added to your library"
+- tapOn: "Continue with 3 free documents"
+- extendedWaitUntil:
+    visible: "Papers you add will appear here."
+    timeout: 10000
+- runFlow: ../_allow.yaml
+# Without a plan, the voice goes back to Theo.
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Voice.*Theo.*"
+# The introduction again: two steps, saved on the second.
+- scrollUntilVisible:
+    element: "Replay the introduction.*"
+    centerElement: true
+- tapOn: "Replay the introduction.*"
+- assertVisible: "Hear how a paper sounds"
+- assertVisible: "Step 1 of 2"
+- assertNotVisible: "I already have an account"
+- tapOn: "Continue"
+- assertVisible: "Discover shows new papers from these. Choose any number."
+- tapOn: "Quantum, quant-ph"
+- tapOn: "Done"
+- assertNotVisible: "Which fields do you read?"
+# Discover follows the field while the library is empty.
+- tapOn: "Discover"
+- assertVisible: "quant-ph"
+- assertVisible: "New in quant-ph this week"

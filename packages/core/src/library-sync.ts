@@ -79,7 +79,8 @@ export type ReadingSettings = {
     skip: SkipSettings;
     speed: number;
     voiceId: string;
-    topics: string[];
+    /** Field ids from `fields.ts`, chosen in onboarding, for Discover. */
+    fields: string[];
     onboarded: boolean;
 };
 

@@ -22,21 +22,3 @@ export function isSkipped(sentence: Pick<Sentence, "role">, skips: SkipSettings)
     const key = ROLE_SWITCH[sentence.role];
     return key === undefined ? false : skips[key];
 }
-
-/**
- * Default skips from the onboarding topics. Papers and textbooks skip everything. Articles,
- * newsletters, specs and books have few citations or references worth skipping, but captions and
- * running headers are still noise, and footnotes in books are often part of the text.
- */
-export function skipsForTopics(topics: readonly string[]): SkipSettings {
-    if (topics.length === 0 || topics.includes("papers") || topics.includes("text")) {
-        return { ...DEFAULT_SKIPS };
-    }
-    return {
-        citations: topics.includes("work"),
-        footnotes: !topics.includes("books"),
-        references: true,
-        captions: true,
-        headers: true,
-    };
-}

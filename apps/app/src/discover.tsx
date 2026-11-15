@@ -6,6 +6,7 @@ import {
     searchArxiv,
     shortReads,
 } from "@readaloud/arxiv/listing";
+import { fieldCategories } from "@readaloud/core/fields";
 import { isServiceError } from "@readaloud/core/service-error";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -19,6 +20,7 @@ import { FONT, SERIF_ITALIC } from "./fonts.ts";
 import { Icon, ICON_SIZE } from "./icons.tsx";
 import { useLibraryItems } from "./library.ts";
 import { PageThumbnail } from "./page-thumbnail.tsx";
+import { useSettings } from "./settings.ts";
 import { SectionLabel } from "./section-label.tsx";
 import { StatusBackdrop } from "./status-backdrop.tsx";
 import { Toast, useToast } from "./toast.tsx";
@@ -26,8 +28,10 @@ import { Display } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
 
 /**
- * Open-access papers from arXiv's public API, read on the phone. "For you" follows the categories
- * of papers already in the library. Adding one starts an arXiv ingest like a pasted link.
+ * Open-access papers from arXiv's public API, read on the phone. "For you" follows the fields
+ * chosen in onboarding until the library has a few papers, then the categories of those papers.
+ * The chips list the chosen fields' categories first. Adding one starts an arXiv ingest like a
+ * pasted link.
  */
 
 const FOR_YOU = "For you";
@@ -49,19 +53,23 @@ function message(error: unknown): string {
     return isServiceError(error) ? error.message : "arXiv didn't answer. Try again in a minute.";
 }
 
-/** Primary categories of the papers in the library, for "For you", from the synced items. */
-function useLibraryCategories(): string[] {
+/** The categories for "For you" from the synced items and the chosen fields, and the chips. */
+function useCategories(): { forYou: string[]; chips: string[] } {
     const items = useLibraryItems();
-    return useMemo(
-        () =>
-            forYouCategories(
+    const { fields } = useSettings();
+    return useMemo(() => {
+        const chosen = fieldCategories(fields);
+        return {
+            forYou: forYouCategories(
                 items
                     .filter((item) => item.sourceKind === "arxiv")
                     .slice(0, 8)
                     .map((item) => item.categories),
+                chosen,
             ),
-        [items],
-    );
+            chips: [...new Set([...chosen, ...CATEGORIES])],
+        };
+    }, [items, fields]);
 }
 
 // arXiv asks clients to go easy on its API, so each listing is kept for a while.
@@ -108,7 +116,7 @@ export function Discover() {
     const palette = usePalette();
     const insets = useSafeAreaInsets();
     const toast = useToast();
-    const forYou = useLibraryCategories();
+    const { forYou, chips } = useCategories();
     const [chip, setChip] = useState(FOR_YOU);
     const [attempt, setAttempt] = useState(0);
     const [allShort, setAllShort] = useState(false);
@@ -222,7 +230,7 @@ export function Discover() {
                             style={styles.chipStrip}
                             contentContainerStyle={styles.hscroll}
                         >
-                            {[FOR_YOU, ...CATEGORIES].map((name) => (
+                            {[FOR_YOU, ...chips].map((name) => (
                                 <Chip
                                     key={name}
                                     label={name}

@@ -5,7 +5,7 @@ name: An empty Folders tab offers starter folders; one tap makes each, and they 
     file: ../_as.yaml
     env:
       EMAIL: leo.martin@example.org
-      WAIT: "Listen to the papers you need to read"
+      WAIT: "Hear how a paper sounds"
 - tapOn: "Skip"
 - tapOn: "Continue with 3 free documents"
 - extendedWaitUntil:

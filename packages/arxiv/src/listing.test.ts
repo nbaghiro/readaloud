@@ -32,6 +32,9 @@ const entry = (pageCount: number | null): ArxivEntry => ({
 describe("listing", () => {
     it("builds API queries", () => {
         expect(categoryQuery(["cs.LG", "cs.CL"])).toBe("cat:cs.LG OR cat:cs.CL");
+        expect(categoryQuery(["math", "physics", "hep-th"])).toBe(
+            "cat:math.* OR cat:physics.* OR cat:hep-th",
+        );
         expect(queryUrl({ search: "cat:cs.CL", max: 10, newest: true })).toBe(
             "https://export.arxiv.org/api/query?search_query=cat%3Acs.CL&start=0&max_results=10&sortBy=submittedDate&sortOrder=descending",
         );
@@ -51,8 +54,18 @@ describe("listing", () => {
     it("picks For you categories from the library, or the defaults", () => {
         expect(forYouCategories([])).toEqual(DEFAULT_CATEGORIES);
         expect(
-            forYouCategories([["cs.CL"], ["cs.LG", "cs.CL"], ["cs.LG"], ["math.DG"]], 2),
+            forYouCategories([["cs.CL"], ["cs.LG", "cs.CL"], ["cs.LG"], ["math.DG"]], [], 2),
         ).toEqual(["cs.LG", "cs.CL"]);
+    });
+
+    it("follows the chosen fields until the library has three arXiv papers", () => {
+        const fields = ["cs.DC", "cs.OS"];
+        expect(forYouCategories([], fields)).toEqual(fields);
+        expect(forYouCategories([["cs.CL"], ["cs.LG"]], fields)).toEqual(fields);
+        expect(forYouCategories([["cs.CL"], ["cs.LG"], ["cs.CL"]], fields)).toEqual([
+            "cs.CL",
+            "cs.LG",
+        ]);
     });
 
     it("fetches and parses lists", async () => {

@@ -1,6 +1,6 @@
 import type { SkipSettings } from "@readaloud/core/library-sync";
 
-/** The five skip switches, as onboarding, Settings and "Choose what to hear" list them. */
+/** The five skip switches, as Settings and "Choose what to hear" list them. */
 export const SKIP_ROWS: readonly { key: keyof SkipSettings; title: string; note: string }[] = [
     { key: "citations", title: "Inline citations", note: "Such as [Arora & Lin, 2023] or [14]" },
     { key: "footnotes", title: "Footnotes", note: "Markers and the notes themselves" },

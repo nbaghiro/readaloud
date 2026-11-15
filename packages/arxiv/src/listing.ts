@@ -10,8 +10,14 @@ const API = "https://export.arxiv.org/api/query";
 const WORDS_PER_PAGE = 600;
 const WORDS_PER_MINUTE = 165;
 
-/** Categories for "For you" when the library is empty. */
+/** Categories for "For you" when the library is empty and no fields were chosen. */
 export const DEFAULT_CATEGORIES = ["cs.LG", "cs.CL", "stat.ML"];
+
+/** Below this many arXiv papers in the library, "For you" follows the chosen fields. */
+export const FIELDS_UNTIL_PAPERS = 3;
+
+/** arXiv archives that are only searchable through their categories ("math" is "math.*"). */
+const ARCHIVES = new Set(["math", "physics", "cs", "q-bio", "q-fin", "stat", "econ", "eess"]);
 
 export function queryUrl(params: {
     search: string;
@@ -28,9 +34,9 @@ export function queryUrl(params: {
     return `${API}?${parts.join("&")}`;
 }
 
-/** "cat:cs.LG OR cat:cs.CL". */
+/** "cat:cs.LG OR cat:cs.CL", with a whole archive as "cat:math.*". */
 export function categoryQuery(categories: readonly string[]): string {
-    return categories.map((c) => `cat:${c}`).join(" OR ");
+    return categories.map((c) => (ARCHIVES.has(c) ? `cat:${c}.*` : `cat:${c}`)).join(" OR ");
 }
 
 /** About how long a paper takes to hear, from its page count. */
@@ -43,8 +49,19 @@ export function shortReads(entries: readonly ArxivEntry[], maxPages = 6): ArxivE
     return entries.filter((e) => e.pageCount !== null && e.pageCount <= maxPages);
 }
 
-/** The categories of papers already in the library, most common first, or the defaults. */
-export function forYouCategories(libraryCategories: readonly string[][], limit = 3): string[] {
+/**
+ * The categories "For you" lists: those of the chosen fields while the library holds fewer than
+ * `FIELDS_UNTIL_PAPERS` arXiv papers, then the library's own, most common first. With neither,
+ * the defaults.
+ */
+export function forYouCategories(
+    libraryCategories: readonly string[][],
+    fieldCategories: readonly string[] = [],
+    limit = 3,
+): string[] {
+    if (fieldCategories.length > 0 && libraryCategories.length < FIELDS_UNTIL_PAPERS) {
+        return [...fieldCategories];
+    }
     const counts = new Map<string, number>();
     for (const categories of libraryCategories) {
         const primary = categories[0];

@@ -16,6 +16,8 @@
         "./sentences": "./src/sentences.ts",
         "./tex-speech": "./src/tex-speech.ts",
         "./skip": "./src/skip.ts",
+        "./fields": "./src/fields.ts",
+        "./first-papers": "./src/first-papers.ts",
         "./sections": "./src/sections.ts",
         "./reading-order": "./src/reading-order.ts",
         "./progress": "./src/progress.ts",

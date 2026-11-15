@@ -1,39 +1,81 @@
 appId: app.readaloud
-name: A new reader goes through onboarding and the free path to an empty Home
+name: A new reader hears a page, sets voice, speed and citations, picks fields and a first paper, and lands in the reader playing it
 ---
 - runFlow:
     file: ../_as.yaml
     env:
       EMAIL: leo.martin@example.org
-      WAIT: "Listen to the papers you need to read"
-- assertVisible: "Step 1 of 4"
-- takeScreenshot: new-onboarding-1
+      WAIT: "Hear how a paper sounds"
+- assertVisible: "Step 1 of 3"
+- assertVisible: "Heard. Press play to hear this page."
+# The sample is bundled, so it plays without fetching anything.
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Heard: Recurrent neural networks.*"
+    timeout: 30000
+- assertVisible: "Pause"
+# Citations are skipped by default, so the voice doesn't say them.
+- assertNotVisible: "Heard: .*reference 13.*"
+- takeScreenshot: new-onboarding-1-playing
+# Reading citations renders the sentence again with them spoken.
+- tapOn: "Skip citations"
+- extendedWaitUntil:
+    visible: "Heard: .*references? \\d+.*"
+    timeout: 30000
+- takeScreenshot: new-onboarding-1-citations
+- tapOn: "Skip citations"
+# Voices beyond the free two play here and say they come with the plan.
+- assertVisible: "Priya, .*comes with the plan"
+- assertVisible: "Maren, .*English"
+- tapOn: "Maren, .*English"
+- tapOn: "1.5×"
+- assertVisible: "This page takes .* at 1.5×"
+- assertVisible: "Pause"
 - tapOn: "Continue"
-- assertVisible: "What will you listen to?"
-- tapOn: "Research papers"
-- tapOn: "Technical articles"
-- takeScreenshot: new-onboarding-2
-- tapOn: "Continue"
-- assertVisible: "Choose a voice"
-- tapOn: "Maren.*"
-- takeScreenshot: new-onboarding-3
-- tapOn: "Continue"
-- assertVisible: "What should be skipped?"
-- assertVisible: "Inline citations.*"
-- takeScreenshot: new-onboarding-4
-- tapOn: "Continue"
+
+- assertVisible: "Which fields do you read?"
+- assertVisible: "Step 2 of 3"
+- tapOn: "Machine learning, cs.LG, stat.ML"
+- tapOn: "Systems, cs.DC, cs.OS"
+- takeScreenshot: new-onboarding-2-fields
+- tapOn: "Continue with 2 fields"
+
+- assertVisible: "Pick your first paper"
+- assertVisible: "From machine learning and systems.*"
+- assertVisible: "Attention Is All You Need.*Carries on from the page you heard.*"
+- assertVisible: "FlashAttention.*"
+- tapOn: "Adam: A Method for Stochastic Optimization.*"
+- takeScreenshot: new-onboarding-3-pick
+# A link that isn't an arXiv one is caught before anything is added.
+- tapOn: "arXiv link or id"
+- inputText: "not a paper"
+- pressKey: Enter
+- assertVisible: "That doesn't look like an arXiv link or ID."
+- tapOn: "arXiv link or id"
+- eraseText: 20
+- inputText: "https://arxiv.org/abs/1706.03762"
+- pressKey: Enter
+# Fetched from arXiv and parsed on the phone, then stored by the API, before the plan shows.
 - extendedWaitUntil:
     visible: "Try everything free for 7.days"
-    timeout: 10000
-- assertVisible: "Start free trial"
-- takeScreenshot: new-paywall-free
+    timeout: 90000
+- assertVisible: "added to your library"
+- assertVisible: "Attention Is All You Need"
+- assertVisible: "Either way, it starts playing next. It's the first of the three free papers."
+- takeScreenshot: new-onboarding-plan
 - tapOn: "Continue with 3 free documents"
+# The reader opens on the paper, playing.
 - extendedWaitUntil:
-    visible: "Papers you add will appear here."
-    timeout: 10000
-- assertVisible: "readaloud"
-- takeScreenshot: new-home-empty
-# The choices were kept.
+    visible: "Pause"
+    timeout: 60000
+- assertVisible: "vaswani et al.*"
+- assertVisible: "Speed, 1.50 times"
+- takeScreenshot: new-onboarding-first-listen
+- tapOn: "Pause"
+- runFlow: ../_allow.yaml
+- tapOn: "Back"
+- assertVisible: "Attention Is All You Need.*"
+# The choices were kept: Maren is a free voice, so she stays.
 - tapOn: "Settings"
 - scrollUntilVisible:
     element: "Voice, Maren.*"

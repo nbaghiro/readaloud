@@ -5,7 +5,7 @@ name: Scanning asks for a plan on the free plan and works on a trial
     file: ../_as.yaml
     env:
       EMAIL: leo.martin@example.org
-      WAIT: "Listen to the papers you need to read"
+      WAIT: "Hear how a paper sounds"
 - tapOn: "Skip"
 - tapOn: "Continue with 3 free documents"
 - tapOn: "Scan pages, with the camera"

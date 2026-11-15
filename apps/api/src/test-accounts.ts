@@ -30,7 +30,13 @@ export type TestAccount = {
     onboarded: boolean;
     folders: string[];
     papers: TestPaper[];
-    settings: { voiceId: string; speed: number; theme: "system" | "light" | "dark" };
+    settings: {
+        voiceId: string;
+        speed: number;
+        theme: "system" | "light" | "dark";
+        /** Field ids from core's `fields.ts`, as onboarding would have set them. */
+        fields: string[];
+    };
 };
 
 export const TEST_ACCOUNTS: TestAccount[] = [
@@ -41,7 +47,12 @@ export const TEST_ACCOUNTS: TestAccount[] = [
         onboarded: true,
         planDays: 2,
         folders: ["Reading group, week 9", "Thesis: related work"],
-        settings: { voiceId: "theo", speed: 1.6, theme: "system" },
+        settings: {
+            voiceId: "theo",
+            speed: 1.6,
+            theme: "system",
+            fields: ["language", "machine-learning"],
+        },
         papers: [
             {
                 arxivId: "2312.00752",
@@ -86,7 +97,12 @@ export const TEST_ACCOUNTS: TestAccount[] = [
         plan: "active",
         onboarded: true,
         folders: ["Systems", "Inference serving"],
-        settings: { voiceId: "maren", speed: 2.2, theme: "dark" },
+        settings: {
+            voiceId: "maren",
+            speed: 2.2,
+            theme: "dark",
+            fields: ["systems", "machine-learning"],
+        },
         papers: [
             { arxivId: "2205.14135", folder: "Systems", progress: 1, addedDaysAgo: 20 },
             { arxivId: "2307.08691", folder: "Systems", progress: 0.55, addedDaysAgo: 4 },
@@ -114,7 +130,12 @@ export const TEST_ACCOUNTS: TestAccount[] = [
         onboarded: true,
         planDays: 3,
         folders: ["Convex optimisation", "Geometry"],
-        settings: { voiceId: "priya", speed: 1.2, theme: "light" },
+        settings: {
+            voiceId: "priya",
+            speed: 1.2,
+            theme: "light",
+            fields: ["mathematics", "machine-learning"],
+        },
         papers: [
             {
                 // v9 replaced the source with an included PDF, so its HTML has no text; v8 has it.
@@ -141,7 +162,7 @@ export const TEST_ACCOUNTS: TestAccount[] = [
         plan: "free",
         onboarded: false,
         folders: [],
-        settings: { voiceId: "theo", speed: 1, theme: "system" },
+        settings: { voiceId: "theo", speed: 1, theme: "system", fields: [] },
         papers: [],
     },
 ];
