@@ -1,0 +1,96 @@
+# Render blueprint. Secrets marked sync: false are entered in the dashboard.
+# Postgres is on Neon (AWS us-east-2, next to Render's Ohio region); paper bodies, covers and
+# figures are on Cloudflare R2. The steps and the IDs are in .docs/deployment.md.
+# Production is created with the Render CLI and API from this file, not as a Blueprint, so Render
+# doesn't sync it: a change here is applied with `render services update` or the API too.
+envVarGroups:
+  - name: readaloud-backend
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: NODE_ENV
+        value: production
+      # Neon's direct connection string (the host without "-pooler"), with sslmode=require.
+      - key: DATABASE_URL
+        sync: false
+      # Covers and figure URLs are made from it.
+      - key: PUBLIC_API_URL
+        value: https://api.readaloud.live
+      - key: SESSION_SECRET
+        generateValue: true
+      # https://<account id>.r2.cloudflarestorage.com
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_BUCKET
+        value: readaloud
+      - key: S3_FORCE_PATH_STYLE
+        value: "true"
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      # smtp://resend:<api key>@smtp.resend.com:587
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        value: Readaloud <hello@readaloud.live>
+      # Nothing receives mail here yet; the app says so.
+      - key: EMAIL_IN_DOMAIN
+        value: inbox.readaloud.live
+      # The store stand-in's purchase route. The API refuses to start in production if it's 1.
+      - key: DEV_ROUTES
+        value: "0"
+      # The App Review login only: one email and its six digits. Production never runs the seed.
+      - key: REVIEW_EMAILS
+        sync: false
+      - key: REVIEW_CODE
+        sync: false
+      # Optional until RevenueCat is set up. Unset, the webhook refuses every call.
+      - key: REVENUECAT_WEBHOOK_AUTH
+        sync: false
+
+services:
+  # One instance: the rate limits are in memory.
+  - type: web
+    name: readaloud-api
+    runtime: node
+    region: ohio
+    plan: starter
+    buildCommand: pnpm install --frozen-lockfile --prod=false --filter api...
+    preDeployCommand: pnpm --filter api db:migrate
+    startCommand: pnpm --filter api start
+    healthCheckPath: /health
+    domains:
+      - api.readaloud.live
+    envVars:
+      - fromGroup: readaloud-backend
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CORS_ORIGINS
+        value: https://readaloud.live,https://www.readaloud.live
+
+  - type: web
+    name: readaloud-site
+    runtime: static
+    rootDir: apps/site
+    buildCommand: >-
+      pnpm install --frozen-lockfile --prod=false --filter site... &&
+      pnpm --filter site build
+    staticPublishPath: dist
+    domains:
+      - readaloud.live
+      - www.readaloud.live
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: PUBLIC_SITE_URL
+        value: https://readaloud.live
+      - key: PUBLIC_WAITLIST_URL
+        value: https://api.readaloud.live/v1/waitlist
+      # Until a listing exists, its badges link to /get/.
+      - key: PUBLIC_APP_STORE_URL
+        sync: false
+      - key: PUBLIC_PLAY_STORE_URL
+        sync: false
