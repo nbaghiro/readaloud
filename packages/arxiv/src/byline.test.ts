@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bylineFor, shortTitleFor, surname } from "./byline.ts";
+import { bylineFor, shortBylineFor, shortTitleFor, surname } from "./byline.ts";
 
 describe("bylineFor", () => {
     const authors = (...names: string[]) => names.map((name) => ({ name }));
@@ -19,6 +19,23 @@ describe("bylineFor", () => {
     it("keeps surname particles", () => {
         expect(surname("Aaron van den Oord")).toBe("van den Oord");
         expect(surname("Martin Luther King Jr.")).toBe("King");
+    });
+});
+
+describe("shortBylineFor", () => {
+    const authors = (...names: string[]) => names.map((name) => ({ name }));
+
+    it("keeps up to three authors and shortens more to the first author et al.", () => {
+        expect(shortBylineFor(authors("Albert Gu", "Tri Dao"))).toBe("Gu and Dao");
+        expect(shortBylineFor(authors("Jonathan Ho", "Ajay Jain", "Pieter Abbeel"))).toBe(
+            "Ho, Jain and Abbeel",
+        );
+        expect(
+            shortBylineFor(
+                authors("Ashish Vaswani", "Noam Shazeer", "Niki Parmar", "Jakob Uszkoreit"),
+            ),
+        ).toBe("Vaswani et al.");
+        expect(shortBylineFor([])).toBe("");
     });
 });
 

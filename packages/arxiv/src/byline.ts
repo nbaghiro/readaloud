@@ -24,6 +24,16 @@ export function bylineFor(authors: readonly Author[]): string {
     return `${names.slice(0, 3).join(", ")} et al.`;
 }
 
+/**
+ * For a narrow line such as the reader's top bar: up to three authors as `bylineFor` writes them,
+ * and more as the first author "et al.", so the list is never cut off part-way through a name.
+ */
+export function shortBylineFor(authors: readonly Author[]): string {
+    const names = authors.map((a) => surname(a.name)).filter((n) => n !== "");
+    if (names.length <= 3) return bylineFor(authors);
+    return `${names[0]} et al.`;
+}
+
 const MAX_SHORT = 48;
 const CUT_WORDS = /\s(?:for|with|via|using|of|in|on|and|from|through|towards?)\s/i;
 

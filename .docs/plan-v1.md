@@ -70,17 +70,18 @@ PDFs and scans) is parsed into it.
 - **Blocks:** `paragraph` (sentences), `heading` (2.1 Routing), `equation` (TeX, number, one
   sentence whose `spoken` is the equation in words), `figure` (label, image, caption sentences),
   `table` (cells as spans, caption, an announcement sentence), `algorithm` (label, title, lines,
-  announcement), `code` (lines, announcement), `list` (items of sentences).
+  an optional `layout` with each line's spans and nesting depth, announcement), `code` (lines, announcement), `list` (items of sentences).
 - **Sentence:** `id`, `role` (body, heading, caption, footnote, reference, pageHeader), `spans`,
   and an optional `spoken` that replaces the spoken text derived from spans.
 - **Spans:** text, emphasis, code, link, `math` (TeX, read with `texToSpeech`), `citation` (shown
   text, reference ids and how it's read when citations aren't skipped), `footnoteMark` (never
   read).
-- **Ids:** sections `S<n>`, blocks `S<n>.B<m>`, sentences `S<n>.B<m>.<k>`; heading sentences use
-  `S<n>.H`, caption sentences `S<n>.B<m>.C<k>`, footnotes `F<n>`, references `R<n>`. They're
-  stable for one parse. Progress, notes and the narration cache point at them, so a parser change
-  that renumbers them raises `DOCUMENT_MODEL_VERSION`; a document with an older version is parsed
-  again from its source when opened, and progress maps by section and fraction.
+- **Ids:** sections `S<n>`, blocks `S<n>.B<m>` (a float's second and later captioned panels add a
+  letter, `S<n>.B<m>b`, so the blocks after them keep their numbers), sentences `S<n>.B<m>.<k>`;
+  heading sentences use `S<n>.H`, caption sentences `S<n>.B<m>.C<k>`, footnotes `F<n>`, references
+  `R<n>`. They're stable for one parse. Progress, notes and the narration cache point at them, so a
+  parser change that renumbers them raises `DOCUMENT_MODEL_VERSION`; a document with an older
+  version is parsed again from its source when opened, and progress maps by section and fraction.
 - **Shown versus spoken:** spans are what's drawn. The speech functions below derive what's read
   from the same spans, and return a map from every spoken word back to the span and word it came
   from, so the word being spoken is always the one highlighted. Equations, algorithms, code and
@@ -238,7 +239,7 @@ What the fake does with each input:
 
 Errors from `start`: `invalid` ("That doesn't look like an arXiv link, a DOI or a web address.")
 and `plan_limit` when the plan's document limit is reached (the screen opens the paywall). From a
-running arXiv job: `not_found` ("arXiv has no paper with that id."), `network` ("The paper couldn't
+running arXiv job: `not_found` ("arXiv has no paper with that ID."), `network` ("The paper couldn't
 be downloaded. Check your connection and try again.") and a parse failure ("This paper's HTML
 couldn't be read. You can try again, or paste the text instead."). The parsed document is saved
 as a server document for the account and an `item` record is added, so it reaches the library
@@ -307,7 +308,8 @@ the same `NarrationService` and `VoicesService`, and the slots would map to them
   `TRIAL`; expired means the entitlement was active before and isn't now.
 - The stub keeps its state in the account's fake server row and starts from the demo account's
   plan. Prices are the design's placeholders, `$59.99` a year (`$5.00 a month`) and `$9.99` a month,
-  with `placeholder: true`, so the paywall shows the "placeholder" tag. `buy` starts a 7 day trial
+  with `placeholder: true`, so the paywall says under the plans that the prices are examples and
+  that nothing is charged. `buy` starts a 7 day trial
   after 600 ms; `restore` returns the current state. The dev tools switch the stub between free,
   trial, active and expired.
 - Errors: `cancelled` is never thrown for a cancelled purchase (it resolves unchanged); `network`,
@@ -713,7 +715,7 @@ letters or more.
   paywall.
 - **Paywall**, as drawn: "Try everything free for 7 days", the subtitle, the dated timeline (Day 0
   today, Day 5 reminder, Day 7 plan starts, each with its date: "13 Nov"), Yearly and Monthly with
-  the stub's placeholder prices and tag, "Start free trial", "Continue with 3 free documents", and
+  the stub's example prices and a line saying so, "Start free trial", "Continue with 3 free documents", and
   "Restore purchase · Terms · Privacy" as working links (`expo-web-browser` for Terms and Privacy,
   `BRAND.termsUrl` and `BRAND.privacyUrl`).
 - **Guideline 3.1.2.** The yearly price is the largest price shown, with "$5.00 a month" smaller
@@ -1324,7 +1326,6 @@ Still open:
   measured rate (about 140 for compact Samantha), so they can differ by a minute or two. (Fixed
   in QA round 1: Home and Folders use the measured rate once a voice has rendered.)
 - No hyphenation on iOS; narrow justified lines (list items) can space out.
-- Algorithm lines scroll sideways rather than wrap, and their maths is Unicode from the fixtures.
 - Holding the same sentence twice saves two notes.
 - Word and EPUB uploads are answered on the link screen; core's `IngestInput` has only PDF files.
 - `react-native-safe-area-context` is 5.10.1 where SDK 58 expects ~5.11.1; it's pinned in the
@@ -1397,7 +1398,6 @@ Still open:
   an iPhone.
 - Which voices ship (system, licensed or cloud) is undecided; the six slots map to system voices.
 - Holding the same sentence twice saves two notes.
-- Algorithm lines scroll sideways rather than wrap.
 - Discover's "Under 15 minutes" is often empty and its rows lack minutes, since arXiv's listing
   gives no page counts for most new papers.
 - The Processing steps go by quickly for fixture and most live papers.

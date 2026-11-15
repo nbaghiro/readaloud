@@ -1,3 +1,4 @@
+import { shortBylineFor } from "@readaloud/arxiv/byline";
 import type { Document } from "@readaloud/core/document";
 import { noteQuote } from "@readaloud/core/note-quote";
 import { sentenceNumber } from "@readaloud/core/progress";
@@ -105,7 +106,12 @@ export function Reader() {
             center={
                 doc === null ? undefined : (
                     <SmallCaps size={13} color={palette.ink3} numberOfLines={1}>
-                        {[doc.byline, year(doc)].filter(Boolean).join(" · ")}
+                        {[
+                            doc.authors.length > 0 ? shortBylineFor(doc.authors) : doc.byline,
+                            year(doc),
+                        ]
+                            .filter(Boolean)
+                            .join(" · ")}
                     </SmallCaps>
                 )
             }

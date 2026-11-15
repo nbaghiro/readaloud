@@ -5,7 +5,6 @@ import { Directory, File, Paths } from "expo-file-system";
 import { Image } from "expo-image";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -162,7 +161,6 @@ export function Scan() {
 
     return (
         <View style={styles.screen}>
-            <StatusBar style="light" />
             <View style={styles.cam}>
                 <Svg style={StyleSheet.absoluteFill}>
                     <Defs>

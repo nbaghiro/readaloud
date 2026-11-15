@@ -1,20 +1,10 @@
 import type { IngestJob, IngestStep } from "@readaloud/core/ingest";
-import { useEffect, useState } from "react";
+import { jobFraction } from "@readaloud/core/job-progress";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
 import { FONT } from "./fonts.ts";
 import { EASE, useDuration, useReduceMotion } from "./motion.ts";
 import { usePalette } from "./use-palette.ts";
-
-/** A running step counts part-way, so the rule moves while a long download is under way. */
-const RUNNING_SHARE = 0.4;
-
-function shown(job: IngestJob): number {
-    if (job.state === "done") return 1;
-    const total = Math.max(1, job.steps.length);
-    const done = job.steps.filter((step) => step.state === "done").length;
-    const running = job.steps.some((step) => step.state === "running") ? RUNNING_SHARE : 0;
-    return Math.max(job.progress, (done + running) / total);
-}
 
 function seconds(ms: number): string {
     return `${(ms / 1000).toFixed(1)}s`;
@@ -24,16 +14,18 @@ function seconds(ms: number): string {
 export function JobSteps({ job }: { job: IngestJob }) {
     const palette = usePalette();
     const duration = useDuration(400);
-    const [width] = useState(() => new Animated.Value(0));
-    const target = shown(job);
-    useEffect(() => {
-        Animated.timing(width, {
+    const target = jobFraction(job);
+    // Started in the same commit as the ticks and run on the native driver, so the rule keeps up
+    // while JavaScript is busy parsing the paper.
+    const [scale] = useState(() => new Animated.Value(target));
+    useLayoutEffect(() => {
+        Animated.timing(scale, {
             toValue: target,
             duration,
             easing: EASE,
-            useNativeDriver: false,
+            useNativeDriver: true,
         }).start();
-    }, [target, duration, width]);
+    }, [target, duration, scale]);
 
     return (
         <>
@@ -47,10 +39,7 @@ export function JobSteps({ job }: { job: IngestJob }) {
                         styles.fill,
                         {
                             backgroundColor: palette.accent,
-                            width: width.interpolate({
-                                inputRange: [0, 1],
-                                outputRange: ["0%", "100%"],
-                            }),
+                            transform: [{ scaleX: scale }],
                         },
                     ]}
                 />
@@ -112,7 +101,7 @@ function StepRow({ step, first }: { step: IngestStep; first: boolean }) {
 
 const styles = StyleSheet.create({
     track: { marginTop: 22, marginHorizontal: 22, height: 3, borderRadius: 2, overflow: "hidden" },
-    fill: { height: "100%" },
+    fill: { width: "100%", height: "100%", transformOrigin: "left" },
     steps: { marginTop: 22, marginHorizontal: 22 },
     step: { flexDirection: "row", alignItems: "center", paddingVertical: 10 },
     mark: { width: 26, fontFamily: FONT.sans, fontSize: 12 },

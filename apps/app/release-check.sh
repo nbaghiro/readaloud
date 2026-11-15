@@ -11,7 +11,8 @@ npx expo export --platform ios --output-dir "$OUT" > "$OUT.log" 2>&1 || {
 BUNDLE=$(find "$OUT" -name "*.hbc" | head -n 1)
 FOUND=0
 for text in "Developer tools" "Simulate offline" "Reset to fixtures" "Merge checks" \
-    "Narration check" "Demo accounts" "the code is" "Attention Is All You Need"; do
+    "Narration check" "Demo accounts" "Development build" "the code is" "researcher@" \
+    "Amara Okafor" "Attention Is All You Need"; do
     if strings "$BUNDLE" | grep -q "$text"; then
         echo "The release bundle contains \"$text\"." >&2
         FOUND=1

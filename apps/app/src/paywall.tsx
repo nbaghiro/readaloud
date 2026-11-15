@@ -30,6 +30,9 @@ function shortDate(at: number): string {
 
 const RENEWAL_TERMS =
     "The plan renews automatically at the price shown until you cancel. Cancel at least a day before it renews in your App Store account settings.";
+/** Shown while the prices come from the stub rather than the App Store. */
+const SAMPLE_PRICES =
+    "These prices are examples for now. App Store purchases aren't connected in this version, so you won't be charged.";
 const TRIAL_TERMS = `After the free trial, the plan renews automatically at the price shown until you cancel. Cancel at least a day before it renews in your App Store account settings.`;
 
 const FULL_ACCESS = "Unlimited documents, every voice, speeds up to 4× and offline listening.";
@@ -266,6 +269,9 @@ export function Paywall() {
                         </View>
                         <Text style={[styles.terms, { color: palette.ink3 }]}>
                             {mode === "trial" ? TRIAL_TERMS : RENEWAL_TERMS}
+                            {offers.some((candidate) => candidate.placeholder)
+                                ? ` ${SAMPLE_PRICES}`
+                                : ""}
                         </Text>
                     </>
                 ) : null}
@@ -346,16 +352,6 @@ function PlanOption({
                     <Text style={[styles.planTitle, { color: palette.ink }]}>
                         {yearly ? "Yearly" : "Monthly"}
                     </Text>
-                    {offer.placeholder && yearly ? (
-                        <Text
-                            style={[
-                                styles.tag,
-                                { color: palette.ink3, borderColor: palette.line2 },
-                            ]}
-                        >
-                            PLACEHOLDER
-                        </Text>
-                    ) : null}
                 </View>
                 <Text style={[styles.planNote, { color: palette.ink3 }]}>{note}</Text>
             </View>
@@ -418,17 +414,6 @@ const styles = StyleSheet.create({
     planText: { flex: 1 },
     planTitleRow: { flexDirection: "row", alignItems: "center" },
     planTitle: { fontFamily: FONT.sansSemiBold, fontSize: 15.5 },
-    tag: {
-        fontFamily: FONT.sansMedium,
-        fontSize: 10.5,
-        letterSpacing: 0.4,
-        borderWidth: 1,
-        borderRadius: 5,
-        paddingHorizontal: 6,
-        paddingVertical: 1,
-        marginLeft: 6,
-        overflow: "hidden",
-    },
     planNote: { fontFamily: FONT.sans, fontSize: 13, lineHeight: 18 },
     price: { alignItems: "flex-end" },
     priceText: { fontFamily: FONT.sansMedium, fontSize: 15 },

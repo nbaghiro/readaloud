@@ -46,7 +46,7 @@ export async function fetchPaper(
 ): Promise<FetchedPaper> {
     const id = typeof ref === "string" ? parseArxivId(ref) : ref;
     if (id === null)
-        throw new ServiceError("invalid", "That doesn't look like an arXiv id or link.");
+        throw new ServiceError("invalid", "That doesn't look like an arXiv ID or link.");
     const minWords = options.minWords ?? MIN_WORDS;
 
     options.onStage?.("metadata");

@@ -7,7 +7,7 @@ import { offline, serverDatabase, toFakeError, wait } from "./fake-server.ts";
 /**
  * Purchases without a store, used when there's no RevenueCat key. The state lives in the
  * account's fake server row, so it follows the account like a real entitlement. Prices are the
- * design's placeholders and are labelled as such on the paywall.
+ * design's placeholders and are noted under the plans on the paywall.
  */
 
 const DAY = 86_400_000;

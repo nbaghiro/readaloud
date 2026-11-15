@@ -25,7 +25,7 @@ export type Offer = {
     /** "$5.00 a month" for a yearly plan, or null. */
     pricePerMonth: string | null;
     trialDays: number | null;
-    /** True for the stub's made-up prices, which the paywall labels "placeholder". */
+    /** True for the stub's made-up prices, which the paywall says are examples. */
     placeholder: boolean;
 };
 

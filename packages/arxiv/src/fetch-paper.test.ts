@@ -102,7 +102,7 @@ describe("fetchPaper", () => {
         });
         await expect(fetchPaper("2401.99999", { id: "d", fetch })).rejects.toMatchObject({
             code: "not_found",
-            message: "arXiv has no paper with that id.",
+            message: "arXiv has no paper with that ID.",
         });
     });
 

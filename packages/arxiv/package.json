@@ -6,6 +6,7 @@
     "exports": {
         "./arxiv-id": "./src/arxiv-id.ts",
         "./atom-feed": "./src/atom-feed.ts",
+        "./byline": "./src/byline.ts",
         "./fetch-paper": "./src/fetch-paper.ts",
         "./listing": "./src/listing.ts",
         "./metadata": "./src/metadata.ts",

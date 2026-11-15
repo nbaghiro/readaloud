@@ -48,7 +48,7 @@ export async function fetchMetadata(
         throw new ServiceError("network", "arXiv didn't answer. Try again in a minute.");
     const entry = parseAtomFeed(body).find((e) => e.arxivId === arxivId);
     if (entry === undefined)
-        throw new ServiceError("not_found", "arXiv has no paper with that id.");
+        throw new ServiceError("not_found", "arXiv has no paper with that ID.");
     return entry;
 }
 

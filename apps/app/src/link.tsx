@@ -175,7 +175,7 @@ export function AddLink() {
                                 setLink(text);
                                 setMessage(null);
                             }}
-                            placeholder="arXiv, DOI or web link"
+                            placeholder="arXiv link or ID"
                             accessibilityLabel="Link"
                             autoCapitalize="none"
                             autoCorrect={false}

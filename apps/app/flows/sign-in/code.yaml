@@ -13,7 +13,7 @@ name: Sign in with an email and the development code
 - extendedWaitUntil:
     visible: "Enter the code"
     timeout: 10000
-- tapOn: "Sign-in code.*"
+# The code field is focused on its own, and tapping it again opens the edit menu.
 # Six digits send the code on their own.
 - inputText: "123456"
 - extendedWaitUntil:

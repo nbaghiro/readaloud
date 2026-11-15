@@ -20,7 +20,6 @@ name: Sign-in, the code step and a wrong code
 - extendedWaitUntil:
     visible: "Enter the code"
     timeout: 10000
-- tapOn: "Sign-in code"
 - runFlow:
     file: _shot.yaml
     env:

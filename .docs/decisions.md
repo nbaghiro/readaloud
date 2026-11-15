@@ -2,6 +2,51 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 15 November 2026: fixes from the gallery captures
+
+The screen gallery showed a set of problems, fixed at the source. Four needed a choice the plan
+didn't settle.
+
+**Algorithms are set like the paper.** The parser now keeps each algorithm line as spans with its
+keywords in bold and its maths as TeX, and works out how deep each line is nested from the
+keywords that open and close blocks ("for ... do" to "end for", "repeat" to "until"). The reader
+sets the lines in EB Garamond with the maths drawn, indents nested lines and wraps long ones.
+Monospace stays for code listings, which keep their own spacing and scroll sideways. The new
+`layout` field on the algorithm block is optional, so documents saved before it still open and
+show their plain lines. If an algorithm's openers and closers don't pair up, every line stays at
+the margin rather than being indented wrongly.
+
+**Wide equations fit, or scroll with a cue.** An equation up to a quarter wider than the column is
+set smaller to fit. A wider one keeps its size, because shrinking it further makes the scripts
+hard to read, and scrolls sideways with the page colour fading in over the edge that hides more.
+
+**Figures set side by side keep their own captions.** Some papers put two figures in one float,
+each with its own caption ("Figure 1", "Figure 2"). The parser used to make one figure with no
+label or caption from it, which drew a lone "|". Each panel is now its own figure. The first takes
+the float's block id and the others add a letter (`S2.B3`, `S2.B3b`), so every block after them
+keeps its id and saved progress, notes and narration stay valid without raising
+`DOCUMENT_MODEL_VERSION`.
+
+**Example prices are said plainly.** The paywall's "PLACEHOLDER" badge is gone. While prices
+come from the stub, the line under the plans adds: "These prices are examples for now. App Store
+purchases aren't connected in this version, so you won't be charged." With RevenueCat prices the
+line doesn't show.
+
+**Smaller changes.**
+
+- The reader's top bar shortens more than three authors to the first author and "et al.", so the
+  byline and year are never cut off mid-name. Lists and the player keep the longer byline.
+- The progress rule on the processing screen is worked out from the same steps that are ticked,
+  and moves on the native driver, so it keeps up while the paper is being parsed.
+- Scan pages uses a light status bar over the camera.
+- The link field's placeholder is "arXiv link or ID", which is what the import reads.
+- "id" reads "ID" in the two arXiv error messages.
+- The code field already asked iOS for a one-time code. The "AutoFill" bubble in the captures came
+  from the capture flow tapping the field after it had focused itself, which opens the edit menu;
+  the flows no longer tap it.
+- The release bundle check also looks for the demo account names, addresses and the development
+  code note.
+
 ## 14 November 2026: the app ships the open journal icon and an opening splash
 
 **Decision.** The app icon is the open journal from the logo page: white pages on an ink blue
