@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSimpleTex, texToRuns, texToText } from "./tex-display.ts";
+import { displayFit, isSimpleTex, MIN_DISPLAY_SCALE, texToRuns, texToText } from "./tex-display.ts";
 
 describe("texToRuns", () => {
     it("sets variables italic and numbers upright", () => {
@@ -55,5 +55,23 @@ describe("isSimpleTex", () => {
     it("rejects environments and line breaks", () => {
         expect(isSimpleTex("x^2")).toBe(true);
         expect(isSimpleTex("\\begin{array}{c} a \\\\ b \\end{array}")).toBe(false);
+    });
+});
+
+describe("displayFit", () => {
+    it("leaves an equation that fits as it is", () => {
+        expect(displayFit(200, 300)).toEqual({ scale: 1, scrolls: false });
+        expect(displayFit(300, 0)).toEqual({ scale: 1, scrolls: false });
+    });
+
+    it("scales a slightly wide equation down to fit", () => {
+        expect(displayFit(330, 300)).toEqual({ scale: 300 / 330, scrolls: false });
+    });
+
+    it("scrolls a much wider equation at full size", () => {
+        expect(displayFit(300 / (MIN_DISPLAY_SCALE - 0.01), 300)).toEqual({
+            scale: 1,
+            scrolls: true,
+        });
     });
 });

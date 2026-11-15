@@ -808,3 +808,17 @@ export function texToText(tex: string): string {
         .map((run) => run.text)
         .join("");
 }
+
+/** The smallest a displayed equation is set to fit the page before it scrolls instead. */
+export const MIN_DISPLAY_SCALE = 0.8;
+
+/**
+ * How a displayed equation that's `content` wide sits in a `frame` wide column: as it is, scaled
+ * down a little to fit, or at full size scrolling sideways when fitting would make it too small.
+ */
+export function displayFit(content: number, frame: number): { scale: number; scrolls: boolean } {
+    if (content <= frame || content <= 0 || frame <= 0) return { scale: 1, scrolls: false };
+    const scale = frame / content;
+    if (scale >= MIN_DISPLAY_SCALE) return { scale, scrolls: false };
+    return { scale: 1, scrolls: true };
+}

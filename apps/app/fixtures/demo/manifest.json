@@ -1,5 +1,5 @@
 {
-    "builtAt": "2026-11-14T17:05:46.324Z",
+    "builtAt": "2026-11-15T12:03:30.377Z",
     "accounts": [
         {
             "key": "researcher",
@@ -198,7 +198,7 @@
             "license": "cc-by-4.0",
             "htmlUrl": "https://arxiv.org/html/2312.00752",
             "pageCount": 36,
-            "spokenWords": 14959,
+            "spokenWords": 14967,
             "categories": [
                 "cs.LG",
                 "cs.AI"
@@ -215,6 +215,7 @@
                 "fig-8.webp",
                 "fig-9.webp",
                 "fig-10.webp",
+                "fig-11.webp",
                 "cover.webp"
             ]
         },
@@ -303,6 +304,7 @@
                 "fig-15.webp",
                 "fig-16.webp",
                 "fig-17.webp",
+                "fig-18.webp",
                 "cover.webp"
             ]
         },
@@ -387,6 +389,7 @@
                 "fig-30.webp",
                 "fig-31.webp",
                 "fig-32.webp",
+                "fig-33.webp",
                 "cover.webp"
             ]
         },
@@ -501,6 +504,9 @@
                 "fig-3.webp",
                 "fig-4.webp",
                 "fig-5.webp",
+                "fig-6.webp",
+                "fig-7.webp",
+                "fig-8.webp",
                 "cover.webp"
             ]
         },

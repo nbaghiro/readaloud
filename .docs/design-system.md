@@ -93,7 +93,8 @@ Ratios are WCAG 2.x contrast, measured against the theme's background unless not
 | Bylines, notes | EB Garamond italic | 13 to 15 | Authors, captions of lists, "announced" notes |
 | Controls, metadata | Public Sans 500 to 600 | 11 to 16 | Buttons, folios, times, sources |
 | Captions | Public Sans | 13/1.45 | "Fig. 2 \|" in 600 |
-| Code | System monospace | 12/1.6 | Inside the ruled algorithm block |
+| Algorithm lines | EB Garamond | 14.5/1.45 | Keywords in 600, maths drawn, nested lines indented |
+| Code | System monospace | 12/1.6 | A code listing inside the ruled block |
 
 - **EB Garamond** gives the bookish, published look and has true small capitals. It needs a
   slightly larger default size (18.5) than a modern text face.

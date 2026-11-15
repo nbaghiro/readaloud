@@ -4,7 +4,8 @@
  * read from the same spans, so a word that's spoken can always be found on the page.
  *
  * Ids are deterministic for one parse: sections `S<n>`, blocks `S<n>.B<m>`, sentences
- * `S<n>.B<m>.<k>` (heading, caption and announcement sentences use the same pattern). Progress,
+ * `S<n>.B<m>.<k>` (heading, caption and announcement sentences use the same pattern). A float's
+ * second and later captioned panels add a letter (`S<n>.B<m>b`) so later blocks keep their ids. Progress,
  * notes and the narration cache refer to sentences by these ids, so a parser change that renumbers
  * them must raise `DOCUMENT_MODEL_VERSION`.
  */
@@ -69,6 +70,9 @@ export type Span =
     /** A superscript marker. Never read; the footnote itself is read after the paragraph. */
     | { kind: "footnoteMark"; mark: string; footnoteId: string };
 
+/** One line of an algorithm: its spans (text, bold keywords, maths) and its nesting depth. */
+export type AlgorithmLine = { depth: number; spans: Span[] };
+
 export type Sentence = {
     id: string;
     role: SentenceRole;
@@ -113,7 +117,13 @@ export type Block =
           /** "Algorithm 1". */
           label: string;
           title: string;
+          /** Each line as plain text, with its maths as Unicode. */
           lines: string[];
+          /**
+           * The same lines as drawn: keywords in bold, maths as TeX, and how deep each line is
+           * nested. Documents parsed before it existed don't have it and show `lines`.
+           */
+          layout?: AlgorithmLine[];
           announcement: Sentence;
       }
     | {

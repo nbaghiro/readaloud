@@ -208,6 +208,30 @@ describe("a modern paper from arxiv.org/html (Mamba)", () => {
         );
     });
 
+    it("keeps each captioned panel of a float as its own figure, without moving later ids", () => {
+        const figures = blocks(doc, "figure").filter((b) => b.type === "figure");
+        expect(figures.every((b) => b.type === "figure" && b.label !== "")).toBe(true);
+        const panels = figures
+            .filter((b) => b.id.startsWith("S5.B45"))
+            .map((b) => (b.type === "figure" ? `${b.id} ${b.label}` : ""));
+        expect(panels).toEqual(["S5.B45 Figure 8", "S5.B45b Figure 9"]);
+        expect(figures.find((b) => b.type === "figure" && b.label === "Figure 12")?.id).toBe(
+            "S5.B61",
+        );
+    });
+
+    it("lays algorithm lines out with bold keywords and maths as TeX", () => {
+        const algorithm = blocks(doc, "algorithm")[0];
+        const layout = algorithm?.type === "algorithm" ? (algorithm.layout ?? []) : [];
+        expect(layout).toHaveLength(9);
+        expect(layout[0]?.spans.some((span) => span.kind === "math")).toBe(true);
+        expect(layout.at(-1)?.spans[0]).toEqual({
+            kind: "emphasis",
+            text: "return",
+            style: "bold",
+        });
+    });
+
     it("keeps the names of a textual citation in the sentence and cites only the year", () => {
         const sentence = allSentences(doc).find((s) =>
             text(s.spans).includes("Theorem 1 is an improvement of Gu"),

@@ -437,10 +437,15 @@ function CaptionText({
     const palette = style.palette;
     const skipped =
         sentences.length > 0 && sentences.every((sentence) => isSkipped(sentence, skips));
+    if (label === "" && sentences.length === 0) return null;
     return (
         <Text style={[styles.caption, { color: palette.ink2 }]}>
-            <Text style={[styles.captionLabel, { color: palette.ink }]}>{captionLabel(label)}</Text>
-            {sentences.map((sentence) => {
+            {label === "" ? null : (
+                <Text style={[styles.captionLabel, { color: palette.ink }]}>
+                    {captionLabel(label)}
+                </Text>
+            )}
+            {sentences.map((sentence, i) => {
                 const lit = !skipped && current === sentence.id && style.highlight !== "off";
                 return (
                     <Text
@@ -449,7 +454,7 @@ function CaptionText({
                         onLongPress={() => actions.hold(sentence.id)}
                         style={lit ? { backgroundColor: palette.wash } : null}
                     >
-                        {" "}
+                        {label === "" && i === 0 ? "" : " "}
                         {sentence.spans.map((span, index) => (
                             <SpanText
                                 key={index}
@@ -575,6 +580,8 @@ const BlockRow = memo(function BlockRow({
                     label={block.type === "algorithm" ? block.label : "Code"}
                     title={block.type === "algorithm" ? block.title : (block.language ?? "")}
                     lines={block.lines}
+                    layout={block.type === "algorithm" ? block.layout : undefined}
+                    code={block.type === "code"}
                     current={
                         props.current === block.announcement.id && props.style.highlight !== "off"
                     }

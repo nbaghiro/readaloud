@@ -15,6 +15,7 @@ import {
 import { texToSpeech } from "@readaloud/core/tex-speech";
 import { type ChildNode, isTag } from "domhandler";
 import { DomUtils } from "htmlparser2";
+import { algorithmLayout } from "./algorithm-layout.ts";
 import { bylineFor, shortTitleFor } from "./byline.ts";
 import {
     type Element,
@@ -152,6 +153,8 @@ class PaperParser {
     private readonly drafts: SectionDraft[] = [];
     private readonly figureImages: { blockId: string; images: FigureImage[] }[] = [];
     private current: SectionDraft | null = null;
+    /** The id the next block takes instead of the next number, for a figure's panels. */
+    private pinnedId: string | null = null;
     private prefix: Span[] = [];
     private afterReferences = false;
     private hasAbstract = false;
@@ -334,8 +337,15 @@ class PaperParser {
     }
 
     private blockId(): string {
+        const pinned = this.pinnedId;
+        if (pinned !== null) {
+            this.pinnedId = null;
+            return pinned;
+        }
         const section = this.ensureSection();
-        return `${section.key}.B${section.blocks.length + 1}`;
+        // A panel's extra blocks end in a letter and don't move the numbers after them.
+        const numbered = section.blocks.filter((block) => /\d$/.test(block.id)).length;
+        return `${section.key}.B${numbered + 1}`;
     }
 
     private push(block: Block): void {
@@ -577,6 +587,17 @@ class PaperParser {
             this.table(tabulars, label, spans);
             return;
         }
+        if (label === "" && spans.length === 0 && images.length > 0) {
+            const panels = findAll(
+                figure.children,
+                (e) =>
+                    e.name === "figure" && elementChildren(e).some((c) => c.name === "figcaption"),
+            );
+            if (panels.length > 0) {
+                this.panels(panels);
+                return;
+            }
+        }
         if (images.length === 0 && spans.length === 0) {
             // A wrapper of panels that each carry their own caption.
             this.walkBlocks(figure.children.filter((c) => !(isTag(c) && c.name === "figcaption")));
@@ -597,6 +618,23 @@ class PaperParser {
         };
         this.push(block);
         if (images.length > 0) this.figureImages.push({ blockId: id, images });
+    }
+
+    /**
+     * Figures set side by side in one float, each with its own caption ("Figure 1", "Figure 2").
+     * The first takes the float's id and the rest add a letter (S1.B3, S1.B3b), so the blocks
+     * after them keep their ids.
+     */
+    private panels(panels: Element[]): void {
+        const base = this.blockId();
+        let next = 0;
+        for (const panel of panels) {
+            const before = this.ensureSection().blocks.length;
+            this.pinnedId = next === 0 ? base : `${base}${String.fromCharCode(97 + next)}`;
+            this.figure(panel);
+            this.pinnedId = null;
+            if (this.ensureSection().blocks.length > before) next += 1;
+        }
     }
 
     private table(tables: Element | Element[], label: string | null, captionSpans: Span[]): void {
@@ -652,13 +690,20 @@ class PaperParser {
         return parts.join("").replace(/\s+/g, " ").trim();
     }
 
-    private listingLines(root: Element): string[] {
-        const lines = leafLines(root.children);
-        if (lines.length > 0)
-            return lines.map((line) => this.lineText(line)).filter((l) => l !== "");
-        return findAll(root.children, (e) => e.name === "p")
-            .map((p) => this.lineText(p))
-            .filter((l) => l !== "");
+    /** An algorithm's lines that hold any text, each as plain text and as spans. */
+    private listingLines(root: Element): { text: string; spans: Span[] }[] {
+        const leaves = leafLines(root.children);
+        const lines = leaves.length > 0 ? leaves : findAll(root.children, (e) => e.name === "p");
+        // Footnotes inside a line aren't collected, so the paper's footnote numbers don't move.
+        const quiet: InlineContext = { referenceIds: this.referenceIds, addFootnote: () => "" };
+        return lines
+            .map((line) => ({
+                text: this.lineText(line),
+                spans: inlineSpans(line.children, quiet).filter(
+                    (span) => span.kind !== "footnoteMark",
+                ),
+            }))
+            .filter((line) => line.text !== "");
     }
 
     private algorithm(figure: Element, label: string, captionSpans: Span[]): void {
@@ -666,7 +711,8 @@ class PaperParser {
         // A long caption ("Adam, our proposed algorithm... See section 2") is titled by its first sentence.
         const first = sentencesFromSpans(captionSpans, "caption", String)[0]?.spans ?? [];
         const title = plainText(first).replace(/\.$/, "");
-        const lines = this.listingLines(figure);
+        const listed = this.listingLines(figure);
+        const lines = listed.map((line) => line.text);
         const name = label === "" ? "An algorithm" : label;
         const spokenName = spokenTitle(first).replace(/\.$/, "");
         this.push({
@@ -675,6 +721,7 @@ class PaperParser {
             label,
             title,
             lines,
+            layout: algorithmLayout(listed.map((line) => line.spans)),
             announcement: {
                 id: `${id}.1`,
                 role: "body",
