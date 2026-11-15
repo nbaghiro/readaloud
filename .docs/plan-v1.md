@@ -607,8 +607,8 @@ that changes nothing until its last step.
 **Behaviour from the design** that every screen keeps: tap a sentence to jump there; the reader
 follows the current sentence about a third of the way down, and stops following when the person
 scrolls, offering "Back to the current sentence"; the dock's previous and next move by sentence; a
-skipped section collapses; the speed sheet steps by 0.05 from 0.5 to 4 with presets 1, 1.2, 1.4,
-1.6, 1.8, 2, 2.5 and 3; the folder caret rotates; the section strip hatches skipped sections; with
+skipped section collapses; the speed sheet steps by 0.05 from 0.5 to 4 with presets 0.8, 1, 1.2,
+1.5, 2, 2.5 and 3; the folder caret rotates; the section strip hatches skipped sections; with
 Reduce Motion on, everything changes instantly. Long-pressing a sentence saves it and the one
 before it as a note, with the toast "Saved sentence 9 to notes".
 

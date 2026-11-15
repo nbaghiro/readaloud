@@ -13,7 +13,7 @@ import { snapSpeed, SPEED_MAX, SPEED_STEP, SpeedSlider } from "./speed-slider.ts
 import { CHROME_SCALE } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
 
-const PRESETS = [1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3] as const;
+const PRESETS = [0.8, 1, 1.2, 1.5, 2, 2.5, 3] as const;
 
 /** 0.5x to 4x in 0.05 steps, with words a minute and how long is left at that speed. */
 export function SpeedSheet() {

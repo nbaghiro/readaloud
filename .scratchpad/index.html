@@ -1015,7 +1015,7 @@ SHEETS.speed = st => {
   <div class="speed-read">${st.speed.toFixed(2)}<small>×</small></div>
   <p class="mono" style="text-align:center;margin:0 0 18px;color:var(--ink3);font-size:12px">${Math.round(wpm(st))} words a minute · finishes in ${leftStr(st)}</p>
   <div class="stepper"><button class="ibtn" data-act="slower" aria-label="Slower">−</button><input class="range" type="range" min="0.5" max="4" step="0.05" value="${st.speed}" data-range="speed" style="--p:${p}%"><button class="ibtn" data-act="faster" aria-label="Faster">+</button></div>
-  <div class="presets">${[1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3].map(v => `<button class="${Math.abs(st.speed - v) < .001 ? "on" : ""}" data-speed="${v}">${v}×</button>`).join("")}</div>`;
+  <div class="presets">${[0.8, 1, 1.2, 1.5, 2, 2.5, 3].map(v => `<button class="${Math.abs(st.speed - v) < .001 ? "on" : ""}" data-speed="${v}">${v}×</button>`).join("")}</div>`;
 };
 SHEETS.voice = st => `<h3>Voice</h3><p class="sub" style="margin:0 0 12px">Tap the play button to hear a sample.</p>
   <div style="display:flex;gap:8px;margin-bottom:8px;overflow-x:auto">${["All", "en-US", "en-GB", "en-IN", "en-GH", "en-AU"].map((c, i) => `<button class="chip ${i === 0 ? "on" : ""}">${c}</button>`).join("")}</div>
