@@ -121,8 +121,20 @@ export const waitlist = pgTable("waitlist", {
 
 const schema = { accounts, emailCodes, sessions, records, documents, entitlements, waitlist };
 
-export const databaseUrl =
-    process.env.DATABASE_URL ?? "postgres://readaloud:readaloud@localhost:8151/readaloud";
+/**
+ * Neon's connection strings carry channel_binding=require. postgres.js would send it to the server
+ * as a setting, which Postgres refuses, so it's dropped; sslmode=require still keeps TLS on.
+ */
+export function connectionUrl(url: string): string {
+    const parsed = new URL(url);
+    if (!parsed.searchParams.has("channel_binding")) return url;
+    parsed.searchParams.delete("channel_binding");
+    return parsed.toString();
+}
+
+export const databaseUrl = connectionUrl(
+    process.env.DATABASE_URL ?? "postgres://readaloud:readaloud@localhost:8151/readaloud",
+);
 
 // Idle connections close after a minute, so a quiet API lets Neon's compute suspend.
 export const sql = postgres(databaseUrl, { max: 10, idle_timeout: 60, onnotice: () => {} });
