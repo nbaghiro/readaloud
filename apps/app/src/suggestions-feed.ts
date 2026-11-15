@@ -9,9 +9,9 @@ import { useSyncStatus } from "./sync.ts";
 
 /**
  * The account's suggestions, shared by Home and the Suggestions screen. They aren't stored on the
- * phone: the list is asked for again when either screen comes into view and when the library
- * changes, and the last one is kept in memory meanwhile, so a dismissed or added paper leaves at
- * once and the list doesn't flicker.
+ * phone: the list is asked for again when either screen comes into view, when the library changes
+ * and when new settings reach the server. The last list is kept in memory meanwhile, so a
+ * dismissed or added paper leaves at once and the list doesn't flicker.
  */
 
 export const SUGGESTIONS_LIMIT = 20;
@@ -71,7 +71,7 @@ export function useSuggestions(): SuggestionFeed & {
     const session = useSession();
     const account = session.status === "signedIn" ? session.accountId : null;
     const items = useLibraryItems();
-    const { lastPullAt } = useSyncStatus();
+    const { lastPullAt, settingsPushedAt } = useSyncStatus();
     const libraryKey = useMemo(
         () =>
             items
@@ -95,7 +95,7 @@ export function useSuggestions(): SuggestionFeed & {
     }, [account]);
 
     useFocusEffect(load);
-    useEffect(load, [load, libraryKey, lastPullAt]);
+    useEffect(load, [load, libraryKey, lastPullAt, settingsPushedAt]);
 
     const dismiss = async (id: string): Promise<string | null> => {
         const before = store.suggestions;
