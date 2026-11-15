@@ -193,13 +193,14 @@ With Reduce Motion on, everything changes instantly.
 
 ## App icon
 
-- **The mark.** Three lines of text with the middle one drawn as a sound wave.
-- **Default.** White lines on ink blue `#1f3d6b`.
-- **Variants.** Light (ink and blue on white), dark (pale blue on `#111317`), and tinted
-  monochrome for iOS 18.
-- **Small sizes.** It stays legible at 60 px.
-- **Silhouette.** It shares no silhouette with Listening's "l", LingerCam's camera, Oncesaid's
-  journal or lumischool's drawings.
+- **The mark.** The open journal: two pages seen from above, with one line on the right-hand
+  page lit in the wash and the accent.
+- **Default.** White pages on ink blue `#1f3d6b`, grey lines `#b7c0cf`, the wash `#cfdcf1` and an
+  ink blue lit line.
+- **Variants.** Dark (the same pages on `#111317`) and tinted (grey on `#1c1c1f`, for iOS to tint).
+- **Small sizes.** The lit line is what makes it ours, so it has to stay visible at 29 points.
+- **Splash.** The mark on the page colour in light and dark, opening as described in
+  `.docs/architecture.md`.
 
 ## Store screenshots
 

@@ -24,3 +24,6 @@ export const BRAND = {
     /** Placeholder: GalleoApp, Inc.'s policy on galleo.app, until the app has its own page. */
     privacyUrl: "https://galleo.app/privacy",
 } as const;
+
+/** Points across the splash mark, shared by the native splash and `splash.tsx`. */
+export const SPLASH_SIZE = 120;

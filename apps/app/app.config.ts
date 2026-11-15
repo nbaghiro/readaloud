@@ -1,5 +1,5 @@
 import type { ExpoConfig } from "expo/config";
-import { BRAND } from "./src/brand.ts";
+import { BRAND, SPLASH_SIZE } from "./src/brand.ts";
 import { FONT_FILES } from "./src/fonts.ts";
 import { DARK, LIGHT } from "./src/theme.ts";
 
@@ -18,6 +18,12 @@ const config: ExpoConfig = {
     backgroundColor: LIGHT.bg,
     runtimeVersion: { policy: "fingerprint" },
     ios: {
+        // Rendered from `brand/` by `brand/render.sh`.
+        icon: {
+            light: "./assets/icon.png",
+            dark: "./assets/icon-dark.png",
+            tinted: "./assets/icon-tinted.png",
+        },
         bundleIdentifier: BRAND.bundleId,
         ...(process.env.APPLE_TEAM_ID ? { appleTeamId: process.env.APPLE_TEAM_ID } : {}),
         supportsTablet: false,
@@ -28,6 +34,14 @@ const config: ExpoConfig = {
             UIBackgroundModes: ["audio"],
         },
     },
+    android: {
+        package: BRAND.bundleId,
+        adaptiveIcon: {
+            foregroundImage: "./assets/adaptive-foreground.png",
+            monochromeImage: "./assets/adaptive-monochrome.png",
+            backgroundColor: "#1f3d6b",
+        },
+    },
     plugins: [
         "expo-router",
         ["expo-build-properties", { ios: { deploymentTarget: "26.0" } }],
@@ -36,10 +50,11 @@ const config: ExpoConfig = {
         [
             "expo-splash-screen",
             {
-                image: "./assets/icon.png",
-                imageWidth: 96,
+                // The pages that `src/splash.tsx` opens, drawn from `brand/splash-*.svg`.
+                image: "./assets/splash.png",
+                imageWidth: SPLASH_SIZE,
                 backgroundColor: LIGHT.bg,
-                dark: { image: "./assets/icon.png", backgroundColor: DARK.bg },
+                dark: { image: "./assets/splash-dark.png", backgroundColor: DARK.bg },
             },
         ],
         ["expo-camera", { cameraPermission: CAMERA, recordAudioAndroid: false }],

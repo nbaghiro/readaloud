@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { LogBox, View } from "react-native";
 import { useNotificationOpens } from "./notification-opens.ts";
+import { Splash } from "./splash.tsx";
 import { useStartup } from "./startup.ts";
 import { usePalette } from "./use-palette.ts";
 
@@ -17,10 +18,22 @@ const SHEET = {
 } as const;
 
 export function Root() {
-    const palette = usePalette();
     const { ready, signedIn, onboarded } = useStartup();
-    useNotificationOpens(ready && signedIn && onboarded);
-    if (!ready) return <View style={{ flex: 1, backgroundColor: palette.bg }} />;
+    return (
+        <>
+            {ready ? <Screens signedIn={signedIn} onboarded={onboarded} /> : <Blank />}
+            <Splash ready={ready} />
+        </>
+    );
+}
+
+function Blank() {
+    return <View style={{ flex: 1, backgroundColor: usePalette().bg }} />;
+}
+
+function Screens({ signedIn, onboarded }: { signedIn: boolean; onboarded: boolean }) {
+    const palette = usePalette();
+    useNotificationOpens(signedIn && onboarded);
     // Expo Router's own fallback picks a route by its sort order, not by declaration, so each
     // guard names where the app opens instead.
     const home = !signedIn ? "/sign-in" : onboarded ? "/" : "/onboarding";
