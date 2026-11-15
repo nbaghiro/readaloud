@@ -12,6 +12,7 @@ export const DURATION = {
     toggle: 220,
     toast: 250,
     press: 120,
+    arrive: 420,
 } as const;
 
 /** Whether Reduce Motion is on. With it on, every change is instant. */

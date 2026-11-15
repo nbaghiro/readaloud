@@ -1,0 +1,58 @@
+appId: app.readaloud
+name: An empty Folders tab offers starter folders; one tap makes each, and they go at three
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      EMAIL: leo.martin@example.org
+      WAIT: "Listen to the papers you need to read"
+- tapOn: "Skip"
+- tapOn: "Continue with 3 free documents"
+- extendedWaitUntil:
+    visible: "Papers you add will appear here.*"
+    timeout: 10000
+- runFlow: ../_allow.yaml
+- tapOn: "Folders"
+- assertVisible: "Folders keep related papers together.*"
+- assertVisible: "Make a folder named Reading group"
+- assertVisible: "Make a folder named Thesis"
+- assertVisible: "Make a folder named To read on the train"
+- assertVisible: "Make a folder named Work"
+- assertNotVisible: "New folder"
+- takeScreenshot: new-folders-starters
+# "Name your own" asks for a name, as "New folder" does.
+- tapOn: "Name your own folder"
+- assertVisible: "New folder"
+- tapOn: "Cancel"
+- assertVisible: "no collections"
+# One tap makes the folder, open and empty, with the drawer.
+- tapOn: "Make a folder named Thesis"
+- assertVisible: "one collection"
+- assertVisible: "Thesis, 0"
+- assertVisible: "An empty drawer with Thesis on the card"
+- assertVisible: "Long-press a paper on this tab to move it here."
+- assertNotVisible: "Name your own folder"
+- assertNotVisible: "Make a folder named Thesis"
+- scrollUntilVisible:
+    element: "Make a folder named Work"
+- assertVisible: "also"
+- assertVisible: "New folder"
+- assertVisible: "Make a folder named Reading group"
+- assertVisible: "Make a folder named To read on the train"
+- takeScreenshot: new-folders-first
+- tapOn: "Make a folder named Work"
+- assertVisible: "Work, 0"
+- scrollUntilVisible:
+    element: "Make a folder named Reading group"
+- assertNotVisible: "Make a folder named Work"
+- tapOn: "Make a folder named Reading group"
+# At three folders the starters are gone and the tab is as it always was.
+- assertVisible: "Reading group, 0"
+- scrollUntilVisible:
+    element: "New folder"
+- assertNotVisible: "also"
+- assertNotVisible: "Make a folder named To read on the train"
+- scrollUntilVisible:
+    element: "three collections"
+    direction: UP
+- takeScreenshot: new-folders-three

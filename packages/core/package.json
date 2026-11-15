@@ -39,7 +39,8 @@
         "./job-progress": "./src/job-progress.ts",
         "./library-item": "./src/library-item.ts",
         "./suggestions": "./src/suggestions.ts",
-        "./suggestion-ranking": "./src/suggestion-ranking.ts"
+        "./suggestion-ranking": "./src/suggestion-ranking.ts",
+        "./starter-folders": "./src/starter-folders.ts"
     },
     "scripts": {
         "typecheck": "tsc",
