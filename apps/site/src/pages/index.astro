@@ -1,0 +1,645 @@
+---
+import Layout from "../layout.astro";
+import Art from "../art.astro";
+import Phone from "../phone.astro";
+import StoreBadges from "../store-badges.astro";
+import { NAME } from "../site.ts";
+
+const description = `${NAME} is an app for iPhone and Android that reads arXiv papers aloud, with the sentence marked on the page, equations read in words and citations skipped.`;
+
+const READ = [
+    ["Body text", "Read, with the sentence marked"],
+    ["Equations", "Read in words, inline or as one phrase"],
+    ["Citations", "Shown small and struck through, not read"],
+    ["Footnotes", "Shown, not read"],
+    ["Figures", "Announced by number, captions skipped"],
+    ["Algorithms", "Announced by name and length"],
+    ["Reference list", "Shown, not read"],
+];
+
+const FRAMES = [
+    ["algorithm", "Algorithms as set.", "Announced by name and length, not read line by line."],
+    ["equation", "Equations in words.", "Marked whole while it’s read as one phrase."],
+    ["ricci", "Pure maths too.", "Perelman’s entropy formula, with each equation read in words."],
+    [
+        "figure",
+        "Figures in place.",
+        "A figure sits where the paper puts it, and its caption is skipped.",
+    ],
+    [
+        "footnotes",
+        "Footnotes greyed.",
+        "Shown at the end of the paper, greyed while they’re skipped.",
+    ],
+    ["now-playing", "Now playing.", "The section, the page and the time left, at 1.20×."],
+    [
+        "skipped",
+        "Skip a section.",
+        "Turn one off and it folds to a line you can tap to bring back.",
+    ],
+    [
+        "table",
+        "Tables kept whole.",
+        "Announced, then left on the page instead of read cell by cell.",
+    ],
+    ["title", "From the title page.", "Every section listed with its own listening time."],
+    ["voice", "Six voices.", "Each with a sample you can play before you choose."],
+    ["folders", "Folders.", "Group papers for a reading group or a thesis."],
+] as const;
+
+const ROW = [
+    [
+        "home",
+        "Add a paper",
+        "From arXiv, or pasted text",
+        "Paste an arXiv link or ID, or the text of an article. The app finds the sections and equations, and tells you when it’s ready.",
+    ],
+    [
+        "choose",
+        "Before you listen",
+        "Choose what to hear",
+        "Each section shows its listening time. Turn off the ones you don’t need, and choose whether citations, footnotes and captions are read.",
+    ],
+    [
+        "speed",
+        "Speed",
+        "Any speed from 0.5× to 4×",
+        "In steps of 0.05, with the pitch kept. The sheet shows the words a minute and when you’ll finish.",
+    ],
+    [
+        "lock",
+        "Away from the screen",
+        "On the lock screen",
+        "Play, pause and back or forward a sentence from the lock screen, the media controls and headphone buttons.",
+    ],
+] as const;
+
+const QUESTIONS = [
+    [
+        "Which phones does it work on?",
+        "iPhone and Android. Your library is kept with your account, so when you sign in on another phone your papers, notes and listening place come with you.",
+    ],
+    [
+        "What can I add?",
+        "A paper on arXiv, by its link or its ID, or any text you paste in, such as an article or a chapter of notes. PDFs, scanned pages, DOIs and other web links can’t be added in this version yet. If a paper is on arXiv, its arXiv link always works.",
+    ],
+    [
+        "Can I hear the citations if I want them?",
+        "Yes. Skipping is a set of switches for inline citations, footnotes, the reference list, figure captions and page headers. Turn one off and that part is read in place.",
+    ],
+    [
+        "Do I have to choose sections every time?",
+        "No. Start listening straight away and the whole paper is read, without the parts you’ve chosen to skip in Settings. The sections can also be changed later from the reader.",
+    ],
+    [
+        "Can I cancel during the free trial?",
+        "Yes. Cancel at least a day before the trial ends, in your App Store or Google Play subscriptions, and you won’t be charged.",
+    ],
+];
+---
+
+<Layout description={description}>
+    <section class="hero">
+        <Art index={0} />
+        <span class="label">For iPhone and Android</span>
+        <h1>Technical papers, read aloud</h1>
+        <p class="lede">
+            Add a paper by its arXiv link and {NAME} reads it to you, with the sentence being read
+            marked on a page set like the journal. Equations are read in words, and citations and
+            references stay on the page without being read. Choose the sections you want before you
+            start, and listen at the speed that suits the paper.
+        </p>
+        <div class="cta">
+            <StoreBadges align="center" />
+        </div>
+        <div class="fan">
+            <div class="p1 rv" style="--d: 0.24s">
+                <Phone shot="home" eager />
+            </div>
+            <div class="p2 rv" style="--d: 0.12s">
+                <Phone shot="choose" eager />
+            </div>
+            <div class="p3 rv">
+                <Phone shot="reader" eager />
+            </div>
+            <div class="p2 rv" style="--d: 0.12s">
+                <Phone shot="player" eager />
+            </div>
+            <div class="p1 rv" style="--d: 0.24s">
+                <Phone shot="speed" eager />
+            </div>
+        </div>
+    </section>
+
+    <section class="strip">
+        <div class="hd rv">
+            <span class="label">Inside the app</span>
+            <h2>A page set like the journal, read to you</h2>
+            <p>
+                Figures, tables, algorithms and long derivations are set the way the paper sets
+                them. The sentence being read has a pale wash behind it, and the voice reads past
+                anything you’ve chosen to skip.
+            </p>
+        </div>
+        <div class="reel rv" style="--d: 0.12s">
+            <ol class="frames" tabindex="0" aria-label="Screens from the app">
+                {FRAMES.map(([shot, title, line], i) => (
+                    <li>
+                        <Phone shot={shot} />
+                        <p class="cap">
+                            <span class="no">Fig. {i + 1}</span> <b>{title}</b> {line}
+                        </p>
+                    </li>
+                ))}
+            </ol>
+        </div>
+    </section>
+
+    <section class="row">
+        <Art index={1} />
+        {ROW.map(([shot, label, title, text], i) => (
+            <div class="rv" style={`--d: ${i * 0.08}s`}>
+                <Phone shot={shot} />
+                <div class="ft">
+                    <span class="label">{label}</span>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                </div>
+            </div>
+        ))}
+    </section>
+
+    <section class="read">
+        <Art index={2} />
+        <div class="ft rv">
+            <span class="label">What is read</span>
+            <h2>How each part of a paper is handled</h2>
+            <p>
+                Citations, footnotes, captions, the reference list and page headers each have a
+                switch in Settings, so any of them can be read in place.
+            </p>
+        </div>
+        <table class="rv" style="--d: 0.12s">
+            <tbody>
+                {READ.map(([part, how]) => (
+                    <tr>
+                        <th scope="row">{part}</th>
+                        <td>{how}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="facts">
+        <Art index={3} />
+        <div>
+            <span class="label">Privacy</span>
+            <h2>Your library is private</h2>
+            <p>
+                The papers you add are used to prepare them for listening. They aren’t shared with
+                other people or used for advertising, and there are no ads in the app. You can
+                delete any paper, or your account and everything in it, from Settings.
+            </p>
+            <p>
+                <a href="/privacy/">Read the privacy policy</a>
+            </p>
+        </div>
+        <div>
+            <span class="label">Pricing</span>
+            <h2>Seven days free, then one plan</h2>
+            <p>
+                Both plans include every voice and the full speed range. You get a reminder two days
+                before the trial ends, and you can cancel from your App Store or Google Play
+                account. Without a plan, you can keep using the app with up to three papers.
+            </p>
+            <div class="plans">
+                <div>
+                    <span class="label">Yearly</span>
+                    <b>$59.99 a year</b>
+                    <small>About $5.00 a month</small>
+                </div>
+                <div>
+                    <span class="label">Monthly</span>
+                    <b>$9.99 a month</b>
+                    <small>Billed every month</small>
+                </div>
+            </div>
+            <p class="small">
+                Prices are in US dollars. The App Store and Google Play show the price in your
+                currency before you subscribe.
+            </p>
+        </div>
+    </section>
+
+    <section class="qa">
+        <Art index={4} />
+        <div class="hd">
+            <span class="label">Questions</span>
+            <h2>Before you try it</h2>
+            <p>
+                More answers, and help with your account and subscription, are on the{" "}
+                <a href="/support/">support page</a>.
+            </p>
+        </div>
+        <div class="faq">
+            {QUESTIONS.map(([q, a]) => (
+                <details>
+                    <summary>{q}</summary>
+                    <p>{a}</p>
+                </details>
+            ))}
+        </div>
+    </section>
+</Layout>
+
+<style is:global>
+    section {
+        position: relative;
+    }
+    h1 {
+        font: 500 clamp(40px, 4.6vw, 64px)/1.02 var(--serif);
+        letter-spacing: -0.025em;
+        margin: 0;
+        text-wrap: balance;
+    }
+    .hero {
+        text-align: center;
+        padding: 18px 0 0;
+    }
+    .hero .label {
+        display: block;
+        margin-bottom: 8px;
+    }
+    .lede {
+        font-size: clamp(18px, 1.45vw, 20px);
+        line-height: 1.55;
+        color: var(--ink2);
+        margin: 16px auto 0;
+        max-width: 44em;
+        text-wrap: balance;
+    }
+    .cta {
+        margin-top: 26px;
+    }
+
+    .fan {
+        --s: 1;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        margin: 48px calc(-1 * var(--edge)) 0;
+        padding: 0 0 20px;
+        overflow-x: clip;
+    }
+    .fan > div {
+        flex: 0 0 auto;
+        position: relative;
+    }
+    .fan .dev {
+        --w: calc(200px * var(--s));
+    }
+    .fan .p1 {
+        margin-top: calc(70px * var(--s));
+        z-index: 1;
+    }
+    .fan .p2 {
+        margin-top: calc(34px * var(--s));
+        z-index: 2;
+        margin-inline: calc(-22px * var(--s));
+    }
+    .fan .p2 .dev {
+        --w: calc(228px * var(--s));
+    }
+    .fan .p3 {
+        z-index: 3;
+    }
+    .fan .p3 .dev {
+        --w: calc(262px * var(--s));
+    }
+
+    /* A strip of phones that scrolls sideways, captioned like figures. */
+    .strip {
+        padding-top: 150px;
+    }
+    .strip .hd {
+        max-width: 40em;
+        margin: 0 auto;
+        text-align: center;
+    }
+    .strip h2 {
+        font: 500 clamp(30px, 3vw, 42px)/1.1 var(--serif);
+        letter-spacing: -0.015em;
+        margin: 6px 0 0;
+        text-wrap: balance;
+    }
+    .strip .hd p {
+        color: var(--ink2);
+        margin: 14px auto 0;
+        font-size: 18px;
+        line-height: 1.6;
+        text-wrap: balance;
+    }
+    .reel {
+        position: relative;
+        --rw: min(1600px, calc(100vw - 2 * var(--edge)));
+        width: var(--rw);
+        margin: 56px 0 0 calc(50% - var(--rw) / 2);
+        border-top: 3px double var(--rule);
+        border-bottom: 1px solid var(--rule);
+    }
+    .frames {
+        --gap: 44px;
+        display: flex;
+        gap: var(--gap);
+        list-style: none;
+        margin: 0;
+        --fade: var(--gap);
+        padding: 44px var(--fade) 34px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        mask-image: linear-gradient(
+            90deg,
+            transparent calc(var(--fade) * 0.5),
+            #000 var(--fade),
+            #000 calc(100% - var(--fade)),
+            transparent calc(100% - var(--fade) * 0.5)
+        );
+        outline: none;
+    }
+    .frames::-webkit-scrollbar {
+        display: none;
+    }
+    .frames li {
+        flex: 0 0 auto;
+        width: 258px;
+        scroll-snap-align: center;
+    }
+    .frames .dev {
+        --w: 258px;
+    }
+    .cap {
+        margin: 22px 0 0;
+        font: 14.5px/1.45 var(--serif);
+        color: var(--ink2);
+        text-wrap: pretty;
+    }
+    .cap .no {
+        font-variant: small-caps;
+        letter-spacing: 0.04em;
+        color: var(--accent);
+        margin-right: 4px;
+    }
+    .cap b {
+        font-weight: 500;
+        color: var(--ink);
+    }
+
+    /* Four phones in a row, each with a short note under it. */
+    .row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 64px 40px;
+        max-width: var(--wide);
+        margin: 0 auto;
+        padding-top: 150px;
+        text-align: center;
+    }
+    .row > div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .row .dev {
+        --w: min(238px, 100%);
+    }
+    .row .ft {
+        margin-top: 34px;
+    }
+    .row h3 {
+        font: 500 clamp(21px, 1.7vw, 24px)/1.15 var(--serif);
+        letter-spacing: -0.01em;
+        margin: 6px 0 0;
+        text-wrap: balance;
+    }
+    .row p {
+        margin: 10px 0 0;
+        font-size: 16.5px;
+        line-height: 1.55;
+        color: var(--ink2);
+        text-wrap: pretty;
+    }
+
+    /* What is read: the text beside the table. */
+    .read {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 32px 96px;
+        align-items: start;
+        max-width: var(--wide);
+        margin: 150px auto 0;
+    }
+    .read table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 18px;
+        text-align: left;
+        border-top: 1px solid var(--rule);
+    }
+    .read th,
+    .read td {
+        border-bottom: 1px solid var(--line);
+        padding: 12px 12px 12px 0;
+        vertical-align: top;
+        line-height: 1.4;
+    }
+    .read th {
+        font-weight: 500;
+        color: var(--ink);
+        white-space: nowrap;
+        width: 36%;
+    }
+    .read td {
+        color: var(--ink2);
+    }
+
+    /* Privacy and pricing, between rules. */
+    .facts {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 40px 96px;
+        max-width: var(--wide);
+        margin: 150px auto 0;
+        border-top: 3px double var(--rule);
+        padding-top: 34px;
+    }
+    .facts h2,
+    .qa h2 {
+        font: 500 30px/1.15 var(--serif);
+        letter-spacing: -0.01em;
+        margin: 6px 0 0;
+    }
+    .facts p,
+    .qa .hd p {
+        color: var(--ink2);
+        margin: 12px 0 0;
+        font-size: 17.5px;
+        line-height: 1.6;
+        text-wrap: pretty;
+    }
+    .facts .small {
+        font: 13.5px/1.45 var(--sans);
+        color: var(--ink3);
+    }
+    .plans {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 24px;
+        margin-top: 16px;
+        border-top: 1px solid var(--rule);
+    }
+    .plans div {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+    }
+    .plans b {
+        display: block;
+        font: 500 26px/1.1 var(--serif);
+    }
+    .plans small {
+        font: 13.5px/1.4 var(--sans);
+        color: var(--ink3);
+    }
+    .plans .label {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    /* Questions: the heading beside the list. */
+    .qa {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 24px 96px;
+        max-width: var(--wide);
+        margin: 120px auto 0;
+    }
+
+    @media (max-width: 1100px) {
+        .fan {
+            --s: 0.82;
+        }
+        .read,
+        .facts,
+        .qa {
+            column-gap: 64px;
+        }
+    }
+    @media (max-width: 1100px) {
+        .row {
+            grid-template-columns: repeat(2, minmax(0, 340px));
+            justify-content: center;
+            gap: 72px 56px;
+        }
+        .row .dev {
+            --w: 250px;
+        }
+    }
+    @media (max-width: 560px) {
+        .row {
+            grid-template-columns: minmax(0, 1fr);
+            padding-top: 110px;
+        }
+    }
+    @media (max-width: 860px) {
+        .read,
+        .facts,
+        .qa {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .strip {
+            padding-top: 110px;
+        }
+        .read,
+        .facts {
+            margin-top: 110px;
+        }
+        .read .ft,
+        .facts,
+        .qa .hd {
+            text-align: center;
+        }
+        .facts .plans {
+            text-align: left;
+        }
+        .qa {
+            margin-top: 90px;
+        }
+    }
+    @media (max-width: 760px) {
+        .hero {
+            padding-top: 8px;
+        }
+        .fan {
+            --s: 0.7;
+            margin-top: 36px;
+        }
+        .fan .p1 {
+            display: none;
+        }
+        .lede {
+            font-size: 17.5px;
+            text-wrap: pretty;
+        }
+        .frames {
+            --gap: 28px;
+            --fade: 28px;
+        }
+        .frames li,
+        .frames .dev {
+            width: 220px;
+            --w: 220px;
+        }
+        .read th {
+            white-space: normal;
+        }
+    }
+    @media (max-width: 480px) {
+        .plans {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .facts p {
+            font-size: 17px;
+        }
+    }
+</style>
+
+<script>
+    // Size the strip to a whole, odd number of phones and open it on the middle one, so the
+    // first view shows every phone uncut and the fades fall just outside them.
+    for (const reel of document.querySelectorAll<HTMLElement>(".reel")) {
+        const frames = reel.querySelector<HTMLElement>(".frames");
+        if (!frames) continue;
+        const items = frames.querySelectorAll("li");
+        const fit = () => {
+            const first = items[0];
+            if (!first) return;
+            const style = getComputedStyle(frames);
+            const w = first.getBoundingClientRect().width;
+            const gap = parseFloat(style.columnGap) || 0;
+            const fade = parseFloat(style.paddingLeft) || 0;
+            const vw = document.documentElement.clientWidth;
+            const edge = Math.min(56, Math.max(16, vw * 0.04));
+            const room = Math.min(1600, vw - 2 * edge);
+            let n = Math.max(1, Math.floor((room - 2 * fade + gap) / (w + gap)));
+            if (n % 2 === 0) n -= 1;
+            n = Math.min(n, items.length);
+            reel.style.setProperty("--rw", `${n * w + (n - 1) * gap + 2 * fade}px`);
+            const mid = items[Math.floor(items.length / 2)];
+            if (mid)
+                frames.scrollLeft = mid.offsetLeft + mid.offsetWidth / 2 - frames.clientWidth / 2;
+        };
+        fit();
+        addEventListener("resize", fit);
+    }
+</script>

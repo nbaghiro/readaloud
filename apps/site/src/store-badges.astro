@@ -1,0 +1,118 @@
+---
+// The App Store and Google Play badges, drawn to the stores' own shapes and wording. Each goes to
+// its store listing once that link is set, and to /get/ until then.
+import { APP_STORE_HREF, PLAY_STORE_HREF } from "./site.ts";
+
+interface Props {
+    /** "center" for the hero and the get page, "start" elsewhere. */
+    align?: "center" | "start";
+    /** Which badges to show; both unless the page says otherwise. */
+    stores?: ("ios" | "android")[];
+}
+
+const { align = "start", stores = ["ios", "android"] } = Astro.props;
+---
+
+<div class:list={["badges", align]}>
+    {stores.includes("ios") && (
+        <a
+            class="badge"
+            href={APP_STORE_HREF}
+            aria-label="Download on the App Store"
+            data-store="ios"
+        >
+            <svg viewBox="0 0 120 40" width="144" height="48" aria-hidden="true">
+                <rect
+                    x=".5"
+                    y=".5"
+                    width="119"
+                    height="39"
+                    rx="6.5"
+                    fill="#000"
+                    stroke="#a6a6a6"
+                ></rect>
+                <g fill="#fff">
+                    <path d="M24.77 20.3a4.95 4.95 0 0 1 2.36-4.15 5.07 5.07 0 0 0-3.99-2.16c-1.68-.18-3.31 1-4.17 1-.87 0-2.19-.98-3.6-.95a5.32 5.32 0 0 0-4.48 2.72c-1.93 3.35-.49 8.27 1.36 10.98.93 1.33 2.01 2.81 3.43 2.75 1.39-.06 1.9-.88 3.58-.88 1.66 0 2.14.88 3.59.85 1.49-.02 2.43-1.33 3.32-2.67a10.96 10.96 0 0 0 1.52-3.09 4.78 4.78 0 0 1-2.92-4.4ZM22.04 12.21a4.87 4.87 0 0 0 1.11-3.49 4.96 4.96 0 0 0-3.2 1.66 4.64 4.64 0 0 0-1.15 3.36 4.1 4.1 0 0 0 3.24-1.53Z"></path>
+                    <text x="33.6" y="15.2" font-size="7.6" font-weight="500" letter-spacing=".1">
+                        Download on the
+                    </text>
+                    <text x="33" y="29.6" font-size="15.6" font-weight="600" letter-spacing="-.35">
+                        App Store
+                    </text>
+                </g>
+            </svg>
+        </a>
+    )}
+    {stores.includes("android") && (
+        <a
+            class="badge"
+            href={PLAY_STORE_HREF}
+            aria-label="Get it on Google Play"
+            data-store="android"
+        >
+            <svg viewBox="0 0 135 40" width="162" height="48" aria-hidden="true">
+                <rect
+                    x=".5"
+                    y=".5"
+                    width="134"
+                    height="39"
+                    rx="6.5"
+                    fill="#000"
+                    stroke="#a6a6a6"
+                ></rect>
+                <g transform="translate(10 8)">
+                    <path
+                        d="M.6.4 12.3 12 .6 23.6C.2 23.3 0 22.8 0 22.2V1.8C0 1.2.2.7.6.4Z"
+                        fill="#00a0ff"
+                    ></path>
+                    <path
+                        d="M16.2 15.9 12.3 12l3.9-3.9 4.7 2.7c1.3.8 1.3 1.9 0 2.6l-4.7 2.5Z"
+                        fill="#ffd400"
+                    ></path>
+                    <path
+                        d="M16.2 15.9 12.3 12 .6 23.6c.4.5 1.2.5 2 .1l13.6-7.8Z"
+                        fill="#ff3a44"
+                    ></path>
+                    <path
+                        d="M16.2 8.1 2.6.3C1.8-.2 1-.1.6.4L12.3 12l3.9-3.9Z"
+                        fill="#00d26a"
+                    ></path>
+                </g>
+                <g fill="#fff">
+                    <text x="41" y="15" font-size="7.4" font-weight="500" letter-spacing=".55">
+                        GET IT ON
+                    </text>
+                    <text x="40.4" y="30" font-size="15.8" font-weight="500" letter-spacing="-.2">
+                        Google Play
+                    </text>
+                </g>
+            </svg>
+        </a>
+    )}
+</div>
+
+<style>
+    .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+    }
+    .badges.center {
+        justify-content: center;
+    }
+    .badge {
+        display: block;
+        line-height: 0;
+        border-radius: 9px;
+    }
+    .badge svg {
+        display: block;
+        font-family:
+            -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Roboto, Arial,
+            sans-serif;
+    }
+    .badge:hover svg rect:first-child {
+        fill: #1a1a1a;
+    }
+</style>

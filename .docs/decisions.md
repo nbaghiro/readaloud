@@ -301,6 +301,29 @@ as the paywall.
 
 **Consequences.** The app needs its own privacy policy and domain before release.
 
+## 14 November 2026: the website
+
+**Decision.** The website is the "fan" design from the marketing explorations (`p-fan.html`): a
+centred introduction over five phones, then the features in words beside or under their screens.
+It's built as `apps/site`, an Astro site in LingerCam's layout, and described in `.docs/site.md`.
+
+- **Background:** the "Margin notes" art only, drawn at build time, with no switcher.
+- **Light only:** a white page in the app's light tokens, with no theme switch and no dark CSS.
+  Every phone shows a light screenshot, and the lock screen shot has a Journal paper wallpaper.
+- **Wider sections:** the reader, the player, "what is read" and the questions sit text beside
+  phone or table across the fan's width, so no section is a thin column at desktop width.
+- **iOS and Android:** the app is coming to both, so the site says iPhone and Android and shows
+  the App Store and Google Play badges side by side. Screenshots stay iPhone.
+- **Our own `/get/` page:** every badge goes there until its store link is set. Until launch it
+  takes email addresses for a list, posted to an endpoint set by `PUBLIC_WAITLIST_URL`; once a
+  store link is set, phones on that platform go straight to their store.
+- **Plain copy:** no draft or placeholder wording. Prices are the paywall's ($59.99 a year,
+  $9.99 a month, seven days free, three papers without a plan), stated plainly.
+
+**Why.** Naib chose the fan with text, the Margin notes art and the light, white page from the
+explorations, and asked for both platforms. A page of our own behind the badges means the links
+work before launch and nothing on the site has to change when the listings go live.
+
 ## 13 November 2026: how the first build is put together
 
 **Decision.** The first build runs entirely on the phone, signed in to demo accounts built from

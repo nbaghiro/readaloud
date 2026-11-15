@@ -8,6 +8,7 @@
 | `apps/app/src`     | Screens, the Journal kit, the local database, the HTTP client (`api.ts`) and `backend.ts`, which picks each service.                  |
 | `apps/app/modules` | Local native modules (Swift, iOS): `narrate`. See `.docs/plan-v1.md`.                                                                 |
 | `apps/api`         | The API: Hono on Node, Drizzle with Postgres, S3-compatible storage. `src/` holds the routes and the seed, `drizzle/` the migrations. |
+| `apps/site`        | The website: Astro 7, static, light only. Pages, the waitlist page, legal pages. See `.docs/site.md`.                                 |
 | `apps/api/papers`  | The test accounts' parsed arXiv papers, built by `apps/api/tools/` and stored by `pnpm seed`.                                         |
 | `packages/core`    | Plain TypeScript with tests: the document model, speech text, maths in words, skip rules, plan gating, contracts.                     |
 | `packages/arxiv`   | Plain TypeScript with tests: arXiv ids, and fetching and parsing arXiv's HTML into the core document model.                           |
@@ -68,14 +69,15 @@ the shared catalog pins 5.10.1, which builds and runs.
 
 ## Ports
 
-| Port         | Use                                           |
-| ------------ | --------------------------------------------- |
-| 8150         | The API                                       |
-| 8151         | Postgres (Docker)                             |
-| 8152         | RustFS, S3-compatible storage (Docker)        |
-| 8153         | Metro                                         |
-| 8154 to 8157 | Reserved                                      |
-| 8158, 8159   | Previews of the marketing site and other docs |
+| Port         | Use                                    |
+| ------------ | -------------------------------------- |
+| 8150         | The API                                |
+| 8151         | Postgres (Docker)                      |
+| 8152         | RustFS, S3-compatible storage (Docker) |
+| 8153         | Metro                                  |
+| 8154 to 8157 | Reserved                               |
+| 8158         | Previews of other docs                 |
+| 8159         | The website's dev and preview server   |
 
 The simulator is "Readaloud iPhone 17 Pro" (iOS 26.5). Oncesaid builds on the same Mac: never
 use its simulator, its ports (8160 to 8169) or its DerivedData.

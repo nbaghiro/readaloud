@@ -1,0 +1,263 @@
+---
+import Prose from "../prose.astro";
+import { NAME, PUBLISHER, SUPPORT_EMAIL } from "../site.ts";
+
+const mail = `mailto:${SUPPORT_EMAIL}`;
+---
+
+<Prose
+    title="Terms of use"
+    description={`The terms for using ${NAME}: your account, subscriptions through the App Store and Google Play, the papers you add, and the rules for using the app.`}
+    effective="14 November 2026"
+>
+    <p>
+        These terms are an agreement between you and {PUBLISHER} ("we") and cover your use of the{" "}
+        {NAME} app on iPhone and Android and of this website. By creating an account or using the
+        app, you agree to them. Our <a href="/privacy/">privacy policy</a> explains how we handle
+        your information.
+    </p>
+
+    <h2 id="service">The service</h2>
+    <p>
+        {NAME} turns papers and articles you add into text it can read aloud, with the sentence
+        being read marked on the page. You can add papers from arXiv, links, DOIs, PDFs, photos of
+        printed pages, pasted text and forwarded email. Your library is kept with your account so
+        it's available on any phone you sign in on.
+    </p>
+
+    <h2 id="account">Your account</h2>
+    <ul>
+        <li>
+            You sign in with your email address and a code we send to it. Keep access to that email
+            secure, since anyone who can read it can sign in as you.
+        </li>
+        <li>
+            You must be at least 13 years old, and old enough where you live to agree to these terms
+            yourself or have a parent's or guardian's permission.
+        </li>
+        <li>
+            You can delete your account at any time in the app under Settings, or by emailing{" "}
+            <a href={mail}>{SUPPORT_EMAIL}</a>.
+        </li>
+    </ul>
+
+    <h2 id="subscriptions">Subscriptions and the free trial</h2>
+    <p>
+        Without a subscription, you can use {NAME} with up to three papers, two voices and speeds up
+        to 2×. A subscription adds every voice, the full speed range from 0.5× to 4×, scanning, and
+        no limit on papers. There are two plans, yearly and monthly. In the United States they are
+        $59.99 a year and $9.99 a month; the App Store and Google Play show the price in your
+        country and currency, including any tax, before you subscribe.
+    </p>
+    <ul>
+        <li>
+            <strong>Free trial.</strong> A new subscription starts with a seven-day free trial, once
+            per account. You won't be charged if you cancel at least 24 hours before the trial ends.
+            If you don't, the plan you chose starts and is charged when the trial ends.
+        </li>
+        <li>
+            <strong>Billing.</strong> Subscriptions are bought and billed through your Apple account
+            if you subscribe on an iPhone, or your Google Play account if you subscribe on Android.
+            The store, not us, takes the payment.
+        </li>
+        <li>
+            <strong>Automatic renewal.</strong> A subscription renews automatically at the end of
+            each year or month at the price then in effect, until you cancel. Your store account is
+            charged for the renewal within 24 hours before the current period ends. If the price
+            changes, the store tells you beforehand as its rules require.
+        </li>
+        <li>
+            <strong>Cancelling.</strong> Cancel at least 24 hours before the end of the current
+            period to stop the next renewal. On iPhone, cancel in Settings, your name,
+            Subscriptions. On Android, cancel in the Google Play app under Payments and
+            subscriptions, Subscriptions. Cancel any time, in the app's Settings, opens the right
+            page. After you cancel, you keep the plan until the end of the period you've paid for.
+            Deleting the app or your account doesn't cancel a subscription.
+        </li>
+        <li>
+            <strong>Refunds.</strong> Refunds for App Store purchases are decided by Apple; you can
+            ask for one at reportaproblem.apple.com. Refunds for Google Play purchases follow Google
+            Play's refund policy; you can ask Google Play within 48 hours of a purchase, and after
+            that you can email us and we'll look at the request. Where the law where you live gives
+            you a right to a refund or to cancel, these terms don't take it away.
+        </li>
+        <li>
+            <strong>When a subscription ends,</strong> the papers already in your library stay open
+            and playable. Adding a paper beyond three, the other voices, speeds over 2× and scanning
+            ask for a plan again.
+        </li>
+    </ul>
+
+    <h2 id="your-content">What you add</h2>
+    <p>
+        You keep whatever rights you have in the papers, files, photos, text and notes you add. To
+        run {NAME} for you, you allow us to store them, convert them into text and audio, and show
+        and read them back to you on your phones. We don't make them available to anyone else or use
+        them for any other purpose.
+    </p>
+    <p>
+        Only add material you have the right to use this way, such as papers that are openly
+        available or that you have access to. {NAME} is for your own reading and listening. Don't
+        use it to distribute copies or recordings of other people's work.
+    </p>
+
+    <h2 id="papers">Papers and their authors</h2>
+    <p>
+        Papers belong to their authors and publishers. Papers on arXiv are shared under the licence
+        each author chose, such as arXiv's own non-exclusive licence or a Creative Commons licence,
+        and those licences still apply when {NAME} reads a paper to you. {NAME} doesn't give you any
+        rights in a paper beyond the ones its licence already gives you, and it keeps a link to
+        where each paper came from.
+    </p>
+    <p>
+        {NAME} isn't affiliated with or endorsed by arXiv. Thank you to arXiv for use of its open
+        access interoperability.
+    </p>
+
+    <h2 id="acceptable-use">Acceptable use</h2>
+    <p>Don't use {NAME} to:</p>
+    <ul>
+        <li>break the law or infringe anyone's copyright or other rights;</li>
+        <li>send us malware, or material meant to harm or overload the service;</li>
+        <li>
+            get around plan limits, use automated means to add papers in bulk, or resell access to
+            the service;
+        </li>
+        <li>
+            copy, decompile or reverse engineer the app, except where the law allows it despite this
+            limit;
+        </li>
+        <li>use another person's account or forwarding address without their permission.</li>
+    </ul>
+    <p>
+        We may remove material and suspend or close accounts that break these rules. Where it's
+        reasonable, we'll tell you first and explain why.
+    </p>
+
+    <h2 id="licence">Our app</h2>
+    <p>
+        We give you a personal, non-exclusive, non-transferable licence to use the {NAME} app on
+        phones you own or control, for as long as you follow these terms. The app, its design and
+        its name stay ours.
+    </p>
+
+    <h2 id="accuracy">Narration and accuracy</h2>
+    <p>
+        {NAME} reads papers with automated text and speech. It can misread a word, an equation or a
+        symbol, miss part of a page it can't read, or split a paper into sections differently from
+        its authors. Check the paper itself before relying on a detail, and don't use the narration
+        for decisions where an error could cause harm. Listen with care while driving, cycling or
+        doing anything else that needs your attention.
+    </p>
+
+    <h2 id="availability">Availability</h2>
+    <p>
+        We work to keep {NAME} running and your library safe, but we provide the service as it is
+        and as available, and can't promise it will always be available or free of errors. To the
+        extent the law allows, we disclaim warranties that aren't stated in these terms, including
+        fitness for a particular purpose. We may change or stop features, and if we ever stop the
+        service, we'll give you reasonable notice.
+    </p>
+
+    <h2 id="liability">Liability</h2>
+    <p>
+        To the extent the law allows, {PUBLISHER} isn't liable for indirect or consequential losses,
+        and our total liability is limited to the amount you paid for {NAME} in the last 12 months.
+        Nothing in these terms limits liability that can't be limited by law.
+    </p>
+
+    <h2 id="ending">Ending</h2>
+    <p>
+        You can stop using {NAME} and delete your account at any time. We may end access for anyone
+        who breaks these terms. The sections on what you add, papers, accuracy, liability and
+        governing law continue after the agreement ends.
+    </p>
+
+    <h2 id="apple">If you got {NAME} from the App Store</h2>
+    <p>These terms apply to the app on iPhone together with the following:</p>
+    <ul>
+        <li>
+            These terms are between you and {PUBLISHER}, not Apple. {PUBLISHER}, not Apple, is
+            solely responsible for the app and its content.
+        </li>
+        <li>
+            Your licence to use the app is limited to Apple-branded products you own or control, as
+            permitted by the Usage Rules in the Apple Media Services Terms and Conditions, except
+            that the app may be used by other accounts in your Family Sharing group.
+        </li>
+        <li>
+            We are solely responsible for maintaining and supporting the app. Apple has no
+            obligation to provide maintenance or support for it.
+        </li>
+        <li>
+            If the app fails to meet a warranty that applies to it, you may tell Apple, and Apple
+            will refund the purchase price, if any, for the app. To the maximum extent the law
+            allows, Apple has no other warranty obligation for the app. Any other claims, losses,
+            liabilities, damages, costs or expenses from a failure to meet a warranty are our
+            responsibility, to the extent they aren't disclaimed in these terms.
+        </li>
+        <li>
+            We, not Apple, are responsible for addressing any claims by you or a third party
+            relating to the app or your use of it, including product liability claims, claims that
+            the app fails to meet a legal or regulatory requirement, and claims under consumer
+            protection, privacy or similar laws.
+        </li>
+        <li>
+            If a third party claims that the app or your use of it infringes their intellectual
+            property rights, we, not Apple, are responsible for investigating, defending, settling
+            and discharging that claim.
+        </li>
+        <li>
+            You confirm that you aren't located in a country that is subject to a United States
+            Government embargo or that the United States Government has designated as a "terrorist
+            supporting" country, and that you aren't on any United States Government list of
+            prohibited or restricted parties.
+        </li>
+        <li>
+            You must comply with any third-party terms that apply when you use the app, such as your
+            mobile data agreement.
+        </li>
+        <li>
+            Apple and its subsidiaries are third-party beneficiaries of these terms, and once you
+            accept them, Apple has the right to enforce them against you as a third-party
+            beneficiary.
+        </li>
+    </ul>
+    <p>Questions, complaints and claims about the app go to us, at the address under Contact.</p>
+
+    <h2 id="google">If you got {NAME} from Google Play</h2>
+    <p>
+        Your use of Google Play and purchases made through it are also subject to the Google Play
+        Terms of Service and Google Payments terms. These terms are between you and {PUBLISHER}, not
+        Google, and Google isn't responsible for the app or for supporting it.
+    </p>
+
+    <h2 id="changes">Changes</h2>
+    <p>
+        We'll update the date at the top when these terms change, and tell you in the app before a
+        significant change takes effect. If you keep using {NAME} after that, the new terms apply.
+        If you don't agree with them, you can cancel your subscription and delete your account.
+    </p>
+
+    <h2 id="law">Governing law</h2>
+    <p>
+        These terms are governed by the laws of the State of Delaware, without regard to its
+        conflict-of-law rules. Nothing in these terms takes away rights you have under the consumer
+        laws of the place you live, including any right to bring a claim in your local courts.
+    </p>
+
+    <h2 id="contact">Contact</h2>
+    <p>
+        {NAME} is provided by {PUBLISHER}, a Delaware corporation.
+    </p>
+    <address>
+        {PUBLISHER}
+        <br />
+        Vancouver, British Columbia
+        <br />
+        Canada
+    </address>
+    <p>
+        Email: <a href={mail}>{SUPPORT_EMAIL}</a>
+    </p>
+</Prose>

@@ -1,0 +1,57 @@
+---
+// The page background for one band, as chosen by ART in site.ts. Every band of every page goes
+// through here, so switching the background is a one-word change.
+import Figures from "./figures.astro";
+import { band as figureBand, single, type Placed } from "./figures.ts";
+import MarginNotes from "./margin-notes.astro";
+import { band as noteBand } from "./margin-notes.ts";
+import { ART } from "./site.ts";
+
+interface Props {
+    /** The band's place on the page, from 0 at the top. */
+    index: number;
+}
+
+const { index } = Astro.props;
+
+// Bands over about 900 px on wide screens, which take a second figure in the mixed background.
+const TALL: Record<string, number[]> = {
+    "/": [],
+    "/support/": [1],
+    "/privacy/": [1],
+    "/terms/": [1],
+};
+const tall = TALL[Astro.url.pathname] ?? [];
+
+// Mixed: every band below the hero swaps one note for a figure, alternating sides, and a tall
+// band adds a second figure in the other margin, clear of that margin's note. Figures are
+// numbered in page order.
+const figures: Placed[] = [];
+let figureSide: "left" | "right" | undefined;
+if (ART === "mixed" && index > 0) {
+    figureSide = index % 2 === 1 ? "right" : "left";
+    const notes = noteBand(index).notes;
+    const swapped = notes.find((n) => n.side === figureSide);
+    const other = notes.find((n) => n.side !== figureSide);
+    let n = 1;
+    for (let j = 1; j < index; j++) n += tall.includes(j) ? 2 : 1;
+    const placed: { side: "left" | "right"; at: number; second: boolean }[] = [
+        { side: figureSide, at: swapped?.at ?? 0.5, second: false },
+    ];
+    if (tall.includes(index) && other) {
+        placed.push({ side: other.side, at: other.at < 0.5 ? 0.84 : 0.16, second: true });
+    }
+    placed
+        .sort((a, b) => a.at - b.at)
+        .forEach((p) => figures.push(single(n++, p.side, p.at, p.second)));
+}
+---
+
+{ART === "figures" && <Figures figures={figureBand(index)} />}
+{ART === "margin-notes" && <MarginNotes index={index} />}
+{ART === "mixed" && (
+    <>
+        <MarginNotes index={index} figureSide={figureSide} />
+        {figures.length > 0 && <Figures figures={figures} />}
+    </>
+)}

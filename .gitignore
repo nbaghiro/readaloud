@@ -2,6 +2,7 @@ node_modules/
 dist/
 .expo/
 web-build/
+.astro/
 ios/
 android/
 !apps/app/modules/*/ios/

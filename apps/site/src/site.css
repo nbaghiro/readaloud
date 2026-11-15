@@ -1,0 +1,314 @@
+/* Journal on the web: the light tokens, base type, the page frame, the phone frame, the header,
+   the footer and the reveal. Page-specific layout sits in each page. */
+
+:root {
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --serif: "EB Garamond", Garamond, Georgia, serif;
+    --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --edge: clamp(16px, 4vw, 56px);
+    /* The width the wide sections share with the fan. */
+    --wide: 1120px;
+
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --sunk: #f1f2f4;
+    --ink: #16181d;
+    --ink2: #474b55;
+    --ink3: #6a6e78;
+    --line: #e1e3e8;
+    --line2: #c9ccd3;
+    --rule: #16181d;
+    --accent: #1f3d6b;
+    --fill: #1f3d6b;
+    --fill-hi: #17305a;
+    --on-accent: #ffffff;
+    --wash: #e6ecf5;
+    --skip: #7d818a;
+    --logo-soft: #9aa0ab;
+    --danger: #9b2c2c;
+    color-scheme: light;
+}
+
+* {
+    box-sizing: border-box;
+}
+html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+}
+html,
+body {
+    margin: 0;
+}
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 18px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+}
+img,
+svg {
+    max-width: 100%;
+}
+a {
+    color: var(--accent);
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+}
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+.vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+.label {
+    font: 500 16px var(--serif);
+    color: var(--accent);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.1em;
+}
+.eq {
+    font-family: var(--serif);
+    font-style: normal;
+    white-space: nowrap;
+}
+.eq i {
+    font-style: italic;
+}
+.eq sub,
+.eq sup {
+    font-size: 0.68em;
+    line-height: 0;
+}
+
+/* The page frame, header and footer. */
+.page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 var(--edge);
+}
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 0;
+    position: relative;
+}
+.wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font: 600 20px/1 var(--serif);
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.wordmark svg {
+    flex: 0 0 auto;
+}
+.top nav {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font: 500 14px var(--sans);
+}
+.top nav a {
+    color: var(--ink2);
+    text-decoration: none;
+}
+.top nav a:hover,
+.top nav a[aria-current="page"] {
+    color: var(--accent);
+}
+.top nav .get {
+    color: var(--on-accent);
+    background: var(--fill);
+    border-radius: 4px;
+    padding: 8px 14px;
+}
+.top nav .get:hover {
+    color: var(--on-accent);
+    background: var(--fill-hi);
+}
+
+.foot {
+    margin-top: 140px;
+    border-top: 1px solid var(--line);
+    padding: 40px 0 48px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    position: relative;
+}
+.foot .who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: 14px/1.45 var(--sans);
+    color: var(--ink3);
+}
+.foot nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    font: 14px var(--sans);
+}
+.foot nav a {
+    color: var(--ink2);
+    text-decoration: none;
+}
+.foot nav a:hover {
+    color: var(--accent);
+}
+.foot .fine {
+    flex-basis: 100%;
+    margin: 0;
+    font: 13px var(--sans);
+    color: var(--ink3);
+}
+
+/* A phone around a 750×1624 screen. Size it with --w. */
+.dev {
+    --w: 320px;
+    position: relative;
+    width: var(--w);
+    aspect-ratio: 397 / 834;
+    padding: calc(var(--w) * 0.0277);
+    border-radius: calc(var(--w) * 0.158);
+    background: #050506;
+    flex: 0 0 auto;
+    box-shadow:
+        0 0 0 1.5px #2b2b2e,
+        0 0 0 3px #5d5c60,
+        0 0 0 4.5px #1b1b1d,
+        0 calc(var(--w) * 0.16) calc(var(--w) * 0.26) calc(var(--w) * -0.12) rgba(12, 18, 32, 0.5);
+}
+.dev img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--w) * 0.13);
+    object-fit: cover;
+    background: var(--sunk);
+}
+.dev::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--w) * 0.045);
+    left: 50%;
+    width: calc(var(--w) * 0.3);
+    height: calc(var(--w) * 0.088);
+    border-radius: 99px;
+    background: #000;
+    transform: translateX(-50%);
+}
+
+/* Feature text: a small-capital label, a heading and a paragraph. */
+.ft .label {
+    display: block;
+    margin-bottom: 8px;
+}
+.ft h2 {
+    font: 500 clamp(28px, 2.7vw, 38px)/1.1 var(--serif);
+    letter-spacing: -0.015em;
+    margin: 0;
+    text-wrap: balance;
+}
+.ft p {
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--ink2);
+    margin: 14px 0 0;
+    text-wrap: pretty;
+}
+
+/* Questions. */
+.faq details {
+    border-bottom: 1px solid var(--line);
+}
+.faq details:first-child {
+    border-top: 1px solid var(--rule);
+}
+.faq summary {
+    list-style: none;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20px;
+    gap: 16px;
+    align-items: baseline;
+    padding: 14px 0;
+    font: 500 20px/1.3 var(--serif);
+}
+.faq summary::-webkit-details-marker {
+    display: none;
+}
+.faq summary::after {
+    content: "+";
+    font: 400 20px/1 var(--sans);
+    color: var(--accent);
+    text-align: right;
+    transition: transform 0.2s var(--ease);
+}
+.faq details[open] summary::after {
+    transform: rotate(45deg);
+}
+.faq details p {
+    margin: 0 0 16px;
+    color: var(--ink2);
+    font-size: 17.5px;
+    line-height: 1.6;
+    max-width: 64ch;
+}
+
+/* Reveal: phones and sections rise a little as they scroll in. */
+.js .rv {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+        opacity 0.8s var(--ease),
+        transform 0.8s var(--ease);
+    transition-delay: var(--d, 0s);
+}
+.js .rv.in {
+    opacity: 1;
+    transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .js .rv {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .top nav {
+        gap: 16px;
+    }
+    .top nav .support {
+        display: none;
+    }
+    .foot {
+        margin-top: 100px;
+    }
+}
+@media (max-width: 480px) {
+    .ft p {
+        font-size: 17px;
+    }
+}

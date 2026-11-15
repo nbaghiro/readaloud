@@ -1,0 +1,143 @@
+---
+import Prose from "../prose.astro";
+import StoreBadges from "../store-badges.astro";
+import { NAME, SUPPORT_EMAIL } from "../site.ts";
+
+const mail = `mailto:${SUPPORT_EMAIL}`;
+---
+
+<Prose
+    title="Support"
+    description={`Help with ${NAME}: adding papers, listening, your subscription on the App Store or Google Play, and your account.`}
+    lead="Answers to common questions, and how to manage your subscription and account."
+>
+    <h2 id="contact">Contact</h2>
+    <p>
+        For anything not covered here, email <a href={mail}>{SUPPORT_EMAIL}</a>. Write from the
+        address you sign in with, and tell us which phone you use and, if it's about a paper, its
+        title or link.
+    </p>
+
+    <h2 id="get-the-app">Get the app</h2>
+    <p>
+        {NAME} is for iPhone and Android. Get it from the App Store or Google Play, then sign in
+        with your email address. Your library comes with your account, so you can use it on more
+        than one phone.
+    </p>
+    <div class="badges-row">
+        <StoreBadges />
+    </div>
+
+    <h2 id="questions">Questions</h2>
+
+    <h3>What can I add?</h3>
+    <p>
+        A paper on arXiv, by its link or its ID, or any text you paste in, such as an article or a
+        chapter of notes. PDFs, scanned pages, DOIs and other web links can’t be added in this
+        version yet. If a paper is on arXiv, its arXiv link always works.
+    </p>
+
+    <h3>Can I forward a newsletter or an article?</h3>
+    <p>
+        Not in this version yet. Your account already has a private forwarding address, under Add
+        then Forward email, but mail sent to it doesn't reach your library yet. For now, paste the
+        article's text instead.
+    </p>
+
+    <h3>An equation or word was read wrongly</h3>
+    <p>
+        Some notation has no single spoken form, so the equation stays marked on the page while it's
+        read. Tell us about a misread word from Settings, Report a mispronounced word, or by email
+        with the paper and the sentence.
+    </p>
+
+    <h3>Can I hear citations, footnotes or captions?</h3>
+    <p>
+        Yes. In Settings, under Skip while reading, turn off the switch for inline citations,
+        footnotes, the reference list, figure captions or page headers, and that part is read in
+        place.
+    </p>
+
+    <h3>Does it keep playing with the screen locked?</h3>
+    <p>
+        Yes. Playback continues with the screen locked, and play, pause and the sentence controls
+        work from the lock screen, the phone's media controls and headphone buttons.
+    </p>
+
+    <h3>Which voices are there?</h3>
+    <p>
+        English voices with a choice of accents. Choose one from the player, where each voice has a
+        sample you can play first. Without a plan, two voices are available.
+    </p>
+
+    <h2 id="subscription">Your subscription</h2>
+    <p>
+        A plan is $59.99 a year or $9.99 a month in the United States, and starts with seven days
+        free. The store shows the price in your currency before you subscribe. The app reminds you
+        two days before the trial ends. Without a plan, you can keep using {NAME} with up to three
+        papers. The full rules are in the <a href="/terms/#subscriptions">terms</a>.
+    </p>
+
+    <h3 id="restore">Restore purchases</h3>
+    <p>
+        If you've subscribed and the app doesn't show your plan, for example on a new phone, open
+        Settings and tap Restore purchase. Use the same Apple account or Google account you
+        subscribed with. If that doesn't help, email us with the date of the purchase.
+    </p>
+
+    <h3 id="cancel">Cancel a subscription</h3>
+    <p>
+        A subscription belongs to the store you bought it from, so you cancel it there. Cancel at
+        least 24 hours before it renews, or before the free trial ends, to avoid the next charge.
+        You keep the plan until the end of the period you've paid for.
+    </p>
+    <ul>
+        <li>
+            <strong>iPhone:</strong> open Settings, tap your name, then Subscriptions, choose {NAME}{" "}
+            and tap Cancel Subscription. You can also get there from Settings, Cancel any time, in
+            the app.
+        </li>
+        <li>
+            <strong>Android:</strong> open the Google Play app, tap your profile picture, then
+            Payments and subscriptions, Subscriptions, choose {NAME} and tap Cancel subscription.
+        </li>
+    </ul>
+
+    <h3 id="refunds">Refunds</h3>
+    <p>
+        For App Store purchases, Apple handles refunds: ask at{" "}
+        <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. For Google Play
+        purchases, you can ask Google Play within 48 hours of the purchase. After that, email us and
+        we'll look at the request.
+    </p>
+
+    <h2 id="account">Your account</h2>
+
+    <h3 id="sign-in">I didn't get a sign-in code</h3>
+    <p>
+        Codes arrive within a minute or two. Check your spam folder, and that the address is spelled
+        correctly. Each code works for ten minutes, and you can ask for a new one after 30 seconds.
+    </p>
+
+    <h3 id="delete">Delete your account and data</h3>
+    <p>
+        In the app, open Settings and tap Delete account. This deletes your account and everything
+        in it for good: your library, the files and photos you uploaded, your notes, listening
+        progress and settings. The audio cached on your phone is removed when you delete the app.
+    </p>
+    <p>
+        Deleting your account doesn't cancel a subscription. <a href="#cancel">Cancel it</a> in your
+        App Store or Google Play account first, so you aren't charged again.
+    </p>
+    <p>
+        If you can't open the app, email <a href={mail}>{SUPPORT_EMAIL}</a> from the address you
+        sign in with and ask us to delete your account. We'll confirm once it's done. The{" "}
+        <a href="/privacy/#how-long">privacy policy</a> explains what happens to backups.
+    </p>
+</Prose>
+
+<style>
+    .badges-row {
+        margin-top: 18px;
+    }
+</style>

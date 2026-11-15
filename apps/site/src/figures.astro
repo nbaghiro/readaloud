@@ -1,0 +1,94 @@
+---
+// A band of figures in the margins, placed inside a section that is position: relative. Like
+// the margin notes it spans the full window width behind the content and is hidden from screen
+// readers. Figures need a margin of about 80 px, so narrower windows and phones leave them out.
+import type { Placed } from "./figures.ts";
+
+interface Props {
+    figures: Placed[];
+}
+
+const { figures } = Astro.props;
+---
+
+<div class="fg" aria-hidden="true">
+    {figures.map((p) => (
+        <span
+            class:list={["fg-fig", p.side, { "tall-only": p.tallOnly }]}
+            style={`--at: ${(p.at * 100).toFixed(2)}%; --ratio: ${p.ratio.toFixed(3)}`}
+            set:html={p.svg}
+        />
+    ))}
+</div>
+
+<style>
+    .fg {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(50% - 50vw);
+        width: 100vw;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+        container-type: size;
+        display: none;
+    }
+    .fg-fig {
+        position: absolute;
+        /* Scaled to the margin outside the 1120 px column, and kept inside the band. */
+        --w: clamp(56px, calc((100vw - 1120px) / 2 - 32px), 100px);
+        --h: calc(var(--w) * var(--ratio));
+        top: clamp(16px, calc(var(--at) - var(--h) / 2), calc(100% - var(--h) - 16px));
+        width: var(--w);
+        /* At least 12 px clear of the column where the margin is narrow. */
+        --edge-gap: max(4px, calc(((100vw - 1120px) / 2 - var(--w)) / 2));
+        font-family: var(--serif);
+    }
+    .fg-fig :global(svg) {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+    .fg-fig.left {
+        left: var(--edge-gap);
+    }
+    .fg-fig.right {
+        right: var(--edge-gap);
+    }
+    .fg-fig.tall-only {
+        display: none;
+    }
+    .fg :global(.s-ink) {
+        stroke: var(--ink);
+    }
+    .fg :global(.s-acc) {
+        stroke: var(--accent);
+    }
+    .fg :global(.f-ink) {
+        fill: var(--ink);
+    }
+    .fg :global(.f-acc) {
+        fill: var(--accent);
+    }
+    .fg :global(.f-bg) {
+        fill: var(--bg);
+    }
+    /* Keep in step with the breakpoint in margin-notes.astro, where a note stands in for a figure. */
+    @media (min-width: 1300px) {
+        .fg {
+            display: block;
+        }
+    }
+    @container (min-height: 900px) {
+        .fg-fig.tall-only {
+            display: block;
+        }
+    }
+    @media print {
+        .fg {
+            display: none;
+        }
+    }
+</style>
