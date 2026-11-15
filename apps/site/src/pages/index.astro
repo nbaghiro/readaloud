@@ -333,7 +333,7 @@ const QUESTIONS = [
     }
     .reel {
         position: relative;
-        --rw: min(1480px, calc(100vw - 2 * var(--edge)));
+        --rw: min(1600px, calc(100vw - 2 * var(--edge)));
         width: var(--rw);
         margin: 56px 0 0 calc(50% - var(--rw) / 2);
         border-top: 3px double var(--rule);
@@ -345,7 +345,8 @@ const QUESTIONS = [
         gap: var(--gap);
         list-style: none;
         margin: 0;
-        padding: 44px var(--edge) 34px;
+        --fade: 56px;
+        padding: 44px var(--fade) 34px;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         scrollbar-width: none;
@@ -583,6 +584,7 @@ const QUESTIONS = [
         }
         .frames {
             --gap: 28px;
+            --fade: 28px;
         }
         .frames li,
         .frames .dev {
@@ -604,10 +606,31 @@ const QUESTIONS = [
 </style>
 
 <script>
-    // Open the strip on its middle screen, so it crops evenly at both edges.
-    for (const frames of document.querySelectorAll<HTMLElement>(".frames")) {
+    // Size the strip to a whole, odd number of phones and open it on the middle one, so the
+    // first view shows every phone uncut and the fades fall just outside them.
+    for (const reel of document.querySelectorAll<HTMLElement>(".reel")) {
+        const frames = reel.querySelector<HTMLElement>(".frames");
+        if (!frames) continue;
         const items = frames.querySelectorAll("li");
-        const mid = items[Math.floor(items.length / 2)];
-        if (mid) frames.scrollLeft = mid.offsetLeft + mid.offsetWidth / 2 - frames.clientWidth / 2;
+        const fit = () => {
+            const first = items[0];
+            if (!first) return;
+            const style = getComputedStyle(frames);
+            const w = first.getBoundingClientRect().width;
+            const gap = parseFloat(style.columnGap) || 0;
+            const fade = parseFloat(style.paddingLeft) || 0;
+            const vw = document.documentElement.clientWidth;
+            const edge = Math.min(56, Math.max(16, vw * 0.04));
+            const room = Math.min(1600, vw - 2 * edge);
+            let n = Math.max(1, Math.floor((room - 2 * fade + gap) / (w + gap)));
+            if (n % 2 === 0) n -= 1;
+            n = Math.min(n, items.length);
+            reel.style.setProperty("--rw", `${n * w + (n - 1) * gap + 2 * fade}px`);
+            const mid = items[Math.floor(items.length / 2)];
+            if (mid)
+                frames.scrollLeft = mid.offsetLeft + mid.offsetWidth / 2 - frames.clientWidth / 2;
+        };
+        fit();
+        addEventListener("resize", fit);
     }
 </script>
