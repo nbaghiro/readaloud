@@ -24,6 +24,7 @@ const FRAMES = [
         "A figure sits where the paper puts it, and its caption is skipped.",
     ],
     ["algorithm", "Algorithms as set.", "Announced by name and length, not read line by line."],
+    ["equation", "Equations in words.", "Marked whole while it’s read as one phrase."],
     ["ricci", "Pure maths too.", "Perelman’s entropy formula, with each equation read in words."],
     ["now-playing", "Now playing.", "The section, the page and the time left, at 1.20×."],
     [
@@ -104,11 +105,6 @@ const QUESTIONS = [
             </p>
         </div>
         <div class="reel rv" style="--d: 0.12s">
-            <button class="nav prev" type="button" aria-label="Previous screens" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M15 5l-7 7 7 7"></path>
-                </svg>
-            </button>
             <ol class="frames" tabindex="0" aria-label="Screens from the app">
                 {FRAMES.map(([shot, title, line], i) => (
                     <li>
@@ -119,11 +115,6 @@ const QUESTIONS = [
                     </li>
                 ))}
             </ol>
-            <button class="nav next" type="button" aria-label="More screens">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M9 5l7 7-7 7"></path>
-                </svg>
-            </button>
         </div>
     </section>
 
@@ -361,7 +352,7 @@ const QUESTIONS = [
     }
     .reel {
         position: relative;
-        margin: 56px calc(-1 * var(--edge)) 0;
+        margin: 56px calc(50% - 50vw) 0;
         border-top: 3px double var(--rule);
         border-bottom: 1px solid var(--rule);
     }
@@ -371,10 +362,9 @@ const QUESTIONS = [
         gap: var(--gap);
         list-style: none;
         margin: 0;
-        padding: 44px max(var(--edge), calc((100vw - var(--wide)) / 2)) 34px;
+        padding: 44px var(--edge) 34px;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
-        scroll-padding-inline: max(var(--edge), calc((100vw - var(--wide)) / 2));
         scrollbar-width: none;
         outline: none;
     }
@@ -384,7 +374,7 @@ const QUESTIONS = [
     .frames li {
         flex: 0 0 auto;
         width: 258px;
-        scroll-snap-align: start;
+        scroll-snap-align: center;
     }
     .frames .dev {
         --w: 258px;
@@ -404,42 +394,6 @@ const QUESTIONS = [
     .cap b {
         font-weight: 500;
         color: var(--ink);
-    }
-    .reel .nav {
-        position: absolute;
-        top: calc(44px + 258px * 834 / 397 / 2);
-        translate: 0 -50%;
-        z-index: 2;
-        width: 46px;
-        height: 46px;
-        display: grid;
-        place-items: center;
-        border: 1px solid var(--rule);
-        border-radius: 50%;
-        background: var(--bg);
-        color: var(--ink);
-        cursor: pointer;
-        box-shadow: 0 6px 18px rgb(0 0 0 / 0.08);
-        transition: opacity 0.2s;
-    }
-    .reel .nav:disabled {
-        opacity: 0;
-        pointer-events: none;
-    }
-    .reel .prev {
-        left: max(12px, calc((100vw - var(--wide)) / 2 - 70px));
-    }
-    .reel .next {
-        right: max(12px, calc((100vw - var(--wide)) / 2 - 70px));
-    }
-    .reel svg {
-        width: 20px;
-        height: 20px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.8;
-        stroke-linecap: round;
-        stroke-linejoin: round;
     }
 
     /* Two phones, each with its own text under it. */
@@ -626,9 +580,6 @@ const QUESTIONS = [
             width: 220px;
             --w: 220px;
         }
-        .reel .nav {
-            display: none;
-        }
         .duo {
             grid-template-columns: minmax(0, 1fr);
             gap: 90px;
@@ -659,27 +610,10 @@ const QUESTIONS = [
 </style>
 
 <script>
-    for (const reel of document.querySelectorAll<HTMLElement>(".reel")) {
-        const frames = reel.querySelector<HTMLElement>(".frames");
-        const prev = reel.querySelector<HTMLButtonElement>(".prev");
-        const next = reel.querySelector<HTMLButtonElement>(".next");
-        if (!frames || !prev || !next) continue;
-        const step = () => {
-            const li = frames.querySelector("li");
-            return li ? li.getBoundingClientRect().width + 44 : 300;
-        };
-        const update = () => {
-            prev.disabled = frames.scrollLeft < 4;
-            next.disabled = frames.scrollLeft + frames.clientWidth > frames.scrollWidth - 4;
-        };
-        prev.addEventListener("click", () =>
-            frames.scrollBy({ left: -step() * 2, behavior: "smooth" }),
-        );
-        next.addEventListener("click", () =>
-            frames.scrollBy({ left: step() * 2, behavior: "smooth" }),
-        );
-        frames.addEventListener("scroll", update, { passive: true });
-        addEventListener("resize", update);
-        update();
+    // Open the strip on its middle screen, so it crops evenly at both edges.
+    for (const frames of document.querySelectorAll<HTMLElement>(".frames")) {
+        const items = frames.querySelectorAll("li");
+        const mid = items[Math.floor(items.length / 2)];
+        if (mid) frames.scrollLeft = mid.offsetLeft + mid.offsetWidth / 2 - frames.clientWidth / 2;
     }
 </script>
