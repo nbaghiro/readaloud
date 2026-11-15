@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>readaloud screens</title>
-<script>try { var t = localStorage.getItem("ra-shots-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,28 +15,12 @@
   --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --gutter: 32px;
 }
-:root, [data-theme="light"] {
+:root {
   --bg: #ffffff; --sunk: #f1f2f4; --ink: #16181d; --ink2: #474b55; --ink3: #6a6e78;
   --line: #e1e3e8; --line2: #c9ccd3; --rule: #16181d;
   --accent: #1f3d6b; --fill: #1f3d6b; --on-accent: #ffffff;
   --frame-ring: #5d5c60; --frame-drop: rgba(12, 18, 32, .45);
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #111317; --sunk: #0c0e11; --ink: #e4e6ea; --ink2: #a8adb6; --ink3: #868b95;
-    --line: #2a2d33; --line2: #3a3e46; --rule: #e4e6ea;
-    --accent: #9fb8e3; --fill: #3a62a8; --on-accent: #ffffff;
-    --frame-ring: #6a696e; --frame-drop: rgba(0, 0, 0, .7);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #111317; --sunk: #0c0e11; --ink: #e4e6ea; --ink2: #a8adb6; --ink3: #868b95;
-  --line: #2a2d33; --line2: #3a3e46; --rule: #e4e6ea;
-  --accent: #9fb8e3; --fill: #3a62a8; --on-accent: #ffffff;
-  --frame-ring: #6a696e; --frame-drop: rgba(0, 0, 0, .7);
-  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -54,7 +37,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 10px; border-bottom: 3px double var(--rule); }
 .wordmark { display: inline-flex; align-items: center; gap: 9px; font: 600 20px/1 var(--serif); color: var(--ink); text-decoration: none; }
 .wordmark svg { width: 28px; height: 28px; }
-.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.theme { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line2); border-radius: 50%; background: var(--bg); color: var(--ink); cursor: pointer; padding: 0; }
+.theme:hover { border-color: var(--ink3); }
+.theme svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+body.dark-only .theme .sun, body:not(.dark-only) .theme .moon { display: none; }
 .seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 4px; overflow: hidden; }
 .seg button { font: 500 13px var(--sans); color: var(--ink2); padding: 7px 11px; }
 .seg button + button { border-left: 1px solid var(--line2); }
@@ -103,17 +89,10 @@ a.dev:hover { box-shadow: 0 0 0 1.5px #2b2b2e, 0 0 0 3px var(--accent), 0 0 0 4.
 <div class="wrap">
   <div class="top">
     <span class="wordmark"><svg viewBox="5 5.5 90 90" aria-hidden="true"><path d="M50 28C40 21 24 21 10 25V77C24 73 40 73 50 80Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M50 28C60 21 76 21 90 25V77C76 73 60 73 50 80Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M19 38H41M19 48H41M19 58H35M59 37H81M59 59H75" stroke="currentColor" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/><path d="M59 48H81" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round"/></svg>readaloud</span>
-    <div class="controls">
-      <div class="seg" role="group" aria-label="Shots">
-        <button type="button" data-show="both" aria-pressed="true">Both</button>
-        <button type="button" data-show="light-only" aria-pressed="false">Light</button>
-        <button type="button" data-show="dark-only" aria-pressed="false">Dark</button>
-      </div>
-      <div class="seg" role="group" aria-label="Page theme">
-        <button type="button" data-page="light" aria-pressed="false">Paper</button>
-        <button type="button" data-page="dark" aria-pressed="false">Night</button>
-      </div>
-    </div>
+    <button type="button" class="theme" aria-label="Show the dark screens" title="Light or dark screens">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>
+    </button>
   </div>
 
   <div class="intro">
@@ -254,26 +233,18 @@ document.getElementById("groups").innerHTML = GROUPS.map(g => {
 document.getElementById("toc").innerHTML = GROUPS.map(g => `<a href="#${g.id}">${esc(g.title)}</a>`).join("") + `<span>${total} screens, ${total * 2} PNGs</span>`;
 document.getElementById("missing").innerHTML = MISSING.map(m => `<li>${m}</li>`).join("");
 
-const showButtons = document.querySelectorAll("[data-show]");
+// One switch for the screens: light or dark. The page itself stays light.
+const themeButton = document.querySelector(".theme");
 function show(mode) {
-  document.body.classList.remove("light-only", "dark-only", "one");
-  if (mode !== "both") document.body.classList.add(mode, "one");
-  showButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.show === mode)));
-  try { localStorage.setItem("ra-shots-show", mode); } catch (e) {}
+  document.body.classList.remove("light-only", "dark-only");
+  document.body.classList.add(mode, "one");
+  themeButton.setAttribute("aria-label", mode === "dark-only" ? "Show the light screens" : "Show the dark screens");
+  try { localStorage.setItem("ra-shots-mode", mode); } catch (e) {}
 }
-showButtons.forEach(b => b.addEventListener("click", () => show(b.dataset.show)));
-try { show(localStorage.getItem("ra-shots-show") || "both"); } catch (e) { show("both"); }
-
-const pageButtons = document.querySelectorAll("[data-page]");
-const current = () => document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-function paintPage() { pageButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.page === current()))); }
-pageButtons.forEach(b => b.addEventListener("click", () => {
-  document.documentElement.setAttribute("data-theme", b.dataset.page);
-  try { localStorage.setItem("ra-shots-theme", b.dataset.page); } catch (e) {}
-  paintPage();
-}));
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintPage);
-paintPage();
+themeButton.addEventListener("click", () => show(document.body.classList.contains("dark-only") ? "light-only" : "dark-only"));
+let saved = "light-only";
+try { saved = localStorage.getItem("ra-shots-mode") || "light-only"; } catch (e) {}
+show(saved === "dark-only" ? "dark-only" : "light-only");
 
 </script>
 </body>
