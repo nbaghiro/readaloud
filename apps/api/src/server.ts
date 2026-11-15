@@ -10,6 +10,7 @@ import { entitlementRoutes } from "./entitlement.ts";
 import { ApiError, errorDetail, isProduction, log, productionProblems } from "./http.ts";
 import { libraryRoutes } from "./library.ts";
 import { healthy as storageHealthy } from "./storage.ts";
+import { waitlistRoutes } from "./waitlist.ts";
 
 function reachable(): Promise<boolean> {
     return sql`select 1`.then(
@@ -26,7 +27,7 @@ export function createApp(): Hono {
     app.use("*", async (c, next) => {
         const started = performance.now();
         await next();
-        if (c.req.path === "/health" || c.req.path.startsWith("/v1/files/")) return;
+        if (c.req.path.startsWith("/health") || c.req.path.startsWith("/v1/files/")) return;
         log("info", "request", {
             method: c.req.method,
             path: c.req.path,
@@ -45,7 +46,10 @@ export function createApp(): Hono {
         })(c, next);
     });
 
-    app.get("/health", async (c) => {
+    // Render checks this one often, so it leaves the database alone and Neon can scale to zero.
+    app.get("/health", (c) => c.json({ ok: true }));
+
+    app.get("/health/deep", async (c) => {
         const database = await reachable();
         const storage = await storageHealthy();
         const ok = database && storage;
@@ -57,6 +61,7 @@ export function createApp(): Hono {
     app.route("/", documentRoutes);
     app.route("/", entitlementRoutes);
     app.route("/", emailInRoutes);
+    app.route("/", waitlistRoutes);
 
     app.notFound((c) => c.json({ code: "not_found", message: "Not found." }, 404));
 

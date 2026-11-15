@@ -22,6 +22,13 @@
             "when": 1794778670441,
             "tag": "0002_drop_suggestion_signals",
             "breakpoints": true
+        },
+        {
+            "idx": 3,
+            "version": "7",
+            "when": 1794785918750,
+            "tag": "0003_waitlist",
+            "breakpoints": true
         }
     ]
 }

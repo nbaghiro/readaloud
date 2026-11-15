@@ -111,12 +111,21 @@ export const entitlements = pgTable("entitlements", {
     updatedAt: now("updated_at"),
 });
 
-const schema = { accounts, emailCodes, sessions, records, documents, entitlements };
+/** People waiting for the app, from the site's /get/ page. One row per address. */
+export const waitlist = pgTable("waitlist", {
+    email: text("email").primaryKey(),
+    platform: text("platform").$type<"ios" | "android">(),
+    source: text("source").notNull(),
+    createdAt: now("created_at"),
+});
+
+const schema = { accounts, emailCodes, sessions, records, documents, entitlements, waitlist };
 
 export const databaseUrl =
     process.env.DATABASE_URL ?? "postgres://readaloud:readaloud@localhost:8151/readaloud";
 
-export const sql = postgres(databaseUrl, { max: 10, onnotice: () => {} });
+// Idle connections close after a minute, so a quiet API lets Neon's compute suspend.
+export const sql = postgres(databaseUrl, { max: 10, idle_timeout: 60, onnotice: () => {} });
 export const db = drizzle(sql, { schema });
 export type Db = typeof db;
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];

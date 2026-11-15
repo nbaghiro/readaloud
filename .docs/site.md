@@ -83,7 +83,8 @@ The body of the response is ignored. The site is on another origin, so the endpo
 the CORS preflight (`OPTIONS`) and the `POST` with `Access-Control-Allow-Origin` set to the site's
 origin, `Access-Control-Allow-Methods: POST` and `Access-Control-Allow-Headers: Content-Type`. It
 should rate limit by IP address, store the email, platform, source and time, and delete an entry
-once the launch email has been sent or on request, as the privacy policy says. If
+once the launch email has been sent or on request, as the privacy policy says. The API's `POST /v1/waitlist` (`apps/api/src/waitlist.ts`) does all of this, and production
+builds the site with `PUBLIC_WAITLIST_URL=https://api.readaloud.live/v1/waitlist`. If
 `PUBLIC_WAITLIST_URL` is unset, the page never pretends to succeed: every submission shows the
 error state with the support address.
 

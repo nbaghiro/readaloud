@@ -37,6 +37,12 @@ queue are still open; locally the API runs as `.docs/test-accounts.md` describes
   in isn't available in this version yet.").
 - **Developer tools.** "Simulate offline" and "Slow network" (`src/network-flags.ts`) apply to
   every call in `api.ts` and to fetching from arXiv. Development builds only.
+- **Health.** `GET /health` answers `{ "ok": true }` without touching the database, so Render's
+  frequent check lets Neon's compute sleep. `GET /health/deep` checks the database and storage and
+  answers 503 when either is down. Idle database connections close after a minute.
+- **Waitlist.** `POST /v1/waitlist` is the site's form, not the app's: the contract is in
+  `.docs/site.md`. It keeps the first sign-up for each address, limits each IP to 10 an hour and
+  answers CORS only for the origins in `CORS_ORIGINS` (readaloud.live and www by default).
 - **Ports.** The API is on 8150, Postgres on 8151 and storage on 8152. 8153 is Metro.
 - **Tests.** `apps/api/src/*.test.ts` run against the Docker services on their own database
   (`readaloud_test`) and bucket (`readaloud-test`), emptied at the start of each run. `pnpm check`

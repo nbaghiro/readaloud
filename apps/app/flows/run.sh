@@ -14,7 +14,7 @@ if ! curl -s http://localhost:8153/status | grep -q running; then
     echo "Metro isn't running on 8153. Start it with pnpm --filter app start." >&2
     exit 1
 fi
-if ! curl -s http://localhost:8150/health | grep -q '"ok":true'; then
+if ! curl -s http://localhost:8150/health/deep | grep -q '"ok":true'; then
     echo "The API isn't running on 8150. Start it with pnpm api." >&2
     exit 1
 fi

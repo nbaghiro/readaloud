@@ -32,7 +32,7 @@ anything else in those accounts (a folder you made, a paper you added) is delete
 so a phone that's signed in sees it go. Covers, figures and paper bodies are uploaded to storage
 only when they changed, so a run takes about a second. Other accounts aren't touched.
 
-`curl localhost:8150/health` says whether the API reaches the database and storage.
+`curl localhost:8150/health/deep` says whether the API reaches the database and storage; `/health` only says the API is up.
 
 ## Running the app
 
