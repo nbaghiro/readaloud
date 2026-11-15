@@ -12,16 +12,12 @@ export function roman(n: number): string {
     return ROMAN[n - 1] ?? String(n);
 }
 
-/**
- * A folder: caret, roman numeral, name, a dotted leader and the count. A folder just made
- * (`arriving`) fades in under a brief wash.
- */
+/** A folder: caret, roman numeral, name, a dotted leader and the count. */
 export function FolderRow({
     index,
     name,
     count,
     open,
-    arriving = false,
     onPress,
     onLongPress,
 }: {
@@ -29,23 +25,12 @@ export function FolderRow({
     name: string;
     count: number;
     open: boolean;
-    arriving?: boolean;
     onPress: () => void;
     onLongPress?: () => void;
 }) {
     const palette = usePalette();
     const duration = useDuration(DURATION.caret);
-    const arrival = useDuration(DURATION.arrive);
     const [turn] = useState(() => new Animated.Value(open ? 1 : 0));
-    const [shown] = useState(() => new Animated.Value(arriving ? 0 : 1));
-    useEffect(() => {
-        Animated.timing(shown, {
-            toValue: 1,
-            duration: arrival,
-            easing: EASE,
-            useNativeDriver: true,
-        }).start();
-    }, [shown, arrival]);
     useEffect(() => {
         Animated.timing(turn, {
             toValue: open ? 1 : 0,
@@ -55,48 +40,40 @@ export function FolderRow({
         }).start();
     }, [open, duration, turn]);
     const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "90deg"] });
-    const rise = shown.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] });
-    const wash = shown.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
     return (
-        <Animated.View style={{ opacity: shown, transform: [{ translateY: rise }] }}>
-            <Animated.View
-                pointerEvents="none"
-                style={[StyleSheet.absoluteFill, { backgroundColor: palette.wash, opacity: wash }]}
-            />
-            <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: open }}
-                accessibilityLabel={`${name}, ${count}`}
-                onPress={onPress}
-                onLongPress={onLongPress}
-                style={[styles.lead, { borderBottomColor: palette.line }]}
+        <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            accessibilityLabel={`${name}, ${count}`}
+            onPress={onPress}
+            onLongPress={onLongPress}
+            style={[styles.lead, { borderBottomColor: palette.line }]}
+        >
+            <Animated.Text
+                style={[styles.caret, { color: palette.accent, transform: [{ rotate }] }]}
             >
-                <Animated.Text
-                    style={[styles.caret, { color: palette.accent, transform: [{ rotate }] }]}
-                >
-                    ▸
-                </Animated.Text>
-                <Text style={[styles.numeral, { color: palette.accent }]}>{roman(index)}.</Text>
-                <Text numberOfLines={1} style={[styles.name, { color: palette.ink }]}>
-                    {name}
-                </Text>
-                <View style={styles.leader}>
-                    <Svg width="100%" height={3}>
-                        <Line
-                            x1={1}
-                            y1={1.5}
-                            x2="100%"
-                            y2={1.5}
-                            stroke={palette.ink3}
-                            strokeWidth={1.5}
-                            strokeLinecap="round"
-                            strokeDasharray="0.01 3.5"
-                        />
-                    </Svg>
-                </View>
-                <Text style={[styles.count, { color: palette.ink2 }]}>{count}</Text>
-            </Pressable>
-        </Animated.View>
+                ▸
+            </Animated.Text>
+            <Text style={[styles.numeral, { color: palette.accent }]}>{roman(index)}.</Text>
+            <Text numberOfLines={1} style={[styles.name, { color: palette.ink }]}>
+                {name}
+            </Text>
+            <View style={styles.leader}>
+                <Svg width="100%" height={3}>
+                    <Line
+                        x1={1}
+                        y1={1.5}
+                        x2="100%"
+                        y2={1.5}
+                        stroke={palette.ink3}
+                        strokeWidth={1.5}
+                        strokeLinecap="round"
+                        strokeDasharray="0.01 3.5"
+                    />
+                </Svg>
+            </View>
+            <Text style={[styles.count, { color: palette.ink2 }]}>{count}</Text>
+        </Pressable>
     );
 }
 

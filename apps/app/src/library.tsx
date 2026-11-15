@@ -1,13 +1,11 @@
 import type { Folder, LibraryItem, Progress } from "@readaloud/core/library-sync";
 import { countOf } from "@readaloud/core/number-words";
-import { starterOffer } from "@readaloud/core/starter-folders";
 import { minutes } from "@readaloud/core/timing";
 import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ContentsRow } from "./contents-row.tsx";
-import { FolderDrawer } from "./folder-drawer.tsx";
 import { FolderPaperRow, FolderRow } from "./folder-row.tsx";
 import { FONT, SERIF_ITALIC } from "./fonts.ts";
 import { Icon, ICON_SIZE } from "./icons.tsx";
@@ -27,7 +25,6 @@ import { SectionHead } from "./section-head.tsx";
 import { useSession } from "./session.ts";
 import { wordsPerMinute } from "./playback.ts";
 import { useSettings } from "./settings.ts";
-import { StarterAlso, StarterRows } from "./starter-folders.tsx";
 import { StatusBackdrop } from "./status-backdrop.tsx";
 import { Toast, useToast } from "./toast.tsx";
 import { Masthead } from "./type.tsx";
@@ -42,7 +39,7 @@ function inProgress(progress: Progress | undefined): boolean {
 /**
  * The Folders tab: every folder with a Roman numeral, a dotted leader and its count, open folders
  * listing their papers, then the papers added most recently. Long-press a folder to rename or
- * delete it, and a paper to move it. Until there are three folders, ready names make one in a tap.
+ * delete it, and a paper to move it.
  */
 export function Library() {
     const palette = usePalette();
@@ -55,7 +52,6 @@ export function Library() {
     const { speed, voiceId } = useSettings();
     const toast = useToast();
     const [showAll, setShowAll] = useState(false);
-    const [arrived, setArrived] = useState<string | null>(null);
     const accountId = session.status === "signedIn" ? session.accountId : null;
     const { open, toggle } = useOpenFolders(accountId, folders[0]?.id ?? null);
     const progress = useMemo(() => new Map(all.map((entry) => [entry.id, entry])), [all]);
@@ -78,18 +74,12 @@ export function Library() {
 
     const openPaper = (id: string) => router.push({ pathname: "/reader/[id]", params: { id } });
 
-    const offer = starterOffer(folders.map((folder) => folder.name));
-
-    const create = (name: string): Folder => {
-        const folder = addFolder(name);
-        setArrived(folder.id);
-        if (!open.includes(folder.id)) toggle(folder.id);
-        return folder;
-    };
-
     const newFolder = async (): Promise<Folder | null> => {
         const name = await askText("New folder", { action: "Create" });
-        return name === null ? null : create(name);
+        if (name === null) return null;
+        const folder = addFolder(name);
+        if (!open.includes(folder.id)) toggle(folder.id);
+        return folder;
     };
 
     const folderMenu = async (folder: Folder) => {
@@ -169,7 +159,6 @@ export function Library() {
                                     name={folder.name}
                                     count={papers.length}
                                     open={isOpen}
-                                    arriving={folder.id === arrived}
                                     onPress={() => toggle(folder.id)}
                                     onLongPress={() => {
                                         folderMenu(folder).catch(() => undefined);
@@ -193,39 +182,25 @@ export function Library() {
                                       ))
                                     : null}
                                 {isOpen && papers.length === 0 ? (
-                                    <FolderDrawer name={folder.name} />
+                                    <Text style={[styles.emptyFolder, { color: palette.ink3 }]}>
+                                        Nothing here yet. Long-press a paper to move it here.
+                                    </Text>
                                 ) : null}
                             </View>
                         );
                     })}
-                    {offer.kind === "rows" ? (
-                        <StarterRows
-                            names={offer.names}
-                            onPick={create}
-                            onOwn={() => {
-                                newFolder().catch(() => undefined);
-                            }}
-                        />
-                    ) : (
-                        <Pressable
-                            accessibilityRole="button"
-                            onPress={() => {
-                                newFolder().catch(() => undefined);
-                            }}
-                            style={({ pressed }) => [
-                                styles.newFolder,
-                                { opacity: pressed ? 0.6 : 1 },
-                            ]}
-                        >
-                            <Icon name="plus" color={palette.accent} size={ICON_SIZE.small} />
-                            <Text style={[styles.newFolderText, { color: palette.accent }]}>
-                                New folder
-                            </Text>
-                        </Pressable>
-                    )}
-                    {offer.kind === "also" ? (
-                        <StarterAlso names={offer.names} onPick={create} />
-                    ) : null}
+                    <Pressable
+                        accessibilityRole="button"
+                        onPress={() => {
+                            newFolder().catch(() => undefined);
+                        }}
+                        style={({ pressed }) => [styles.newFolder, { opacity: pressed ? 0.6 : 1 }]}
+                    >
+                        <Icon name="plus" color={palette.accent} size={ICON_SIZE.small} />
+                        <Text style={[styles.newFolderText, { color: palette.accent }]}>
+                            New folder
+                        </Text>
+                    </Pressable>
                 </View>
 
                 <SectionHead
@@ -305,6 +280,7 @@ const styles = StyleSheet.create({
     flex: { flex: 1 },
     mast: { marginTop: 10 },
     tree: { marginTop: 10, marginHorizontal: 22 },
+    emptyFolder: { ...SERIF_ITALIC, fontSize: 14, paddingVertical: 6, paddingLeft: 52 },
     newFolder: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 10 },
     newFolderText: { fontFamily: FONT.sansMedium, fontSize: 13.5 },
     toc: { marginHorizontal: 22 },
