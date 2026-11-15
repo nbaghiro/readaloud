@@ -28,7 +28,8 @@ name: Every way to add a paper, processing, choosing what to hear and the errors
     env:
       NAME: processing-unavailable
 - runFlow: _close.yaml
-# A paper in the fixtures, then a live one fetched from arXiv, which shows its steps for longer.
+# Two papers from the fixtures, which run their steps with short waits: one to choose sections,
+# one caught part-way through processing.
 - tapOn: "Add"
 - tapOn: "Paste a link.*"
 - tapOn: "Link"
@@ -53,15 +54,18 @@ name: Every way to add a paper, processing, choosing what to hear and the errors
 - tapOn: "Add"
 - tapOn: "Paste a link.*"
 - tapOn: "Link"
-- inputText: "2401.04088"
+- inputText: "1910.02054"
 - tapOn: "Add to library"
 - extendedWaitUntil:
-    visible: ".*, running"
+    visible: "Reading the text, running"
     timeout: 10000
+# Let the rule finish moving to the step, as a person would see it.
+- waitForAnimationToEnd:
+    timeout: 600
 - takeScreenshot: processing-${THEME}
 - extendedWaitUntil:
     visible: "Choose what to hear"
-    timeout: 120000
+    timeout: 60000
 - runFlow: _close.yaml
 - tapOn: "Upload.*"
 - runFlow:
