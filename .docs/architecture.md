@@ -2,55 +2,62 @@
 
 ## Folder map
 
-| Path                | What it holds                                                                                                                       |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/app`          | The Expo app: Expo SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.                                            |
-| `apps/app/src`      | Screens, the Journal kit, the local database, the fake backend and `backend.ts`, which picks each service.                          |
-| `apps/app/modules`  | Local native modules (Swift, iOS): `narrate`. See `.docs/plan-v1.md`.                                                               |
-| `apps/app/fixtures` | `demo/`: the demo accounts' papers, built by `scripts/`. Development builds only.                                                   |
-| `packages/core`     | Plain TypeScript with tests: the document model, speech text, maths in words, skip rules, plan gating, contracts.                   |
-| `packages/arxiv`    | Plain TypeScript with tests: arXiv ids, and fetching and parsing arXiv's HTML into the core document model.                         |
-| `scripts`           | The demo data build (`pnpm demo:build`). Downloads are cached in `scripts/.cache/`, which git ignores.                              |
-| `brand/`            | The icon and splash sources (SVG) and `render.sh`, which renders them into `apps/app/assets`.                                       |
-| `.docs/`            | Architecture, decisions, the design system, the Listening teardown, the v1 plan, the backend contracts and the demo accounts guide. |
-| `.scratchpad/`      | `index.html`, the clickable Journal design with all 23 screens. Earlier explorations are in `archive/`.                             |
+| Path               | What it holds                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/app`         | The Expo app: Expo SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.                                              |
+| `apps/app/src`     | Screens, the Journal kit, the local database, the HTTP client (`api.ts`) and `backend.ts`, which picks each service.                  |
+| `apps/app/modules` | Local native modules (Swift, iOS): `narrate`. See `.docs/plan-v1.md`.                                                                 |
+| `apps/api`         | The API: Hono on Node, Drizzle with Postgres, S3-compatible storage. `src/` holds the routes and the seed, `drizzle/` the migrations. |
+| `apps/api/papers`  | The test accounts' parsed arXiv papers, built by `apps/api/tools/` and stored by `pnpm seed`.                                         |
+| `packages/core`    | Plain TypeScript with tests: the document model, speech text, maths in words, skip rules, plan gating, contracts.                     |
+| `packages/arxiv`   | Plain TypeScript with tests: arXiv ids, and fetching and parsing arXiv's HTML into the core document model.                           |
+| `brand/`           | The icon and splash sources (SVG) and `render.sh`, which renders them into `apps/app/assets`.                                         |
+| `.docs/`           | Architecture, decisions, the design system, the Listening teardown, the v1 plan, the backend contracts and the test accounts guide.   |
+| `.scratchpad/`     | `index.html`, the clickable Journal design with all 23 screens. Earlier explorations are in `archive/`.                               |
 
-There's no API yet. Every server concern is a TypeScript interface in `packages/core` with a fake
-in the app, chosen in `apps/app/src/backend.ts`; an HTTP implementation replaces each fake there
-later. The fakes keep their data in their own SQLite database on the phone and behave like a
-server: async calls, small delays, real errors.
+The API follows LingerCam's: Hono on Node 26 (TypeScript run directly), Drizzle migrations,
+postgres.js, zod, Vitest integration tests against the Docker services, and the same error JSON
+and email code sign-in with sessions. It serves account, library sync, document bodies with their
+covers and figures, the plan's entitlement mirror and email-in. Papers are still fetched and
+parsed on the phone; the phone hands the parsed document to the API, which stores it and adds it
+to the library. Narration and voices run on the phone. Each service is a TypeScript interface in
+`packages/core`, implemented in the app and chosen in `apps/app/src/backend.ts`.
 
-`.docs/backend-contracts.md` lists each service, what its fake does today and what a server must
-do to replace it, in the order to build them. `.docs/demo-accounts.md` says how to run the app in
-the simulator, sign in to the demo accounts and rebuild their papers.
+`.docs/backend-contracts.md` lists each service, what's built and what's left, in the order to
+build it. `.docs/test-accounts.md` says how to run the API and the app, and lists the test
+accounts, which `pnpm seed` creates as regular accounts.
 
 `.docs/design/` is the screen gallery: every screen of the app in light and dark, captured from the
-development build with the demo accounts, for product shots and creative work. `index.html` shows
+development build signed in to the test accounts, for product shots and creative work. `index.html` shows
 them in phone frames and `shots/` holds the PNGs at the simulator's native size. To regenerate them,
-start Metro on 8153 and run `sh .docs/design/flow/shots.sh`; the Maestro flow beside it captures
-both themes, then resets every demo account to its fixtures and plan.
+start the API (`pnpm api`) and Metro on 8153 and run `sh .docs/design/flow/shots.sh`; it seeds the
+accounts before each Maestro flow and captures both themes.
 
 ## Builds
 
-- **Development** (`pnpm --filter app ios`, Metro on 8153): the fakes, the demo accounts and
-  their fixtures, the "Demo accounts" sheet on sign-in and the developer tools (`/dev`).
-- **Release** (`xcodebuild -configuration Release`): the same fakes, without any of the above.
-  Each is required inside `if (__DEV__)`, which Metro removes from a production bundle.
-  `apps/app/release-check.sh` exports a production bundle and fails on fixture titles or
-  development strings; `pnpm check` runs it. A release build can't sign in until the HTTP account
-  service exists: `requestCode` answers that signing in isn't available in this version yet.
+- **Development** (`pnpm --filter app ios`, Metro on 8153): talks to the local API on 8150 unless
+  `EXPO_PUBLIC_API_URL` says otherwise, and has the developer tools (`/dev`: simulate offline and
+  slow network, clear the narration cache, the narration and merge checks, the voice slots) and
+  sample pages for scanning on a simulator. Each is required inside `if (__DEV__)`, which Metro
+  removes from a production bundle.
+- **Release** (`xcodebuild -configuration Release`): needs `EXPO_PUBLIC_API_URL` at build time.
+  Without it every API call answers that signing in isn't available in this version yet.
+  `apps/app/release-check.sh` exports a production bundle and fails on developer tool strings, the
+  local API address or the sample pages; `pnpm check` runs it.
 
 ## Rules
 
 - `packages/core` imports nothing from the repo and nothing from React or Expo. ESLint enforces it.
-- `packages/arxiv` imports only `@readaloud/core`, and runs in Node (the demo build, tests) and in
-  React Native (live arXiv imports on the phone).
+- `packages/arxiv` imports only `@readaloud/core`, and runs in Node (the papers build, tests) and
+  in React Native (arXiv imports on the phone).
 - Screens reach the backend only through `backend` from `src/backend.ts`.
 - One file per concept. No `utils`, `helpers`, `types` or `components` folders, no barrel files.
   Tests sit beside the file they test.
 - Platform code sits behind module interfaces. Android isn't built, but nothing in TypeScript
   should assume iOS beyond the module's own folder.
-- Demo fixtures load only in development builds and never ship in a release bundle.
+- Nothing for development (the developer tools, the sample scan pages, the local API address)
+  ships in a release bundle.
+- The app has nothing specific to any account. Test accounts are regular accounts on the API.
 
 ## Versions
 
@@ -61,18 +68,23 @@ the shared catalog pins 5.10.1, which builds and runs.
 
 ## Ports
 
-| Port                       | Use                                        |
-| -------------------------- | ------------------------------------------ |
-| 8153                       | Metro                                      |
-| 8150 to 8152, 8154 to 8159 | Reserved: API, database and storage, later |
+| Port         | Use                                           |
+| ------------ | --------------------------------------------- |
+| 8150         | The API                                       |
+| 8151         | Postgres (Docker)                             |
+| 8152         | RustFS, S3-compatible storage (Docker)        |
+| 8153         | Metro                                         |
+| 8154 to 8157 | Reserved                                      |
+| 8158, 8159   | Previews of the marketing site and other docs |
 
 The simulator is "Readaloud iPhone 17 Pro" (iOS 26.5). Oncesaid builds on the same Mac: never
 use its simulator, its ports (8160 to 8169) or its DerivedData.
 
 ## Brand
 
-- **Name:** readaloud is a working name. The display name, bundle id (`app.readaloud`), scheme and
-  email-in domain all live in `apps/app/src/brand.ts`, so a rename changes one file. Internal
+- **Name:** readaloud is a working name. The display name, bundle id (`app.readaloud`) and scheme live in
+  `apps/app/src/brand.ts`, so a rename changes one file; the email-in domain is the API's
+  `EMAIL_IN_DOMAIN`. Internal
   names (the `@readaloud/` workspace scope, the repo folder) aren't seen by anyone and can wait.
 - **Design:** Journal (`.docs/design-system.md`, `.scratchpad/index.html`). A printed journal on a
   phone: a masthead over a double rule, small-capital section heads, contents rows with folios,

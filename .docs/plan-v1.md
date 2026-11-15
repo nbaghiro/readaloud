@@ -9,33 +9,36 @@ document is updated to match.
 
 ## Goal and scope
 
-The goal of this build is the whole mobile app running on the simulator, signed in to demo accounts
-full of real papers, so the reading and voice experience can be tried and refined before any
-backend work.
+The goal of this build is the whole mobile app running on the simulator, signed in to test
+accounts full of real papers, so the reading and voice experience can be tried and refined. The
+first version ran on fakes in the app; the API in `apps/api` now replaces them for account, library
+sync, document bodies, the plan's entitlement mirror and email-in (decided 15 November 2026).
 
 - iPhone only, iOS 26.0 minimum, portrait. Android comes later behind the same module interfaces;
   nothing for Android is built and `app.config.ts` lists only `ios`.
-- The backend is interfaces only. Each server concern is a TypeScript interface in `packages/core`
-  with a fake in the app, chosen in `apps/app/src/backend.ts`. The fakes keep their state in
-  SQLite on the phone and behave like a server: async calls, small realistic delays, real errors.
+- Each server concern is a TypeScript interface in `packages/core`, implemented in the app and
+  chosen in `apps/app/src/backend.ts`: over HTTP to the API, or on the phone for ingest, narration
+  and voices. The app has nothing specific to any account; test accounts are regular accounts that
+  `pnpm seed` creates on the API.
 - Narration is on the device: the `narrate` module renders each section with
   `AVSpeechSynthesizer` into cached audio with word timings, the same shape a cloud voice will
   return later.
 - Nothing in user-facing copy pretends a server exists. A source that needs the server ends in an
   honest "not available yet" state.
-- The name is a placeholder. The display name, bundle id and email-in domain live in
-  `apps/app/src/brand.ts`.
+- The name is a placeholder. The display name and bundle id live in `apps/app/src/brand.ts`, and
+  the email-in domain is the API's `EMAIL_IN_DOMAIN`.
 - Voices are an open decision. The six slots from the design map to the best English system voices
   on the phone for now (see "Voices"). The app doesn't mention that; this document does.
 
 ## What exists now
 
-The first build is complete on `build/v1`: every screen in the design's `GRID`, the fakes for every
-service, the `narrate` module, the four demo accounts with fifteen real arXiv papers, and Maestro
-flows for each account. `pnpm check` and the 17 flows pass, and a Release build for devices builds
-without the fixtures or the developer tools. The builder notes below record how it got there and
-what's still open. `.docs/backend-contracts.md` takes the services forward to a server, and
-`.docs/demo-accounts.md` says how to run and try the app.
+The first build is complete on `build/v1`: every screen in the design's `GRID`, the API for
+account, library sync, documents, the entitlement mirror and email-in, the `narrate` module, the
+four test accounts with fifteen real arXiv papers, and Maestro flows that sign in to each account
+through the sign-in screen. `pnpm check` and the 17 flows pass. The builder notes below record how
+it got there and what's still open. `.docs/backend-contracts.md` says what each service does now
+and what's left, and `.docs/test-accounts.md` says how to run the API and the app and which accounts
+to sign in with.
 
 The setup step's stand-ins, `src/placeholder.tsx` and `src/not-built.ts`, are gone now that every
 screen and service exists.
@@ -156,13 +159,14 @@ shortened mock-up; read the sub).
 ## Backend services
 
 Each interface file in `packages/core/src/` is the contract; read it for the full types. All
-methods are async and reject with `ServiceError`. The fakes share `src/fake-server.ts`, which owns
-the fake's own SQLite database (`fake-server.db`, separate from the app's), `latency()` (a random
-150 to 600 ms wait on every call, 1.5 to 3 seconds with "Slow network" on in the dev tools) and
-`offline()` (with "Simulate offline" on, every call rejects with `network`, "You're offline. Check
-your connection and try again.").
+methods are async and reject with `ServiceError`. The HTTP services share `src/api.ts`, which finds
+the API through `EXPO_PUBLIC_API_URL` (`http://localhost:8150` in development builds), sends the
+session token, maps the API's `{ code, message, retryAfter }` errors into `ServiceError`s, and
+applies the dev tools' "Simulate offline" (every call rejects with `network`, "You're offline.
+Check your connection and try again.") and "Slow network" (1.5 to 3 seconds per call). What the API
+does for each service is in `.docs/backend-contracts.md`.
 
-### Account (`account.ts`, fake in `src/fake-account.ts`)
+### Account (`account.ts`, over HTTP in `src/http-account.ts`)
 
 | Method                    | Returns         | Errors                                                          |
 | ------------------------- | --------------- | --------------------------------------------------------------- |
@@ -174,15 +178,11 @@ your connection and try again.").
 | `signOut()`               | `void`          | none                                                            |
 | `deleteAccount()`         | `void`          | `unauthorized`                                                  |
 
-The fake follows LingerCam's pattern. `requestCode` creates the account on first use and stores a
-code; no email is sent. In development builds every code is `000000`, and the sign-in screen says
-so in a dev-only line ("Development build: the code is 000000."). A demo email
-(`researcher@demo.readaloud.app` and the others in `scripts/demo-manifest.ts`) signs in to its
-seeded account; the first sign-in seeds it from the fixtures (see "Demo fixtures"). Any other email
-gets a new, empty account. The session (an opaque token) is kept in the app database. A release
-build has no way to sign in until the HTTP account service exists; that's expected.
+Email and a six digit code, as LingerCam signs in. The API emails the code, or writes it to its log
+locally; emails listed in its `REVIEW_EMAILS` take the fixed `REVIEW_CODE` instead, which is how the
+test accounts and App Review sign in. The session (an opaque token) is kept in the app database.
 
-### Library sync (`library-sync.ts`, fake in `src/fake-library-sync.ts`)
+### Library sync (`library-sync.ts`, over HTTP in `src/http-library-sync.ts`)
 
 The app reads and writes its own SQLite copy of the library, so every screen works from local
 data, and `src/sync.ts` keeps it in step with the service.
@@ -209,41 +209,41 @@ data, and `src/sync.ts` keeps it in step with the service.
 - Errors: `unauthorized`, `network`, `not_found` (a document deleted elsewhere), `needs_update`,
   and `conflict` from `pull`.
 
-The fake keeps records in `server_records` with a per-account sequence number; the cursor is the
-last sequence number the app has seen. `src/sync.ts` pulls after sign-in (all pages before Home
+The API keeps records with a per-account sequence number; the cursor is the last sequence number
+the app has seen. `src/sync.ts` pulls after sign-in (all pages before Home
 shows), on returning to the foreground and every five minutes; it pushes local rows whose
 `updatedAt` is later than `syncedAt`, two seconds after the last change and on going to the
 background. A rejected record is replaced by the next pull.
 
-### Ingest (`ingest.ts`, fake in `src/fake-ingest.ts`)
+### Ingest (`ingest.ts`, on the phone in `src/device-ingest.ts`)
 
 Every source goes through `start(input)`, which validates and returns a job; `watch(jobId,
 listener)` reports each change until the job ends; `get`, `list`, `cancel` and `retry` do what they
 say. A job has named steps with timings (the Processing screen draws them), a progress fraction,
 and ends `done` (with `documentId` and `findings` for "Choose what to hear"), `failed` or
-`needs_server` (with a message), or `cancelled`. The fake runs jobs in the app process and keeps
-them in `server_jobs`; a job running when the app quits is marked failed on the next launch.
+`needs_server` (with a message), or `cancelled`. Jobs run in the app process and are kept in memory
+and in the app's `ingest_jobs` table; a job running when the app quits is reported as failed
+afterwards.
 
-What the fake does with each input:
+What happens to each input:
 
-| Input                                              | What happens                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| arXiv id, link or arXiv DOI, in the fixtures (dev) | Copies the fixture document into the account. Steps run with short realistic waits (about 0.4, 1.5, 0.8 and 0.6 s).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Any other arXiv paper                              | Fetched live on the phone. Metadata from `export.arxiv.org/api/query?id_list=` (title, authors, dates, categories) and the licence from arXiv's OAI-PMH record. Full text from `arxiv.org/html/<id>`, falling back to `ar5iv.labs.arxiv.org/html/<id>` when there's no HTML or it parses to under 500 words. Parsed by `packages/arxiv`. Figures stay remote (`https://` image refs). No PDF cover on the phone: the app draws a title page instead. Steps: "Downloading the paper", "Reading the text", "Finding sections and equations", "Marking citations and references", each timed for real. |
-| Pasted text                                        | `documentFromText` on the phone. A first short line becomes the title; otherwise "Pasted text, 13 Nov". Steps: "Reading the text", "Finding sections", with no download step.                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Other DOI                                          | `needs_server`: "Papers by DOI can't be added in this version yet. If it's on arXiv, paste its arXiv link instead."                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Other web link                                     | `needs_server`: "Web pages can't be added in this version yet. You can paste the article's text instead."                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| PDF upload                                         | `needs_server`: "PDFs can't be read in this version yet. If the paper is on arXiv, paste its arXiv link instead."                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Scan                                               | `needs_server`: "Scanned pages can't be read in this version yet. You can add a paper by its arXiv link, or paste its text."                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Zotero, Google Drive, Dropbox                      | The screen doesn't start a job; it shows the same `needs_server` style message: "Zotero can't be connected in this version yet." (and likewise).                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Input                         | What happens                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| arXiv id, link or arXiv DOI   | Fetched live on the phone. Metadata from `export.arxiv.org/api/query?id_list=` (title, authors, dates, categories) and the licence from arXiv's OAI-PMH record. Full text from `arxiv.org/html/<id>`, falling back to `ar5iv.labs.arxiv.org/html/<id>` when there's no HTML or it parses to under 500 words. Parsed by `packages/arxiv`. Figures stay remote (`https://` image refs). No PDF cover on the phone: the app draws a title page instead. Steps: "Downloading the paper", "Reading the text", "Finding sections and equations", "Marking citations and references", each timed for real. |
+| Pasted text                   | `documentFromText` on the phone. A first short line becomes the title; otherwise "Pasted text, 13 Nov". Steps: "Reading the text", "Finding sections", with no download step.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Other DOI                     | `needs_server`: "Papers by DOI can't be added in this version yet. If it's on arXiv, paste its arXiv link instead."                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Other web link                | `needs_server`: "Web pages can't be added in this version yet. You can paste the article's text instead."                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| PDF upload                    | `needs_server`: "PDFs can't be read in this version yet. If the paper is on arXiv, paste its arXiv link instead."                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Scan                          | `needs_server`: "Scanned pages can't be read in this version yet. You can add a paper by its arXiv link, or paste its text."                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Zotero, Google Drive, Dropbox | The screen doesn't start a job; it shows the same `needs_server` style message: "Zotero can't be connected in this version yet." (and likewise).                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Errors from `start`: `invalid` ("That doesn't look like an arXiv link, a DOI or a web address.")
 and `plan_limit` when the plan's document limit is reached (the screen opens the paywall). From a
 running arXiv job: `not_found` ("arXiv has no paper with that ID."), `network` ("The paper couldn't
 be downloaded. Check your connection and try again.") and a parse failure ("This paper's HTML
-couldn't be read. You can try again, or paste the text instead."). The parsed document is saved
-as a server document for the account and an `item` record is added, so it reaches the library
-through the next pull, as it would from a server.
+couldn't be read. You can try again, or paste the text instead."). The parsed document goes to
+`POST /v1/documents`, which checks the plan again, stores the body and adds the `item` record, so
+the paper reaches the library through the next pull, as it would from server-side ingest.
 
 ### Narration (`narration.ts`, device implementation in `src/narration-device.ts`)
 
@@ -306,18 +306,19 @@ the same `NarrationService` and `VoicesService`, and the slots would map to them
 - RevenueCat: entitlement `full`, offering `default` with `$rc_monthly` and `$rc_annual`, each with
   a 7 day free trial as an introductory offer. A trial is an active entitlement with period type
   `TRIAL`; expired means the entitlement was active before and isn't now.
-- The stub keeps its state in the account's fake server row and starts from the demo account's
-  plan. Prices are the design's placeholders, `$59.99` a year (`$5.00 a month`) and `$9.99` a month,
+- The stub reads the plan from the API's entitlement mirror (`GET /v1/entitlement`), which the
+  seed sets for each test account. Prices are the design's placeholders, `$59.99` a year (`$5.00 a month`) and `$9.99` a month,
   with `placeholder: true`, so the paywall says under the plans that the prices are examples and
-  that nothing is charged. `buy` starts a 7 day trial
-  after 600 ms; `restore` returns the current state. The dev tools switch the stub between free,
-  trial, active and expired.
+  that nothing is charged. `buy` goes to the API's development stand-in for the store
+  (`POST /v1/entitlement/dev-purchase`), which starts a 7 day trial the first time and a paid period
+  after that; `restore` returns the current state.
 - Errors: `cancelled` is never thrown for a cancelled purchase (it resolves unchanged); `network`,
   and `unknown` with the store's message.
 
-### Email-in (`email-in.ts`, fake in `src/fake-email-in.ts`)
+### Email-in (`email-in.ts`, over HTTP in `src/http-email-in.ts`)
 
-`getAddress()` returns the account's forwarding address, `<local part>@<BRAND.emailInDomain>`,
+`getAddress()` returns the account's forwarding address, `<local part>@<EMAIL_IN_DOMAIN>` (the
+API's setting, a placeholder for now),
 with the local part from `forwardingLocalPart` ("amara.k4p9"), the allowed senders (the account's
 email) and `receiving: false`. `rotate()` makes a new local part. Nothing receives mail yet, so the
 sheet says so (see the copy changes).
@@ -403,7 +404,7 @@ voice's first render (spoken words over audio time) and stored in settings, with
 `expo-sqlite`, one database per install, `readaloud.db`, opened and migrated by
 `src/database.ts` before the first screen. Migrations are numbered SQL strings in that file;
 `PRAGMA user_version` records the last applied. Every row belongs to an account so signing out
-can clear one account's data, and switching demo accounts never mixes libraries.
+can clear one account's data, and switching accounts never mixes libraries.
 
 ```sql
 CREATE TABLE accounts (
@@ -464,134 +465,98 @@ CREATE TABLE sync_state (
 service's jobs for the Processing screen and the "added" notification. The narration cache is per
 install, not per account, because audio for the same document and voice is the same.
 
-The fake server's database, `fake-server.db`, owned by `src/fake-server.ts`:
+Signing out clears the account's rows in `readaloud.db` and its saved document bodies; the API
+keeps its data, so signing in again brings it back. The API's own schema is in
+`apps/api/src/db.ts`, with its migrations in `apps/api/drizzle/`.
 
-```sql
-CREATE TABLE server_accounts (
-    id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT, demo_key TEXT,
-    email_in_local TEXT NOT NULL, plan_json TEXT NOT NULL,
-    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
-);
-CREATE TABLE server_codes (
-    email TEXT PRIMARY KEY, code TEXT NOT NULL, expires_at INTEGER NOT NULL,
-    attempts INTEGER NOT NULL DEFAULT 0, sent_at INTEGER NOT NULL,
-    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
-);
-CREATE TABLE server_sessions (
-    token TEXT PRIMARY KEY, account_id TEXT NOT NULL,
-    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
-);
-CREATE TABLE server_records (
-    account_id TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, data_json TEXT NOT NULL,
-    seq INTEGER NOT NULL,
-    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
-    PRIMARY KEY (account_id, kind, id)
-);
-CREATE INDEX server_records_by_seq ON server_records (account_id, seq);
-CREATE TABLE server_documents (
-    account_id TEXT NOT NULL, id TEXT NOT NULL,
-    source TEXT NOT NULL, -- "fixture:<arxivId>" or "file:<path>"
-    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
-    PRIMARY KEY (account_id, id)
-);
-CREATE TABLE server_jobs (
-    id TEXT PRIMARY KEY, account_id TEXT NOT NULL, input_json TEXT NOT NULL, state TEXT NOT NULL,
-    steps_json TEXT NOT NULL, progress REAL NOT NULL, document_id TEXT, findings_json TEXT,
-    error_json TEXT,
-    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
-);
-CREATE TABLE server_sequence (account_id TEXT PRIMARY KEY, seq INTEGER NOT NULL);
-```
+## Test accounts
 
-Documents the fake parses live are written to `fake-server/<accountId>/<documentId>.json` in the
-document directory. Signing out clears the account's rows in `readaloud.db` and its saved document
-bodies; the fake server keeps its data, as a server would.
-
-## Demo accounts
-
-Three personas and one new account, in `scripts/demo-manifest.ts`. The papers were checked against
+Three personas and one new account, in `apps/api/src/test-accounts.ts`, which `pnpm seed` creates on
+the API as regular accounts. `.docs/test-accounts.md` has their emails, the fixed code and what
+each holds. The papers were checked against
 arXiv's OAI-PMH metadata on 13 November 2026; all fifteen have full text on `arxiv.org/html` and on
 ar5iv. Adam (1412.6980) is short on `arxiv.org/html` (about 21 KB) and may need the ar5iv
 fallback.
 
-| Account    | Email                           | Name          | Plan                | Folders                                     |
-| ---------- | ------------------------------- | ------------- | ------------------- | ------------------------------------------- |
-| researcher | `researcher@demo.readaloud.app` | Amara Okafor  | Trial, 2 days in    | Reading group, week 9; Thesis: related work |
-| systems    | `systems@demo.readaloud.app`    | Daniel Brandt | Active yearly       | Systems; Inference serving                  |
-| maths      | `maths@demo.readaloud.app`      | Mei Sato      | Expired 3 days ago  | Convex optimisation; Geometry               |
-| new        | `new@demo.readaloud.app`        | none          | Free, not onboarded | none                                        |
+| Email                       | Name          | Plan                | Folders                                     |
+| --------------------------- | ------------- | ------------------- | ------------------------------------------- |
+| `amara.okafor@example.org`  | Amara Okafor  | Trial, 2 days in    | Reading group, week 9; Thesis: related work |
+| `daniel.brandt@example.org` | Daniel Brandt | Active yearly       | Systems; Inference serving                  |
+| `mei.sato@example.org`      | Mei Sato      | Expired 3 days ago  | Convex optimisation; Geometry               |
+| `leo.martin@example.org`    | none          | Free, not onboarded | none                                        |
 
-The maths reader has four papers on an expired plan, which shows that existing papers stay open
+Mei has four papers on an expired plan, which shows that existing papers stay open
 while adding a fourth is blocked. The new account has nothing, for onboarding and the empty states.
 
-| Paper                                                                            | arXiv        | Licence                  | Account    |
-| -------------------------------------------------------------------------------- | ------------ | ------------------------ | ---------- |
-| Attention Is All You Need                                                        | 1706.03762   | arXiv non-exclusive 1.0  | researcher |
-| Denoising Diffusion Probabilistic Models                                         | 2006.11239   | arXiv non-exclusive 1.0  | researcher |
-| LoRA: Low-Rank Adaptation of Large Language Models                               | 2106.09685   | arXiv non-exclusive 1.0  | researcher |
-| Training Compute-Optimal Large Language Models                                   | 2203.15556   | arXiv non-exclusive 1.0  | researcher |
-| Llama 2: Open Foundation and Fine-Tuned Chat Models                              | 2307.09288   | arXiv non-exclusive 1.0  | researcher |
-| Mamba: Linear-Time Sequence Modeling with Selective State Spaces                 | 2312.00752   | CC BY 4.0                | researcher |
-| FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness      | 2205.14135   | arXiv non-exclusive 1.0  | systems    |
-| FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning | 2307.08691   | arXiv non-exclusive 1.0  | systems    |
-| Efficient Memory Management for Large Language Model Serving with PagedAttention | 2309.06180   | CC BY 4.0                | systems    |
-| ZeRO: Memory Optimizations Toward Training Trillion Parameter Models             | 1910.02054   | arXiv non-exclusive 1.0  | systems    |
-| Efficiently Scaling Transformer Inference                                        | 2211.05102   | CC BY 4.0                | systems    |
-| Adam: A Method for Stochastic Optimization                                       | 1412.6980    | arXiv non-exclusive 1.0  | maths      |
-| Neural Ordinary Differential Equations                                           | 1806.07366   | arXiv non-exclusive 1.0  | maths      |
-| The entropy formula for the Ricci flow and its geometric applications            | math/0211159 | none recorded (pre-2004) | maths      |
-| Deep Residual Learning for Image Recognition                                     | 1512.03385   | arXiv non-exclusive 1.0  | maths      |
+| Paper                                                                            | arXiv        | Licence                  | Account |
+| -------------------------------------------------------------------------------- | ------------ | ------------------------ | ------- |
+| Attention Is All You Need                                                        | 1706.03762   | arXiv non-exclusive 1.0  | Amara   |
+| Denoising Diffusion Probabilistic Models                                         | 2006.11239   | arXiv non-exclusive 1.0  | Amara   |
+| LoRA: Low-Rank Adaptation of Large Language Models                               | 2106.09685   | arXiv non-exclusive 1.0  | Amara   |
+| Training Compute-Optimal Large Language Models                                   | 2203.15556   | arXiv non-exclusive 1.0  | Amara   |
+| Llama 2: Open Foundation and Fine-Tuned Chat Models                              | 2307.09288   | arXiv non-exclusive 1.0  | Amara   |
+| Mamba: Linear-Time Sequence Modeling with Selective State Spaces                 | 2312.00752   | CC BY 4.0                | Amara   |
+| FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness      | 2205.14135   | arXiv non-exclusive 1.0  | Daniel  |
+| FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning | 2307.08691   | arXiv non-exclusive 1.0  | Daniel  |
+| Efficient Memory Management for Large Language Model Serving with PagedAttention | 2309.06180   | CC BY 4.0                | Daniel  |
+| ZeRO: Memory Optimizations Toward Training Trillion Parameter Models             | 1910.02054   | arXiv non-exclusive 1.0  | Daniel  |
+| Efficiently Scaling Transformer Inference                                        | 2211.05102   | CC BY 4.0                | Daniel  |
+| Adam: A Method for Stochastic Optimization                                       | 1412.6980    | arXiv non-exclusive 1.0  | Mei     |
+| Neural Ordinary Differential Equations                                           | 1806.07366   | arXiv non-exclusive 1.0  | Mei     |
+| The entropy formula for the Ricci flow and its geometric applications            | math/0211159 | none recorded (pre-2004) | Mei     |
+| Deep Residual Learning for Image Recognition                                     | 1512.03385   | arXiv non-exclusive 1.0  | Mei     |
 
-arXiv's non-exclusive licence lets arXiv distribute a paper; it gives us nothing. That's why the
-fixtures are for development builds only and must never ship in a release bundle, whatever the
-licence. Each paper's licence is recorded in its fixture (`source.license`).
+arXiv's non-exclusive licence lets arXiv distribute a paper; it gives us nothing. That's why these
+papers are for the test accounts and local development only, and are never bundled with the app.
+Each paper's licence is recorded in it (`source.license`).
 
-Progress, favourites, notes and sections switched off are set per paper in the manifest, so each
+Progress, favourites, notes and sections switched off are set per paper in that file, so each
 account opens part-way through a few papers with a note or two. Times (added, last opened) are
-relative to the moment the account is seeded, so the library always looks recent.
+relative to the moment the seed runs, so the library always looks recent. Running the seed again
+puts each account back as defined: ids are derived from the email, so the same rows are written
+again, and anything else in the account is deleted with a tombstone.
 
-## Demo fixtures
+## Test papers
 
-`apps/app/fixtures/demo/`, built by `pnpm demo:build` (`scripts/build-demo.ts`) and committed, so
-other builders don't need to run it.
+`apps/api/papers/`, built by `pnpm papers:build` (`apps/api/tools/build-papers.ts`) and committed,
+so nobody else needs to run it.
 
 ```
-apps/app/fixtures/demo/
-  manifest.json            accounts and papers: arXiv id, title, licence, HTML URL, page count,
-                           spoken words, files, and when it was built
-  index.ts                 generated: lazy requires for each document and image
-  papers/<id>/document.json   the core Document (id "fixture", replaced when added to an account)
-  papers/<id>/cover.webp      page 1 of the PDF, 600 px wide
-  papers/<id>/fig-<n>.webp    figures, at most 1200 px wide
+apps/api/papers/
+  manifest.json            papers: arXiv id, title, licence, HTML URL, page count, spoken words,
+                           files, and when it was built
+  <id>/document.json       the core Document; the seed gives it the account's document id
+  <id>/cover.webp          page 1 of the PDF, 600 px wide
+  <id>/fig-<n>.webp        figures, at most 1200 px wide
 ```
 
 `<id>` is the arXiv id with `/` replaced by `_` (`math_0211159`). Images are referred to as
-`fixture:<id>/cover.webp`; `src/demo-fixtures.ts` resolves them through `index.ts`.
+`asset:cover.webp`; the seed stores them in object storage with the body, and the API turns the
+refs into `/v1/files/<document id>/<name>` URLs when it serves them.
 
-What the script does, for each paper in the manifest:
+What the script does, for each paper the test accounts hold:
 
 1. Metadata from `export.arxiv.org/api/query?id_list=<id>` and the licence from
    `oaipmh.arxiv.org/oai?verb=GetRecord&metadataPrefix=arXiv&identifier=oai:arXiv.org:<id>`.
 2. Full text from `arxiv.org/html/<id>`, falling back to `ar5iv.labs.arxiv.org/html/<id>` when the
    page is missing or parses to under 500 words; parsed with `packages/arxiv`, exactly as the phone
-   does for a live import.
+   does when a paper is added.
 3. Figure images downloaded and resized to WebP with `magick` (`-resize '1200x>' -quality 80`).
 4. The PDF from `arxiv.org/pdf/<id>`, page 1 rendered with `pdftoppm -f 1 -l 1 -r 110 -png` (both
    are in Homebrew on this Mac) and converted to `cover.webp`; the page count from `pdfinfo`.
-5. Writes `document.json`, then `manifest.json` and `index.ts` for all papers.
+5. Writes `document.json`, then `manifest.json` for all papers, and checks that every note's text
+   and switched-off section exists in the parsed paper.
 
-Downloads are cached in `scripts/.cache/<id>/` (git ignores it), so a rerun downloads nothing and
-rebuilds the output from the cache. `--refresh` downloads again and `--only <arxivId>` builds one
-paper. The script waits three seconds between uncached requests to arXiv and sends a `User-Agent`
-naming the project, as arXiv asks. It fails with a clear message when a tool is missing.
+Downloads are cached in `apps/api/tools/.cache/<id>/` (git ignores it), so a rerun downloads
+nothing and rebuilds the output from the cache. `--refresh` downloads again and `--only <arxivId>`
+builds one paper. The script waits three seconds between uncached requests to arXiv and sends a
+`User-Agent` naming the project, as arXiv asks. It fails with a clear message when a tool is
+missing.
 
-**Never in a release bundle.** Only `src/demo-fixtures.ts` imports `fixtures/demo/index.ts`, inside
-`if (__DEV__)`, which Metro removes from production bundles along with the require. Check it with
-`npx expo export --platform ios` (production is the default; SDK 58 has no `--no-dev`) and a
-search of the output for a fixture title; it's in "Checks" below. The same goes for the
-development screens: each `app/dev*` route requires its screen inside `if (__DEV__)`, and the
-sign-in screen's demo picker and code note sit behind `__DEV__`. `apps/app/release-check.sh` runs
-the export and fails on fixture titles or development screen strings; `pnpm check` runs it.
+**Nothing for development in a release bundle.** Each `app/dev*` route requires its screen inside
+`if (__DEV__)`, which Metro removes from production bundles along with the require, and so are the
+sample scan pages. `apps/app/release-check.sh` exports a production bundle and fails on developer
+tool strings, the local API address or the sample pages; `pnpm check` runs it.
 
 ## Screens and routes
 
@@ -601,7 +566,7 @@ corners, fit to contents), set up in `src/root.tsx`.
 
 | Design (`GRID` key)                     | Route             | Screen file                    | Notes                                                                                      |
 | --------------------------------------- | ----------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
-| Sign-in (`.scratchpad/sign-in.html`, A) | `/sign-in`        | `sign-in.tsx` `SignIn`         | Title page: email, then the 6 digit code in six boxes. Dev builds add "Demo accounts".     |
+| Sign-in (`.scratchpad/sign-in.html`, A) | `/sign-in`        | `sign-in.tsx` `SignIn`         | Title page: email, then the 6 digit code in six boxes.                                     |
 | Welcome (`onboard0`)                    | `/onboarding`     | `onboarding.tsx` `Onboarding`  | Four steps in one screen with the dots; step from local state.                             |
 | What you read (`onboard1`)              | `/onboarding`     | same                           | Sets default skips through `skipsForTopics`.                                               |
 | Choose a voice (`onboard2`)             | `/onboarding`     | same                           | Five voices with samples.                                                                  |
@@ -697,7 +662,7 @@ Shared building blocks, owned by the kit builder, so the screens look the same e
   the playback store; until it exists, a prop-driven view).
 - `page-thumbnail.tsx` (the drawn page with the accent band), `section-strip.tsx`,
   `scrubber.tsx` (section ticks, drag to seek), `speed-slider.tsx` (0.5 to 4, 0.05 steps), and
-  `cover.tsx` (the fixture or cached cover image, or a drawn title page).
+  `cover.tsx` (the cover image from the API, or a drawn title page).
 
 The reader's own pieces (`reader-page.tsx`, `math-text.tsx` drawing `texToRuns`, `equation.tsx`,
 `algorithm-block.tsx`, `figure-block.tsx`, `reader-dock.tsx`) belong to the reader builder.
@@ -727,23 +692,20 @@ letters or more.
 - **Reminder.** Starting a trial schedules a local notification for day 5 with
   `expo-notifications` ("Your free trial ends in two days. You can cancel in Settings."), asking
   for permission at that moment.
-- **Dev switch.** The dev tools set the stub to free, trial (day 2), active or expired. With a
-  RevenueCat key the switch is hidden, since RevenueCat owns the state.
+- **Plan states.** The stub reads the plan from the API, so each state is tried by signing in to the
+  test account that has it (free, trial day 2, active, expired three days ago).
 
 ## Development tools
 
-All of these exist only in development builds (`__DEV__`):
+All of these exist only in development builds (`__DEV__`). None of them is about particular
+accounts or data on the server:
 
-- **Demo accounts** from the dashed line under the sign-in form: a sheet with one row per account
-  (name, email, plan, paper count) that signs in with `000000` in one tap.
-- **`/dev`**, reached from a "Developer tools" row at the bottom of Settings and from
-  `readaloud://dev`: switch account (signs out, then in as the chosen demo account), plan state
-  (free, trial, active, expired), "Clear narration cache" (with its size), "Reset to fixtures"
-  (deletes both databases and saved bodies, then signs in again as the current demo account),
-  "Simulate offline", "Slow network", and the system voices list with each slot's resolution.
-- **Deep link** `readaloud://dev/<account>` (`researcher`, `systems`, `maths`, `new`, `out`) does
-  the account switch without taps, for Maestro flows and screenshots. It does nothing in a release
-  build.
+- **`/dev`**, reached from a "Developer tools" row at the bottom of Settings: "Simulate offline" and
+  "Slow network" (for every API call and for fetching from arXiv), "Clear narration cache" (with its
+  size), the narration check (`/dev/narrate`), the merge checks (`/dev/checks`), and the system
+  voices list with each slot's resolution.
+- **Sample scan pages** on a simulator without a camera: page 1 of three CC BY 4.0 papers, in
+  `apps/app/assets/dev/`.
 
 ## Dependencies
 
@@ -751,7 +713,7 @@ Added in the setup step, so no builder needs to edit a `package.json`:
 
 | Package                  | Version  | Used for                                                     |
 | ------------------------ | -------- | ------------------------------------------------------------ |
-| `expo-sqlite`            | ~58.0.17 | The app database and the fake server's database              |
+| `expo-sqlite`            | ~58.0.17 | The app database                                             |
 | `expo-file-system`       | ~58.0.13 | Document bodies, imported files, the narration cache paths   |
 | `expo-font`              | ~58.0.12 | Embeds the four font families at build time                  |
 | `expo-build-properties`  | ~58.0.12 | iOS deployment target 26.0                                   |
@@ -766,7 +728,7 @@ Added in the setup step, so no builder needs to edit a `package.json`:
 | `expo-web-browser`       | ~58.0.8  | Terms and Privacy                                            |
 | `expo-splash-screen`     | ~58.0.14 | Light and dark splash                                        |
 | `expo-system-ui`         | ~58.0.7  | Root background colour                                       |
-| `expo-asset`             | ~58.0.21 | Fixture images in development builds                         |
+| `expo-asset`             | ~58.0.21 | Sample scan pages in development builds                      |
 | `react-native-svg`       | 15.16.0  | Icons, rules, the page thumbnail, the drawn figure fallback  |
 | `react-native-purchases` | 10.16.0  | RevenueCat (matches Oncesaid and LingerCam)                  |
 | `ulid`                   | 3.0.2    | ULIDs                                                        |
@@ -795,13 +757,14 @@ their result.
 | narrate   | `apps/app/modules/narrate/**`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | kit       | `src/theme.ts`, `src/use-palette.ts`, `src/fonts.ts`, `src/motion.ts`, `src/type.tsx`, `src/rules.tsx`, `src/icons.tsx`, `src/button.tsx`, `src/chip.tsx`, `src/toggle.tsx`, `src/segmented.tsx`, `src/option-row.tsx`, `src/radio.tsx`, `src/field.tsx`, `src/top-bar.tsx`, `src/section-head.tsx`, `src/contents-row.tsx`, `src/folder-row.tsx`, `src/sheet-page.tsx`, `src/toast.tsx`, `src/tab-bar.tsx`, `src/tabs.tsx`, `src/mini-player.tsx`, `src/page-thumbnail.tsx`, `src/section-strip.tsx`, `src/scrubber.tsx`, `src/speed-slider.tsx`, `src/cover.tsx` |
 | purchases | `src/purchases-stub.ts`, `src/purchases-revenuecat.ts`, `src/paywall.tsx`, `src/trial-reminder.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| fixtures  | `scripts/**`, `apps/app/fixtures/**`, `src/demo-fixtures.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| data      | `src/database.ts`, `src/ids.ts`, `src/fake-server.ts`, `src/fake-account.ts`, `src/fake-library-sync.ts`, `src/fake-email-in.ts`, `src/session.ts`, `src/library.ts` (queries and hooks), `src/sync.ts`, `src/settings.ts` (hooks, applying the theme with `Appearance.setColorScheme`), `src/document-files.ts`, `src/startup.ts`                                                                                                                                                                                                                                 |
+| fixtures  | `apps/api/tools/**`, `apps/api/papers/**`, `apps/api/src/test-accounts.ts`, `apps/api/src/seed.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| data      | `src/database.ts`, `src/ids.ts`, `src/api.ts`, `src/network-flags.ts`, `src/http-account.ts`, `src/http-library-sync.ts`, `src/http-email-in.ts`, `src/session.ts`, `src/library.ts` (queries and hooks), `src/sync.ts`, `src/settings.ts` (hooks, applying the theme with `Appearance.setColorScheme`), `src/document-files.ts`, `src/startup.ts`                                                                                                                                                                                                                 |
 | playback  | `src/playback.ts`, `src/narration-device.ts`, `src/voices-device.ts`, `src/voice-slots.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | first run | `src/sign-in.tsx`, `src/onboarding.tsx`, `src/account-sheet.tsx`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| adding    | `src/fake-ingest.ts`, `src/home.tsx`, `src/add-sheet.tsx`, `src/email-sheet.tsx`, `src/paste-sheet.tsx`, `src/link.tsx`, `src/scan.tsx`, `src/processing.tsx`, `src/discover.tsx`, `src/library.tsx`                                                                                                                                                                                                                                                                                                                                                               |
+| adding    | `src/device-ingest.ts`, `src/home.tsx`, `src/add-sheet.tsx`, `src/email-sheet.tsx`, `src/paste-sheet.tsx`, `src/link.tsx`, `src/scan.tsx`, `src/processing.tsx`, `src/discover.tsx`, `src/library.tsx`                                                                                                                                                                                                                                                                                                                                                             |
 | reader    | `src/reader.tsx`, `src/reader-page.tsx`, `src/reader-dock.tsx`, `src/math-text.tsx`, `src/equation.tsx`, `src/algorithm-block.tsx`, `src/figure-block.tsx`, `src/player.tsx`, `src/notes.tsx`, `src/sections-sheet.tsx`, `src/display-sheet.tsx`, `src/speed-sheet.tsx`, `src/voice-sheet.tsx`                                                                                                                                                                                                                                                                     |
-| settings  | `src/settings.tsx`, `src/dev-tools.tsx`, `src/dev-links.tsx`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| api       | `apps/api/**` apart from the fixtures row: routes, schema and migrations, storage, mail and their tests                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| settings  | `src/settings.tsx`, `src/dev-tools.tsx`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 The order that keeps builders from waiting on code that doesn't exist yet:
 
@@ -812,7 +775,7 @@ The order that keeps builders from waiting on code that doesn't exist yet:
    speech functions).
 3. **Then, in parallel:** first run, adding, reader, settings. They use the kit, data, playback
    and the contracts.
-4. **Then QA** on the simulator with Maestro, signed in to each demo account.
+4. **Then QA** on the simulator with Maestro, signed in to each test account.
 
 ## Checks
 
@@ -822,25 +785,29 @@ The order that keeps builders from waiting on code that doesn't exist yet:
   `pnpm --filter app ios`, or `xcodebuild` with `-derivedDataPath apps/app/ios/build/derived`
   and `RCT_METRO_PORT=8153`, then `simctl install` and `launch`.
 - `pnpm flows` runs the Maestro flows in `apps/app/flows/` on that simulator against Metro on
-  8153 (`pnpm flows flows/researcher` runs one folder). There's a folder per demo account plus
-  `sign-in/`; files at the top are shared subflows. Each flow starts from a fresh account through
-  `readaloud://dev/<account>?reset=1&plan=<state>`, so they run in any order. Maestro's output and
-  screenshots go to `.scratchpad/qa/flows/` (ignored by git).
+  8153 and the API on 8150 (`pnpm flows flows/amara` runs one folder). There's a folder per test
+  account plus `sign-in/`; files at the top are shared subflows. Before each flow the runner runs
+  `pnpm seed`, and the flow launches the app with its data cleared and signs in through the sign-in
+  screen with the account's email and the fixed code, so they run in any order. Maestro's output
+  and screenshots go to `.scratchpad/qa/flows/` (ignored by git).
 - Native module work is checked on the simulator: render a section, play it at 0.5x, 1x and 4x,
   lock the screen, use Now Playing, and simulate an interruption.
-- Before any release build: `npx expo export --platform ios --output-dir <tmp>` and confirm no
-  fixture title (for example "Attention Is All You Need") appears in the output. The bundle is
-  Hermes bytecode with its strings packed together, so search with `strings <file>.hbc | grep -o`
-  rather than `grep -l`.
+- `apps/api` tests run against the Docker services (`pnpm api` or `docker compose up -d`), so
+  `pnpm check` needs Docker running.
+- Before any release build: `apps/app/release-check.sh` (part of `pnpm check`) exports a production
+  bundle and confirms no developer tool string, local API address or sample scan page is in it.
+  The bundle is Hermes bytecode with its strings packed together, so it searches with
+  `strings <file>.hbc` rather than `grep -l`.
 
 ## Open decisions
 
 - **Voices.** System voices for now; which voices ship (system, licensed or cloud) is open.
 - **Name.** readaloud and `app.readaloud` are placeholders. readaloud.app belongs to another
   company, so nothing points at it: the email-in domain is `inbox.example.com`, Terms opens Apple's
-  standard licence agreement and Privacy opens GalleoApp, Inc.'s policy on galleo.app. All three
-  are placeholders in `src/brand.ts`, and the app needs its own privacy policy and domain before
-  release. The demo account emails (`demo.readaloud.app`) are development only and never sent.
+  standard licence agreement and Privacy opens GalleoApp, Inc.'s policy on galleo.app. Terms and
+  Privacy are placeholders in `src/brand.ts`, the domain is the API's `EMAIL_IN_DOMAIN`, and the
+  API's default sender is `hello@example.com` (`MAIL_FROM`). The app needs its own privacy policy and
+  domain before release. The test accounts use `example.org` addresses, which never receive mail.
 - **Prices.** `$59.99` a year and `$9.99` a month are the design's placeholders.
 - **OpenDyslexic.** Offered in Settings as a download when chosen; check its licence before it's
   bundled or downloaded. Until then the row shows and choosing it keeps the current font with the
@@ -1406,3 +1373,29 @@ Still open:
 - A release build can't sign in until the HTTP account service exists.
 - Before release: the name, bundle id, email-in domain, Terms and Privacy pages and prices are
   placeholders; OpenDyslexic's licence is unchecked.
+
+### 15 November 2026: the API and the test accounts
+
+The fakes are gone. `apps/api` serves account, library sync, documents, the entitlement mirror and
+email-in, and the demo accounts are now regular accounts that `pnpm seed` creates there (the
+decision is in `decisions.md`).
+
+- **App.** `src/api.ts` is the HTTP client; `http-account.ts`, `http-library-sync.ts` and
+  `http-email-in.ts` implement the core interfaces over it. `device-ingest.ts` replaces the fake
+  ingest: jobs run on the phone as before and the finished document goes to `POST /v1/documents`.
+  `purchases-stub.ts` reads the plan from `GET /v1/entitlement` and buys through the API's
+  development stand-in. Covers and figures are `https://` URLs from the API, so `cover.tsx`,
+  `figure-block.tsx` and `now-playing-artwork.ts` lost their bundled-image branches.
+- **Removed.** `fake-*.ts`, `demo-fixtures.ts`, `demo-accounts-sheet.tsx`, `dev-links.tsx`, their
+  routes, `apps/app/fixtures/`, `deleteDatabase`, `deleteAllDocumentFiles` and `resetLibraryCache`.
+  The scan screen's simulator pages are now three dev-only images in `assets/dev/`.
+- **Seed.** Ids are derived from the email (`stableId`), so a second run writes the same rows,
+  tombstones anything else and uploads files only when their content hash changed. A run takes
+  about a second.
+- **Flows.** The folders are named after the accounts (`amara/`, `daniel/`, `mei/`, `leo/`) and
+  `apps/app/flows/run.sh` seeds before each flow. `_as.yaml` launches with the app's data
+  cleared and signs in through the screens; `daniel/plans.yaml` checks each plan state with the
+  account that has it, and `leo/scan.yaml` signs in as Amara for the trial half. The picker flow
+  became `sign-in/switch.yaml` (sign in, sign out, sign in to another account).
+- **Not checked:** a real iPhone against the API over the LAN, and the RevenueCat webhook with real
+  events (it's covered by tests with RevenueCat's documented fields only).

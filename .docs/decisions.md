@@ -2,6 +2,49 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 15 November 2026: test accounts are regular accounts on a real API
+
+**Decision.** The fakes in the app are replaced by an API, and the demo accounts become test
+accounts: regular accounts that a seed script creates on that API, which you sign in to through
+the sign-in screen with an email and a code. The app has nothing specific to them.
+
+**What changed.**
+
+- `apps/api` follows LingerCam's API: Hono on Node, Drizzle migrations on Postgres, S3-compatible
+  storage, email code sign-in with sessions and the same error JSON. It serves account, library
+  sync, document bodies with their covers and figures, the plan's entitlement mirror (with
+  RevenueCat's webhook) and email-in. Postgres and RustFS run in Docker on 8151 and 8152, the API
+  on 8150; `pnpm api` starts all three.
+- Papers are still fetched and parsed on the phone, because moving that wasn't needed here. The
+  phone hands the parsed document to `POST /v1/documents`, which checks the plan, stores it and
+  adds the library item, so papers reach the library through sync as they will from server-side
+  ingest.
+- The test accounts use plain `example.org` addresses (`amara.okafor@`, `daniel.brandt@`,
+  `mei.sato@`, `leo.martin@`). Their plans are ordinary entitlement rows. They sign in with a fixed
+  code because the API's `REVIEW_EMAILS` lists them, LingerCam's App Review login generalised to a
+  list; that's server configuration, and production uses it for App Review. Other emails get a
+  real code, written to the API's log locally.
+- `pnpm seed` creates the accounts with their papers, folders, progress, notes, settings and plans,
+  with times relative to now. It's idempotent: ids come from the email, and anything else in the
+  account is deleted with a tombstone. The papers and their build moved from the app into
+  `apps/api/papers` and `apps/api/tools`.
+- Removed from the app: the fakes and `fake-server.db`, the bundled fixtures, the "Demo accounts"
+  sheet and the dashed line on sign-in, the "the code is 000000" note, account switching, plan
+  switching and "Reset to fixtures" in the developer tools, and the `readaloud://dev/` links.
+- Kept in development builds, since none is about accounts or data: "Simulate offline" and "Slow
+  network", "Clear narration cache", the narration and merge checks, the voice slot list, and
+  three sample pages for scanning on a simulator without a camera.
+- The Maestro flows and the gallery capture sign in through the sign-in screen, and `pnpm seed`
+  resets the accounts before each flow in place of the dev links. Plan states are tried by signing
+  in to the account that has each one.
+
+**Why.** Test data should travel the same path as anyone's data, so what the flows and the gallery
+show is what a real account sees, and so nothing development-only has to be kept out of the app.
+
+**Not done here.** Server-side ingest, the email provider, hosting and storage in production,
+RevenueCat's setup, and keeping the session token in the Keychain. `backend-contracts.md` lists
+what's left for each service.
+
 ## 15 November 2026: sign-in is set as a title page
 
 **Decision.** Naib chose direction A, "Title page", from `.scratchpad/sign-in.html`, and it's
