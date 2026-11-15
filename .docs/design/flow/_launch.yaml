@@ -1,8 +1,20 @@
 # Opens the development build against Metro on 8153 and closes the developer menu if it shows.
+# CLEAR=1 starts from a fresh install's data: signed out, nothing saved on the phone.
 appId: app.readaloud
 ---
-- launchApp:
-    stopApp: true
+- runFlow:
+    when:
+      true: ${CLEAR == "1"}
+    commands:
+      - launchApp:
+          clearState: true
+          stopApp: true
+- runFlow:
+    when:
+      true: ${CLEAR != "1"}
+    commands:
+      - launchApp:
+          stopApp: true
 - openLink: "readaloud://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8153"
 - extendedWaitUntil:
     visible: "This is the developer menu.*"

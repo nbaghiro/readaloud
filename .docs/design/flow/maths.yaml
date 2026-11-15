@@ -4,9 +4,7 @@ name: Adam and the Ricci flow on the expired maths account, with the plan limits
 - runFlow:
     file: _as.yaml
     env:
-      ACCOUNT: maths
-      RESET: "1"
-      PLAN: expired
+      EMAIL: mei.sato@example.org
 - runFlow: _auto.yaml
 - tapOn: "Adam: A Method.*"
 - extendedWaitUntil:

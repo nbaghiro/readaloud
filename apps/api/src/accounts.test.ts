@@ -1,5 +1,6 @@
+import { Hono } from "hono";
 import { describe, expect, test } from "vitest";
-import { fixedCode, reviewAccounts } from "./accounts.ts";
+import { fixedCode, perAddress, reviewAccounts } from "./accounts.ts";
 import { productionProblems } from "./http.ts";
 import { call, captureMail, newAccount, newEmail } from "./testing.ts";
 
@@ -105,5 +106,21 @@ describe("the account", () => {
         expect((await call("DELETE", "/v1/account", { token: other.token })).status).toBe(204);
         const gone = await call("GET", "/v1/account", { token: other.token });
         expect(gone.body).toMatchObject({ code: "unauthorized" });
+    });
+});
+
+describe("the per-address limits", () => {
+    test("apply to this machine only in production", async () => {
+        const counted = { taken: 0, take: () => (counted.taken += 1) };
+        const app = new Hono();
+        app.get("/", (c) => {
+            perAddress(c, counted, false);
+            perAddress(c, counted, true);
+            return c.text("ok");
+        });
+        await app.request("/", { headers: { "x-forwarded-for": "::1" } });
+        expect(counted.taken).toBe(1);
+        await app.request("/", { headers: { "x-forwarded-for": "10.0.0.1" } });
+        expect(counted.taken).toBe(3);
     });
 });

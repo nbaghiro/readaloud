@@ -19,6 +19,7 @@ import {
     body,
     clientIp,
     DEFAULT_SECRET,
+    isProduction,
     limiter,
     log,
     maskEmail,
@@ -144,12 +145,28 @@ const startsPerIp = limiter("code-ip", 20, 15 * 60_000);
 const startsPerEmailDay = limiter("code-email-day", 10, 86_400_000);
 const verifiesPerIp = limiter("verify-ip", 50, 15 * 60_000);
 
+/**
+ * The per-address limits. Outside production a request from this machine is exempt, so the
+ * simulator and the Maestro flows can sign in as often as they need.
+ */
+export function perAddress(
+    c: Context,
+    limit: { take(id: string): void },
+    production = isProduction,
+): void {
+    const ip = clientIp(c);
+    if (!production && LOOPBACK.has(ip)) return;
+    limit.take(ip);
+}
+
+const LOOPBACK = new Set(["local", "127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+
 export const accountRoutes = new Hono();
 
 accountRoutes.post("/v1/auth/code", async (c) => {
     const email = normalizeEmail((await body(c, z.object({ email: Email }))).email);
     if (!isEmail(email)) throw new ApiError(400, "invalid", MESSAGES.notEmail);
-    startsPerIp.take(clientIp(c));
+    perAddress(c, startsPerIp);
     const now = Date.now();
     // Listed emails sign in with their fixed code; they may sign in often, so no limits apply.
     const fixed = fixedCode(email);
@@ -204,7 +221,7 @@ accountRoutes.post("/v1/auth/verify", async (c) => {
     const input = await body(c, z.object({ email: Email, code: z.string().max(40) }));
     const email = normalizeEmail(input.email);
     const code = input.code.replace(/\D/g, "");
-    verifiesPerIp.take(clientIp(c));
+    perAddress(c, verifiesPerIp);
     const [stored] = await db.select().from(emailCodes).where(eq(emailCodes.email, email));
     if (!stored) throw new ApiError(400, "invalid", MESSAGES.missing);
     if (stored.attempts >= MAX_ATTEMPTS) throw new ApiError(400, "invalid", MESSAGES.tooMany);

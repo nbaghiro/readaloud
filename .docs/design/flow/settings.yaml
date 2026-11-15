@@ -4,7 +4,7 @@ name: Settings from top to bottom, its prompts, the account sheet and the folder
 - runFlow:
     file: _as.yaml
     env:
-      ACCOUNT: researcher
+      EMAIL: amara.okafor@example.org
 - tapOn: "Settings"
 - runFlow:
     file: _shot.yaml

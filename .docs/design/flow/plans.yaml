@@ -1,24 +1,25 @@
 appId: app.readaloud
-name: The paywall in each plan state, then back to the trial
+name: The paywall in each plan state, one account for each
 ---
 - runFlow:
     file: _paywall.yaml
     env:
+      EMAIL: leo.martin@example.org
+      WAIT: "Listen to the papers you need to read"
+      SKIP: "1"
       PLAN: free
 - runFlow:
     file: _paywall.yaml
     env:
+      EMAIL: amara.okafor@example.org
       PLAN: trial
 - runFlow:
     file: _paywall.yaml
     env:
+      EMAIL: daniel.brandt@example.org
       PLAN: active
 - runFlow:
     file: _paywall.yaml
     env:
+      EMAIL: mei.sato@example.org
       PLAN: expired
-- runFlow:
-    file: _as.yaml
-    env:
-      ACCOUNT: researcher
-      PLAN: trial

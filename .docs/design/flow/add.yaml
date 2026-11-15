@@ -4,9 +4,7 @@ name: Every way to add a paper, processing, choosing what to hear and the errors
 - runFlow:
     file: _as.yaml
     env:
-      ACCOUNT: researcher
-      RESET: "1"
-      PLAN: trial
+      EMAIL: amara.okafor@example.org
 - runFlow: _speed.yaml
 - tapOn: "Add"
 - runFlow:
@@ -28,8 +26,8 @@ name: Every way to add a paper, processing, choosing what to hear and the errors
     env:
       NAME: processing-unavailable
 - runFlow: _close.yaml
-# Two papers from the fixtures, which run their steps with short waits: one to choose sections,
-# one caught part-way through processing.
+# Two arXiv papers, fetched and parsed on the phone: one to choose sections, one caught part-way
+# through processing.
 - tapOn: "Add"
 - tapOn: "Paste a link.*"
 - tapOn: "Link"
@@ -51,13 +49,18 @@ name: Every way to add a paper, processing, choosing what to hear and the errors
     env:
       NAME: choose-end
 - runFlow: _close.yaml
+# "Slow network" holds the download step long enough to catch it.
+- runFlow:
+    file: _devflag.yaml
+    env:
+      FLAG: "Slow network"
 - tapOn: "Add"
 - tapOn: "Paste a link.*"
 - tapOn: "Link"
 - inputText: "1910.02054"
 - tapOn: "Add to library"
 - extendedWaitUntil:
-    visible: "Reading the text, running"
+    visible: ".*, running"
     timeout: 10000
 # Let the rule finish moving to the step, as a person would see it.
 - waitForAnimationToEnd:
@@ -67,6 +70,10 @@ name: Every way to add a paper, processing, choosing what to hear and the errors
     visible: "Choose what to hear"
     timeout: 60000
 - runFlow: _close.yaml
+- runFlow:
+    file: _devflag.yaml
+    env:
+      FLAG: "Slow network"
 - tapOn: "Upload.*"
 - runFlow:
     file: _shot.yaml

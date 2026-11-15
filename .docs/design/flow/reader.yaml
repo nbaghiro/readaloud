@@ -4,9 +4,7 @@ name: Researcher folders, the reader and the player on Attention Is All You Need
 - runFlow:
     file: _as.yaml
     env:
-      ACCOUNT: researcher
-      RESET: "1"
-      PLAN: trial
+      EMAIL: amara.okafor@example.org
 - runFlow: _speed.yaml
 - tapOn: "Folders"
 - runFlow:

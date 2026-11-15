@@ -4,9 +4,7 @@ name: Onboarding for a new reader, the first paywall and the empty library
 - runFlow:
     file: _as.yaml
     env:
-      ACCOUNT: new
-      RESET: "1"
-      PLAN: free
+      EMAIL: leo.martin@example.org
       WAIT: "Listen to the papers you need to read"
 - runFlow:
     file: _shot.yaml

@@ -9,7 +9,10 @@ import { networkFlags } from "./network-flags.ts";
 export const liveArxivPaper: ArxivPaperSource = async (arxivId, version, { signal, step }) => {
     const flags = networkFlags();
     if (flags.offline) throw new ServiceError("network", OFFLINE_MESSAGE);
-    if (flags.slow) await new Promise((resolve) => setTimeout(resolve, 2000));
+    if (flags.slow) {
+        step("fetch");
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+    }
     const paper = await fetchPaper(
         { id: arxivId, version },
         {

@@ -1,12 +1,23 @@
-# Sets the researcher's plan to ${PLAN}, opens the paywall from Settings and saves it.
+# Signs in as ${EMAIL}, whose plan is ${PLAN}, sets the theme to follow the system so the shot
+# matches the pass, opens the paywall from Settings and saves it. SKIP=1 skips onboarding first.
 appId: app.readaloud
 ---
 - runFlow:
     file: _as.yaml
-    env:
-      ACCOUNT: researcher
-      PLAN: ${PLAN}
+- runFlow:
+    when:
+      true: ${SKIP == "1"}
+    commands:
+      - tapOn: "Skip"
+      - tapOn: "Continue with 3 free documents"
+      - extendedWaitUntil:
+          visible: "Library"
+          timeout: 15000
 - tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Auto"
+    centerElement: true
+- tapOn: "Auto"
 - scrollUntilVisible:
     element: "Plan, .*"
     centerElement: true

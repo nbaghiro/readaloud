@@ -118,8 +118,8 @@ a.dev:hover { box-shadow: 0 0 0 1.5px #2b2b2e, 0 0 0 3px var(--accent), 0 0 0 4.
   <div class="intro">
     <div class="k">screen gallery</div>
     <h1>Every screen in the first version</h1>
-    <p>These are captures from the development build on the “Readaloud iPhone 17 Pro” simulator, signed in to the demo accounts with their real arXiv papers. Each screen is shown in light and dark at the simulator’s native size (1206 × 2622, PNG), with the status bar set to 9:41 and full signal and battery. Tap a phone to open its PNG.</p>
-    <p>A Maestro flow in <code>.docs/design/flow/</code> takes them. Start Metro on 8153 and run <code>sh .docs/design/flow/shots.sh</code>; it captures both themes, then resets every demo account to its fixtures and plan.</p>
+    <p>These are captures from the development build on the “Readaloud iPhone 17 Pro” simulator, signed in through the sign-in screen to the test accounts that <code>pnpm seed</code> creates on the local API, with their real arXiv papers. Each screen is shown in light and dark at the simulator’s native size (1206 × 2622, PNG), with the status bar set to 9:41 and full signal and battery. Tap a phone to open its PNG.</p>
+    <p>A Maestro flow in <code>.docs/design/flow/</code> takes them. Start the API with <code>pnpm api</code> and Metro on 8153, then run <code>sh .docs/design/flow/shots.sh</code>; it seeds the accounts before each flow, captures both themes and seeds them once more at the end.</p>
     <nav class="toc" id="toc" aria-label="Areas"></nav>
   </div>
 
@@ -137,9 +137,8 @@ a.dev:hover { box-shadow: 0 0 0 1.5px #2b2b2e, 0 0 0 3px var(--accent), 0 0 0 4.
 "use strict";
 // [file name, title, one line]. Each has shots/<file>-light.png and shots/<file>-dark.png.
 const GROUPS = [
-  { id: "sign-in", title: "Signing in", note: "Set as a title page. On launch the splash mark rises into the masthead. A development build adds a dashed line that opens the demo accounts and says the code is 000000.", screens: [
+  { id: "sign-in", title: "Signing in", note: "Set as a title page. On launch the splash mark rises into the masthead.", screens: [
     ["sign-in", "Sign in", "The mark, the masthead and three lines on what the app does, with the form at the foot."],
-    ["sign-in-demo", "Demo accounts", "Development builds only: each account signs in with one tap."],
     ["sign-in-email", "Typing an email", "The email field with the keyboard up. The three lines step aside for it."],
     ["sign-in-code", "Enter the code", "Six boxes over a one-time-code field, the number pad, and a timer before a new code can be sent."],
     ["sign-in-code-wrong", "A wrong code", "Every box ruled in ink and the service's message under them. The sixth digit signs in, so there's no button."],
@@ -227,8 +226,8 @@ const GROUPS = [
     ["settings-delete-account", "Delete account", "The confirmation before deleting the account."],
   ] },
   { id: "development", title: "Development builds only", note: "Left out of a release bundle. Shown for completeness, not for creative use.", screens: [
-    ["dev-tools", "Developer tools", "Switch account and plan, and simulate a slow or offline network."],
-    ["dev-tools-data", "Developer tools: data and voices", "Resets, the two checks and which system voice each slot uses."],
+    ["dev-tools", "Developer tools", "Simulate a slow or offline network, and clear the narration cache."],
+    ["dev-tools-data", "Developer tools: checks and voices", "The two checks and which system voice each slot uses."],
     ["dev-narrate", "Narration check", "Renders and plays a sample with the best English voice."],
     ["dev-checks", "Merge checks", "Narrates a paper, adds one from arXiv and shows the plan's limits."],
   ] },
@@ -238,10 +237,10 @@ const MISSING = [
   "Privacy and Terms open web pages in the browser, outside the app.",
   "“Cancel any time” opens the App Store's subscription settings, which the simulator doesn't have.",
   "Lock screen and Control Centre playback, and the “paper is ready” and trial reminder notifications: the simulator has no lock screen controls, and notifications are system screens.",
-  "The camera itself: the simulator has no camera, so Scan pages shows a sample page from a demo paper, as development builds do.",
+  "The camera itself: the simulator has no camera, so Scan pages shows a sample page from an arXiv paper, as development builds do.",
   "The system Files picker behind “Files on this phone”, and the photo library behind the scan screen's picker. Both are system screens.",
   "“Some changes haven't been sent”, the second sign-out prompt: it needs a sync that failed part-way, which the developer tools can't set up on demand.",
-  "The reader's own load error and the sign-in rate limit: neither can be triggered from the demo accounts or the developer tools.",
+  "The reader's own load error and the sign-in rate limit: neither can be triggered from the test accounts or the developer tools.",
 ];
 
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));

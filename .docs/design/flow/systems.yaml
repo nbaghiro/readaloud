@@ -1,12 +1,10 @@
 appId: app.readaloud
-name: FlashAttention-2 on the systems account
+name: FlashAttention-2 on Daniel's account
 ---
 - runFlow:
     file: _as.yaml
     env:
-      ACCOUNT: systems
-      RESET: "1"
-      PLAN: active
+      EMAIL: daniel.brandt@example.org
 - runFlow: _auto.yaml
 - runFlow: _speed.yaml
 - runFlow:

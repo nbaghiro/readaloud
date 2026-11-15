@@ -1,18 +1,24 @@
-# Launches, then signs in as ${ACCOUNT} through the development deep link.
-# RESET=1 seeds the account fresh from the fixtures; PLAN sets the stub's plan.
+# Launches signed out with the phone's data cleared, then signs in through the sign-in screen as
+# ${EMAIL} with the fixed code its account has on the local API. `shots.sh` runs `pnpm seed` before
+# each flow, so every account starts as seeded.
 appId: app.readaloud
 ---
-- runFlow: _launch.yaml
-- openLink: "readaloud://dev/${ACCOUNT}?reset=${RESET || '0'}&plan=${PLAN || ''}"
+- runFlow:
+    file: _launch.yaml
+    env:
+      CLEAR: "1"
 - extendedWaitUntil:
-    visible:
-      id: "dev-link"
-    timeout: 3000
-    optional: true
-- extendedWaitUntil:
-    notVisible:
-      id: "dev-link"
+    visible: "Email address.*"
     timeout: 30000
+- tapOn: "Email address.*"
+- inputText: "${EMAIL}"
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Enter the code"
+    timeout: 15000
+- inputText: "${CODE || '246810'}"
 - extendedWaitUntil:
     visible: "${WAIT || 'Library'}"
-    timeout: 15000
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000

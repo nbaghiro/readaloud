@@ -4,7 +4,7 @@ name: The development-only screens
 - runFlow:
     file: _as.yaml
     env:
-      ACCOUNT: researcher
+      EMAIL: amara.okafor@example.org
 - tapOn: "Settings"
 - scrollUntilVisible:
     element: "Developer tools.*"

@@ -4,7 +4,7 @@ name: More reader states, notes, Discover and search with the mini player
 - runFlow:
     file: _as.yaml
     env:
-      ACCOUNT: researcher
+      EMAIL: amara.okafor@example.org
 - runFlow: _speed.yaml
 # A paper that hasn't been started opens on its title page.
 - tapOn: "Folders"
