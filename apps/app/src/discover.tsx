@@ -6,23 +6,20 @@ import {
     searchArxiv,
     shortReads,
 } from "@readaloud/arxiv/listing";
-import type { IngestJob } from "@readaloud/core/ingest";
 import { isServiceError } from "@readaloud/core/service-error";
-import { router } from "expo-router";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { backend } from "./backend.ts";
+import { useArxivAdd, type AddState } from "./arxiv-add.ts";
 import { BRAND } from "./brand.ts";
 import { IconButton } from "./button.tsx";
 import { Chip } from "./chip.tsx";
 import { SearchField } from "./field.tsx";
 import { FONT, SERIF_ITALIC } from "./fonts.ts";
 import { Icon, ICON_SIZE } from "./icons.tsx";
-import { useJobs, useLibraryItems } from "./library.ts";
+import { useLibraryItems } from "./library.ts";
 import { PageThumbnail } from "./page-thumbnail.tsx";
 import { SectionLabel } from "./section-label.tsx";
-import { trackJob } from "./sync.ts";
 import { StatusBackdrop } from "./status-backdrop.tsx";
 import { Toast, useToast } from "./toast.tsx";
 import { Display } from "./type.tsx";
@@ -111,8 +108,6 @@ export function Discover() {
     const palette = usePalette();
     const insets = useSafeAreaInsets();
     const toast = useToast();
-    const items = useLibraryItems();
-    const jobs = useJobs();
     const forYou = useLibraryCategories();
     const [chip, setChip] = useState(FOR_YOU);
     const [attempt, setAttempt] = useState(0);
@@ -120,8 +115,6 @@ export function Discover() {
     const [newCount, setNewCount] = useState(NEW_ROWS);
     const [query, setQuery] = useState("");
     const [search, setSearch] = useState<{ query: string; listing: Listing } | null>(null);
-    const [starting, setStarting] = useState<ReadonlySet<string>>(new Set());
-    const watched = useRef(new Map<string, string>());
 
     const categories = chip === FOR_YOU ? forYou : [chip];
     const listing = useListing(categories, attempt);
@@ -130,53 +123,7 @@ export function Discover() {
         [listing],
     );
 
-    const inLibrary = useMemo(
-        () => new Set(items.map((item) => item.arxivId).filter((id) => id !== null)),
-        [items],
-    );
-    const jobFor = useMemo(() => {
-        const map = new Map<string, IngestJob>();
-        for (const job of [...jobs].reverse()) {
-            if (job.input.kind === "arxiv") map.set(job.input.ref, job);
-        }
-        return map;
-    }, [jobs]);
-
-    // Says when a paper added from here is ready, or why it couldn't be added.
-    useEffect(() => {
-        for (const [jobId, ref] of watched.current) {
-            const job = jobs.find((candidate) => candidate.id === jobId);
-            if (job === undefined || job.state === "queued" || job.state === "running") continue;
-            watched.current.delete(jobId);
-            if (job.state === "done") toast.show("Added to your library", "check");
-            else if (job.error !== null) toast.show(job.error.message);
-            else if (job.state === "cancelled") toast.show(`${ref} wasn't added.`);
-        }
-    }, [jobs, toast]);
-
-    const add = async (entry: ArxivEntry) => {
-        if (inLibrary.has(entry.arxivId)) {
-            const item = items.find((candidate) => candidate.arxivId === entry.arxivId);
-            if (item !== undefined)
-                router.push({ pathname: "/reader/[id]", params: { id: item.id } });
-            return;
-        }
-        setStarting((current) => new Set(current).add(entry.arxivId));
-        try {
-            const job = await backend.ingest.start({ kind: "arxiv", ref: entry.arxivId });
-            watched.current.set(job.id, entry.arxivId);
-            trackJob(job);
-        } catch (error) {
-            if (isServiceError(error, "plan_limit")) router.push("/paywall");
-            else toast.show(message(error));
-        } finally {
-            setStarting((current) => {
-                const next = new Set(current);
-                next.delete(entry.arxivId);
-                return next;
-            });
-        }
-    };
+    const adding = useArxivAdd(toast);
 
     const runSearch = () => {
         const text = query.trim();
@@ -203,14 +150,8 @@ export function Discover() {
         );
     };
 
-    const addState = (entry: ArxivEntry): "added" | "adding" | "add" => {
-        if (inLibrary.has(entry.arxivId)) return "added";
-        const job = jobFor.get(entry.arxivId);
-        if (starting.has(entry.arxivId)) return "adding";
-        if (job !== undefined && (job.state === "queued" || job.state === "running"))
-            return "adding";
-        return "add";
-    };
+    const addState = (entry: ArxivEntry): AddState => adding.state(entry.arxivId);
+    const add = (entry: ArxivEntry) => adding.add(entry.arxivId);
 
     const row = (entry: ArxivEntry) => (
         <EntryRow
@@ -403,7 +344,7 @@ function AddMark({
     onPress,
     title,
 }: {
-    state: "added" | "adding" | "add";
+    state: AddState;
     onPress: () => void;
     title: string;
 }) {
@@ -432,7 +373,7 @@ function EntryRow({
     onAdd,
 }: {
     entry: ArxivEntry;
-    state: "added" | "adding" | "add";
+    state: AddState;
     onAdd: () => void;
 }) {
     const palette = usePalette();
@@ -459,7 +400,7 @@ function EntryCard({
 }: {
     entry: ArxivEntry;
     figure: boolean;
-    state: "added" | "adding" | "add";
+    state: AddState;
     onPress: () => void;
 }) {
     const palette = usePalette();
