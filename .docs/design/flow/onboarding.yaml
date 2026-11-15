@@ -43,6 +43,9 @@ name: Onboarding for a new reader, the first paywall and the empty library
     timeout: 10000
 - runFlow:
     file: _allow.yaml
+- extendedWaitUntil:
+    visible: "Dismiss .*"
+    timeout: 15000
 - runFlow:
     file: _shot.yaml
     env:
