@@ -37,6 +37,33 @@ const FRAMES = [
     ["folders", "Folders.", "Group papers for a reading group or a thesis."],
 ] as const;
 
+const ROW = [
+    [
+        "home",
+        "Add a paper",
+        "A link, a file or a photo",
+        "Paste an arXiv link, upload a PDF or photograph printed pages. You’re told when it’s ready, and a page that can’t be read is marked.",
+    ],
+    [
+        "choose",
+        "Before you listen",
+        "Choose what to hear",
+        "Each section shows its listening time. Turn off the ones you don’t need, and choose whether citations, footnotes and captions are read.",
+    ],
+    [
+        "speed",
+        "Speed",
+        "Any speed from 0.5× to 4×",
+        "In steps of 0.05, with the pitch kept. The sheet shows the words a minute and when you’ll finish.",
+    ],
+    [
+        "lock",
+        "Away from the screen",
+        "On the lock screen",
+        "Play, pause and back or forward a sentence from the lock screen, the media controls and headphone buttons.",
+    ],
+] as const;
+
 const QUESTIONS = [
     [
         "Which phones does it work on?",
@@ -118,68 +145,22 @@ const QUESTIONS = [
         </div>
     </section>
 
-    <section class="duo">
+    <section class="row">
         <Art index={1} />
-        <div class="rv">
-            <Phone shot="home" />
-            <div class="ft">
-                <span class="label">Add a paper</span>
-                <h2>Start from a link, a file or a photo</h2>
-                <p>
-                    Paste an arXiv link, a DOI or a link to a PDF, upload a PDF from your phone, or
-                    photograph printed pages such as lecture notes. The app finds the sections,
-                    equations, figures and citations, and lets you know when the paper is ready. A
-                    page it can’t read is marked in the text, so nothing goes missing without you
-                    seeing it.
-                </p>
+        {ROW.map(([shot, label, title, text], i) => (
+            <div class="rv" style={`--d: ${i * 0.08}s`}>
+                <Phone shot={shot} />
+                <div class="ft">
+                    <span class="label">{label}</span>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                </div>
             </div>
-        </div>
-        <div class="rv" style="--d: 0.12s">
-            <Phone shot="choose" />
-            <div class="ft">
-                <span class="label">Before you listen</span>
-                <h2>Choose what to hear</h2>
-                <p>
-                    Each section is listed with its listening time. Turn off the ones you don’t need
-                    and they’re skipped, collapsed to a single line on the page that you can tap to
-                    bring back. Switches below the sections decide whether inline citations,
-                    footnotes, figure captions and the reference list are read.
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <section class="duo">
-        <Art index={2} />
-        <div class="rv">
-            <Phone shot="speed" />
-            <div class="ft">
-                <span class="label">Speed and voice</span>
-                <h2>Any speed from 0.5× to 4×</h2>
-                <p>
-                    Set the speed in steps of 0.05 or pick a preset. The voice keeps its pitch, and
-                    the speed sheet shows the words a minute and when you’ll finish. Voices are
-                    English with a choice of accents, and each has a sample you can play before you
-                    choose.
-                </p>
-            </div>
-        </div>
-        <div class="rv" style="--d: 0.12s">
-            <Phone shot="lock" />
-            <div class="ft">
-                <span class="label">Away from the screen</span>
-                <h2>On the lock screen</h2>
-                <p>
-                    Play, pause and the sentence controls work from the lock screen, the phone’s
-                    media controls and headphone buttons. Back and forward still move one sentence
-                    at a time, so you can hear a definition again without opening the app.
-                </p>
-            </div>
-        </div>
+        ))}
     </section>
 
     <section class="read">
-        <Art index={3} />
+        <Art index={2} />
         <div class="ft rv">
             <span class="label">What is read</span>
             <h2>How each part of a paper is handled</h2>
@@ -201,7 +182,7 @@ const QUESTIONS = [
     </section>
 
     <section class="facts">
-        <Art index={4} />
+        <Art index={3} />
         <div>
             <span class="label">Privacy</span>
             <h2>Your library is private</h2>
@@ -243,7 +224,7 @@ const QUESTIONS = [
     </section>
 
     <section class="qa">
-        <Art index={5} />
+        <Art index={4} />
         <div class="hd">
             <span class="label">Questions</span>
             <h2>Before you try it</h2>
@@ -352,7 +333,9 @@ const QUESTIONS = [
     }
     .reel {
         position: relative;
-        margin: 56px calc(50% - 50vw) 0;
+        --rw: min(1480px, calc(100vw - 2 * var(--edge)));
+        width: var(--rw);
+        margin: 56px 0 0 calc(50% - var(--rw) / 2);
         border-top: 3px double var(--rule);
         border-bottom: 1px solid var(--rule);
     }
@@ -366,6 +349,13 @@ const QUESTIONS = [
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         scrollbar-width: none;
+        mask-image: linear-gradient(
+            90deg,
+            transparent,
+            #000 56px,
+            #000 calc(100% - 56px),
+            transparent
+        );
         outline: none;
     }
     .frames::-webkit-scrollbar {
@@ -396,32 +386,39 @@ const QUESTIONS = [
         color: var(--ink);
     }
 
-    /* Two phones, each with its own text under it. */
-    .duo {
+    /* Four phones in a row, each with a short note under it. */
+    .row {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 420px));
-        justify-content: center;
-        gap: 56px 112px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 64px 40px;
+        max-width: var(--wide);
+        margin: 0 auto;
         padding-top: 150px;
         text-align: center;
     }
-    .duo > div {
+    .row > div {
         display: flex;
         flex-direction: column;
         align-items: center;
     }
-    .duo .dev {
-        --w: 290px;
+    .row .dev {
+        --w: min(238px, 100%);
     }
-    .duo .ft {
-        margin-top: 50px;
+    .row .ft {
+        margin-top: 34px;
     }
-    .duo .ft h2 {
-        font-size: clamp(26px, 2.3vw, 32px);
-        min-height: 2.2em;
-        display: flex;
-        align-items: flex-end;
-        justify-content: center;
+    .row h3 {
+        font: 500 clamp(21px, 1.7vw, 24px)/1.15 var(--serif);
+        letter-spacing: -0.01em;
+        margin: 6px 0 0;
+        text-wrap: balance;
+    }
+    .row p {
+        margin: 10px 0 0;
+        font-size: 16.5px;
+        line-height: 1.55;
+        color: var(--ink2);
+        text-wrap: pretty;
     }
 
     /* What is read: the text beside the table. */
@@ -522,14 +519,26 @@ const QUESTIONS = [
         .fan {
             --s: 0.82;
         }
-        .duo,
         .read,
         .facts,
         .qa {
             column-gap: 64px;
         }
-        .duo .dev {
+    }
+    @media (max-width: 1100px) {
+        .row {
+            grid-template-columns: repeat(2, minmax(0, 340px));
+            justify-content: center;
+            gap: 72px 56px;
+        }
+        .row .dev {
             --w: 250px;
+        }
+    }
+    @media (max-width: 560px) {
+        .row {
+            grid-template-columns: minmax(0, 1fr);
+            padding-top: 110px;
         }
     }
     @media (max-width: 860px) {
@@ -579,21 +588,6 @@ const QUESTIONS = [
         .frames .dev {
             width: 220px;
             --w: 220px;
-        }
-        .duo {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 90px;
-            padding-top: 110px;
-        }
-        .duo .dev {
-            --w: 250px;
-        }
-        .duo .ft {
-            margin-top: 36px;
-        }
-        .duo .ft h2 {
-            min-height: 0;
-            display: block;
         }
         .read th {
             white-space: normal;
