@@ -116,8 +116,16 @@ over 2x ask for a plan:
 | The entropy formula for the Ricci flow (Perelman) | math/0211159 | Geometry            | 10%         |          |
 | Deep Residual Learning for Image Recognition      | 1512.03385   | none                | Not started |          |
 
-**Leo** has nothing. He starts with onboarding (what you'll listen to, a voice, what to skip, then
-the paywall), and shows the empty states.
+**Leo** has nothing. He starts with onboarding: a page of _Attention Is All You Need_ that plays
+with no network, where the voice, speed and citation switch work live; the fields Discover follows;
+and a first paper, chosen from a short list or pasted as an arXiv link, which is added before the
+plan. Either plan button opens the reader playing it. Skip, or "Not now" on the last step, leads to
+the empty states instead.
+
+The onboarded accounts have fields set as onboarding would: Amara language and machine learning,
+Daniel systems and machine learning, Mei mathematics and machine learning. They already have more
+than three papers, so Discover's "For you" follows their libraries; the fields put their
+categories first in the chip row.
 
 Every paper is the real arXiv paper: title, authors, abstract and the full text parsed into
 sections, sentences, maths, figures, tables, algorithms, citations, footnotes and references, with

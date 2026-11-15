@@ -5,7 +5,7 @@ name: The paywall in each plan state, one account for each
     file: _paywall.yaml
     env:
       EMAIL: leo.martin@example.org
-      WAIT: "Listen to the papers you need to read"
+      WAIT: "Hear how a paper sounds"
       SKIP: "1"
       PLAN: free
 - runFlow:

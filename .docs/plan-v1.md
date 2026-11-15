@@ -98,7 +98,9 @@ this list in step.
 
 | File                   | Exports                                                                                                                                                          |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `skip.ts`              | `DEFAULT_SKIPS`, `isSkipped(sentence, skips): boolean`, `skipsForTopics(topics): SkipSettings`                                                                   |
+| `skip.ts`              | `DEFAULT_SKIPS`, `isSkipped(sentence, skips): boolean`                                                                                                           |
+| `fields.ts`            | `FIELDS` (onboarding's ten arXiv fields and their categories), `knownFields`, `fieldCategories(ids)`, `fieldsPhrase(ids)`                                        |
+| `first-papers.ts`      | `FIRST_PAPERS` (verified arXiv papers tagged by field), `SAMPLE_ARXIV_ID`, `firstPapers(fields, count)`: the sample's paper, then matches in editorial order     |
 | `sections.ts`          | `defaultSelection(doc): SectionSelection` (all on), `toggleSection(selection, id)` (never leaves none on), `selectedSections(doc, selection)`                    |
 | `reading-order.ts`     | `readingOrder(doc, selection, skips): SentenceRef[]`, `nextSentence`, `previousSentence`, `nextSection`, `previousSection`, `firstSentenceOf(doc, sectionId)`    |
 | `speech.ts`            | `SPEECH_VERSION`, `spokenSentence(sentence, skips): { text, words: SpokenWord[] }` where `SpokenWord` has its range in `text` and its source span and word index |
@@ -200,7 +202,7 @@ data, and `src/sync.ts` keeps it in step with the service.
 - Record kinds: `item` (a library row: title, byline, source, folder, cover, spoken word count,
   added time, favourite, arXiv categories and `bodyRevision`), `folder`, `progress` (current sentence, fraction, listened time, the
   section selection, last opened, finished), `note`, and one `settings` record per account (reading
-  font, size, line spacing, highlight, theme, skips, speed, voice, topics, onboarded).
+  font, size, line spacing, highlight, theme, skips, speed, voice, fields, onboarded).
 - `getDocument(id, { modelVersion })` returns the full parsed `Document` in the model version the
   app reads, or rejects with `needs_update` when the server can't serve it. Bodies aren't records
   because they're large; the app saves each one as
@@ -567,11 +569,10 @@ corners, fit to contents), set up in `src/root.tsx`.
 | Design (`GRID` key)                     | Route             | Screen file                    | Notes                                                                                      |
 | --------------------------------------- | ----------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
 | Sign-in (`.scratchpad/sign-in.html`, A) | `/sign-in`        | `sign-in.tsx` `SignIn`         | Title page: email, then the 6 digit code in six boxes.                                     |
-| Welcome (`onboard0`)                    | `/onboarding`     | `onboarding.tsx` `Onboarding`  | Four steps in one screen with the dots; step from local state.                             |
-| What you read (`onboard1`)              | `/onboarding`     | same                           | Sets default skips through `skipsForTopics`.                                               |
-| Choose a voice (`onboard2`)             | `/onboarding`     | same                           | Five voices with samples.                                                                  |
-| What to skip (`onboard3`)               | `/onboarding`     | same                           |                                                                                            |
-| Paywall (`paywall`)                     | `/paywall`        | `paywall.tsx` `Paywall`        | Modal once onboarded.                                                                      |
+| Hear a page (`onboard0`)                | `/onboarding`     | `onboarding.tsx` `Onboarding`  | Three steps in one screen; `hear-a-page.tsx` plays the bundled sample.                     |
+| Your fields (`onboard1`)                | `/onboarding`     | same                           | `field-grid.tsx`. Sets `fields`, which Discover uses.                                      |
+| Your first paper (`onboard2`)           | `/onboarding`     | same                           | `first-paper.tsx`. Adds the paper through `arxiv-add.ts` before the plan.                  |
+| Paywall (`paywall`)                     | `/paywall`        | `paywall.tsx` `Paywall`        | Modal once onboarded. Names the first paper and opens it playing.                          |
 | Home (`home`)                           | `/` (tab)         | `home.tsx` `Home`              | Masthead, sources, Continue. Tab label "Library".                                          |
 | Add sheet (`add`)                       | `/sheet/add`      | `add-sheet.tsx` `AddSheet`     | Opened by the centre tab button.                                                           |
 | Forward an email (`email`)              | `/sheet/email`    | `email-sheet.tsx` `EmailSheet` |                                                                                            |
@@ -596,13 +597,30 @@ corners, fit to contents), set up in `src/root.tsx`.
 | Mini player                             | none              | `mini-player.tsx` `MiniPlayer` | In the tab dock above the tab bar, whenever something is loaded.                           |
 | Dev tools                               | `/dev`            | `dev-tools.tsx` `DevTools`     | Development builds only.                                                                   |
 
-**Guards** (`src/root.tsx` with `Stack.Protected`): signed out shows onboarding (Welcome) and
-sign-in; signed in but not onboarded shows onboarding and the paywall; signed in and onboarded
-shows everything else. Welcome's "I already have an account" opens sign-in. "Continue" walks the
-four steps, keeping the choices in memory, then sign-in when signed out, then the paywall; closing
-the paywall either way saves the choices, sets `onboarded` and opens Home. An existing onboarded
-account goes straight to Home after sign-in. "Replay the introduction" opens onboarding as a modal
-that changes nothing until its last step.
+**Guards** (`src/root.tsx` with `Stack.Protected`): signed out shows sign-in; signed in but not
+onboarded shows onboarding and the paywall; signed in and onboarded shows everything else. An
+existing onboarded account goes straight to Home after sign-in.
+
+**Onboarding** (decided 15 November 2026, `.scratchpad/onboarding.html`, direction A) is three
+steps behind "step 1 of 3", a progress bar and Skip:
+
+1. **Hear a page.** The introduction of _Attention Is All You Need_, bundled in
+   `src/onboarding-sample.ts` (checked against `apps/api/papers` by its test), drawn by
+   `ReaderPage` without its title block and played by `playback.ts` as a sample session: the
+   voice, speed and citation switch come from the session, nothing is saved to progress, and a
+   change re-renders from the current sentence as a settings change does. The heard line is
+   `spokenSentence` for the current sentence with the spoken word marked. All six voices play;
+   those outside the plan say so. "I already have an account" signs out to sign-in.
+2. **Your fields.** `FIELDS` from core as a grid with category codes.
+3. **Your first paper.** `firstPapers(fields)` (the sample's paper first) or an arXiv link or id.
+   "Start listening" saves the choices, adds the paper through `addArxivPaper` and waits for the
+   job, then opens the paywall with the paper's id and title. The sample's own paper starts at its
+   introduction. "Not now" saves the choices and opens the paywall without a paper.
+
+Closing the paywall either way sets `onboarded`, moves a voice outside the plan back to Theo when
+the account is still free, and opens Home, then the reader playing the first paper when there is
+one. Skip goes to the paywall without saving. "Replay the introduction" opens the first two steps
+as a modal that saves on "Done".
 
 **Behaviour from the design** that every screen keeps: tap a sentence to jump there; the reader
 follows the current sentence about a third of the way down, and stops following when the person
@@ -613,8 +631,10 @@ Reduce Motion on, everything changes instantly. Long-pressing a sentence saves i
 before it as a note, with the toast "Saved sentence 9 to notes".
 
 **Discover** isn't a service: it reads arXiv's public API from the phone through
-`packages/arxiv` (`listing.ts`). The chips are "For you" (the categories of papers in the
-library, or cs.LG, cs.CL and stat.ML when it's empty) and the arXiv categories. "Under 15 minutes"
+`packages/arxiv` (`listing.ts`). The chips are "For you" and the arXiv categories, with the chosen
+fields' categories first. "For you" follows the fields' categories while the library has fewer
+than three arXiv papers, then the categories of papers in the library, and cs.LG, cs.CL and
+stat.ML when there are neither. An archive code such as "math" searches all its categories. "Under 15 minutes"
 shows recent papers whose arXiv comments give 6 pages or fewer, with "about N min" from the page
 count. "New in cs.CL this week" lists the newest submissions. The add button starts an arXiv
 ingest and shows "Added to your library" when the job is done.
@@ -637,7 +657,6 @@ comes back for each source (PDF, Word, EPUB, scans, DOIs, web pages) once ingest
 | Upload a file           | "Choose a PDF, Word document or EPUB. Scanned PDFs work too…"        | "Reading PDFs, Word documents and EPUBs is coming. For now, paste the paper's arXiv link or its text."                                                                                                                                                  |
 | Paste a link            | "An arXiv or DOI link, a web article, or a direct link to a PDF…"    | "An arXiv link or ID. DOIs, web articles and PDF links can't be added in this version yet; you can paste an article's text instead."                                                                                                                    |
 | Paywall benefits        | "…speeds up to 4×, scanning and offline listening"                   | Scanning left out of the benefits until a scan becomes a document                                                                                                                                                                                       |
-| Onboarding, first page  | "Add a PDF, a link or photos of printed pages."                      | "Add a paper by its arXiv link, or paste its text."                                                                                                                                                                                                     |
 | Voice descriptions      | "British English · low, measured"                                    | The resolved accent only: "British English"                                                                                                                                                                                                             |
 
 Numbers in mastheads are written as words up to ten, as the design does.
@@ -760,7 +779,7 @@ their result.
 | fixtures  | `apps/api/tools/**`, `apps/api/papers/**`, `apps/api/src/test-accounts.ts`, `apps/api/src/seed.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | data      | `src/database.ts`, `src/ids.ts`, `src/api.ts`, `src/network-flags.ts`, `src/http-account.ts`, `src/http-library-sync.ts`, `src/http-email-in.ts`, `src/session.ts`, `src/library.ts` (queries and hooks), `src/sync.ts`, `src/settings.ts` (hooks, applying the theme with `Appearance.setColorScheme`), `src/document-files.ts`, `src/startup.ts`                                                                                                                                                                                                                 |
 | playback  | `src/playback.ts`, `src/narration-device.ts`, `src/voices-device.ts`, `src/voice-slots.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| first run | `src/sign-in.tsx`, `src/onboarding.tsx`, `src/account-sheet.tsx`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| first run | `src/sign-in.tsx`, `src/onboarding.tsx`, `src/hear-a-page.tsx`, `src/onboarding-sample.ts`, `src/field-grid.tsx`, `src/first-paper.tsx`, `src/account-sheet.tsx`                                                                                                                                                                                                                                                                                                                                                                                                   |
 | adding    | `src/device-ingest.ts`, `src/home.tsx`, `src/add-sheet.tsx`, `src/email-sheet.tsx`, `src/paste-sheet.tsx`, `src/link.tsx`, `src/scan.tsx`, `src/processing.tsx`, `src/discover.tsx`, `src/library.tsx`                                                                                                                                                                                                                                                                                                                                                             |
 | reader    | `src/reader.tsx`, `src/reader-page.tsx`, `src/reader-dock.tsx`, `src/math-text.tsx`, `src/equation.tsx`, `src/algorithm-block.tsx`, `src/figure-block.tsx`, `src/player.tsx`, `src/notes.tsx`, `src/sections-sheet.tsx`, `src/display-sheet.tsx`, `src/speed-sheet.tsx`, `src/voice-sheet.tsx`                                                                                                                                                                                                                                                                     |
 | api       | `apps/api/**` apart from the fixtures row: routes, schema and migrations, storage, mail and their tests                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

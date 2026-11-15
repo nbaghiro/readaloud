@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onboarding directions</title>
+<script>
+  (function () {
+    var t = "light";
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("ra-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens (Journal, from apps/app/src/theme.ts) ---------- */
+:root { --ease: cubic-bezier(.2, .7, .2, 1); --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif; --sans: "Public Sans", system-ui, sans-serif; --serif: "EB Garamond", Garamond, Georgia, serif; --r-btn: 4px; }
+[data-theme="light"] { --bg: #ffffff; --surface: #ffffff; --sunk: #f1f2f4; --raised: #ffffff; --ink: #16181d; --ink2: #474b55; --ink3: #6a6e78; --line: #e1e3e8; --line2: #c9ccd3; --rule: #16181d; --accent: #1f3d6b; --fill: #1f3d6b; --on-accent: #ffffff; --wash: #e6ecf5; --skip: #7d818a; --scrim: rgba(20, 20, 24, .3); --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06); --bezel: #111113; color-scheme: light; }
+[data-theme="dark"] { --bg: #111317; --surface: #171a1f; --sunk: #0c0e11; --raised: #1b1e24; --ink: #e4e6ea; --ink2: #a8adb6; --ink3: #868b95; --line: #2a2d33; --line2: #3a3e46; --rule: #e4e6ea; --accent: #9fb8e3; --fill: #3a62a8; --on-accent: #ffffff; --wash: #1f2a3b; --skip: #6b7079; --scrim: rgba(0, 0, 0, .5); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35); --bezel: #050506; color-scheme: dark; }
+
+/* ---------- Page ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; overflow-x: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+.pgbar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.pgbar .wrap { display: flex; align-items: center; gap: 14px; min-height: 58px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+.wordmark { display: flex; align-items: center; gap: 9px; font: 600 19px/1 var(--serif); white-space: nowrap; }
+.wordmark small { font: 400 15px var(--serif); color: var(--ink3); font-style: italic; }
+.toc-nav { display: flex; gap: 4px 16px; flex-wrap: wrap; font-size: 13px; }
+.toc-nav a { color: var(--ink2); text-decoration: none; }
+.toc-nav a:hover { color: var(--accent); }
+.bar-r { display: flex; gap: 10px; margin-left: auto; }
+.seg { display: inline-flex; background: var(--sunk); border-radius: 9px; padding: 3px; gap: 2px; }
+.seg button { padding: 6px 11px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--ink2); white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.intro { padding: 64px 0 40px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: end; }
+.kicker { font: 500 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--accent); margin: 0 0 18px; }
+h1 { font: 500 52px/1.06 var(--serif); letter-spacing: -.015em; margin: 0 0 20px; text-wrap: balance; }
+.lead { font-size: 18px; line-height: 1.55; color: var(--ink2); margin: 0; max-width: 640px; }
+.notes { font-size: 13.5px; color: var(--ink2); border-left: 2px solid var(--accent); padding: 2px 0 2px 16px; }
+.notes p { margin: 0 0 10px; }
+.notes p:last-child { margin: 0; }
+.notes b { color: var(--ink); font-weight: 600; }
+h2 { font: 500 34px/1.12 var(--serif); letter-spacing: -.01em; margin: 0 0 10px; }
+h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 8px; }
+.sec { padding: 56px 0; border-top: 1px solid var(--line); }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; margin-bottom: 28px; align-items: end; }
+.sec-head p { color: var(--ink2); margin: 0; }
+.badge { display: inline-block; font: 600 11px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; vertical-align: 8px; margin-left: 10px; background: var(--fill); color: var(--on-accent); }
+.glance { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+.glance a { display: block; padding: 14px 18px 16px 0; text-decoration: none; color: inherit; border-bottom: 1px solid var(--line); }
+.glance a + a { padding-left: 18px; border-left: 1px solid var(--line); }
+.glance i { font: 500 13px var(--serif); font-style: normal; color: var(--accent); font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.glance b { display: block; font: 500 21px/1.2 var(--serif); margin: 4px 0 6px; }
+.glance span { font-size: 13.5px; color: var(--ink2); display: block; }
+.glance em { display: block; font: 600 12px var(--sans); font-style: normal; color: var(--ink3); margin-top: 8px; }
+.glance a:hover b { color: var(--accent); }
+
+.facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 22px; padding: 12px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--line); }
+.facts div { font-size: 13.5px; color: var(--ink2); }
+.facts b { display: block; font: 500 13px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--ink3); }
+.facts span { font: 500 22px/1.2 var(--serif); color: var(--ink); }
+
+.band { border-radius: 18px; padding: 30px 24px 26px; margin-top: 18px; }
+.band.light { background: #eef0f3; }
+.band.dark { background: #0b0c0f; }
+[data-theme="dark"] .band.light { background: #2a2d33; }
+.band-label { font: 500 13px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; margin: 0 0 18px; }
+.band.light .band-label { color: #474b55; }
+.band.dark .band-label { color: #a8adb6; }
+[data-theme="dark"] .band.light .band-label { color: #c9ccd3; }
+.row-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: 30px 20px; }
+.shot { margin: 0; }
+.shot-frame { width: 264px; height: 557px; margin: 0 auto; position: relative; }
+.shot-frame > .phone { transform: scale(.62); transform-origin: top left; position: absolute; top: 0; left: 0; }
+.shot figcaption { text-align: center; margin: 14px auto 0; max-width: 270px; }
+.shot figcaption b { display: block; font-size: 14px; }
+.shot figcaption span { font-size: 12.5px; }
+.band.light figcaption b { color: #16181d; }
+.band.light figcaption span { color: #6a6e78; }
+.band.dark figcaption b { color: #e4e6ea; }
+.band.dark figcaption span { color: #868b95; }
+[data-theme="dark"] .band.light figcaption b { color: #e4e6ea; }
+[data-theme="dark"] .band.light figcaption span { color: #a8adb6; }
+
+.dnotes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 34px; }
+.dnotes p, .dnotes li { color: var(--ink2); font-size: 14.5px; }
+.dnotes p { margin: 0 0 10px; }
+.dnotes ul { margin: 0; padding-left: 18px; }
+.dnotes li { margin-bottom: 7px; }
+.dnotes li b, .dnotes p b { color: var(--ink); font-weight: 600; }
+.why { margin-top: 26px; padding: 18px 20px; background: var(--wash); border-radius: 10px; font-size: 14.5px; color: var(--ink); }
+.why b { color: var(--accent); }
+
+.stage { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 56px; align-items: start; margin-bottom: 18px; }
+.stage-frame { width: 340px; height: 717px; position: relative; }
+.stage-frame > .phone { transform: scale(.8); transform-origin: top left; position: absolute; top: 0; left: 0; }
+.stage-side { padding-top: 8px; color: var(--ink2); }
+.stage-side p { margin: 0 0 14px; }
+.stage-side ol { padding-left: 20px; margin: 0 0 18px; }
+.stage-side li { margin-bottom: 6px; }
+.stage-side label { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); margin: 0 0 14px; cursor: pointer; }
+.stage-side .meter { font: 500 14px var(--sans); color: var(--ink); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; margin: 0 0 14px; font-variant-numeric: tabular-nums; }
+.stage-side .meter span { color: var(--ink3); font-weight: 400; }
+
+.today-shots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+.today-shots figure { margin: 0; }
+.today-shots img { width: 100%; height: auto; display: block; border-radius: 18px; box-shadow: 0 0 0 1px var(--line), var(--shadow); }
+.today-shots figcaption { font-size: 12.5px; color: var(--ink3); margin-top: 8px; text-align: center; }
+
+.tbl-wrap { overflow-x: auto; }
+.copy { width: 100%; border-collapse: collapse; font-size: 14px; }
+.copy th, .copy td { text-align: left; padding: 9px 14px 9px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.copy th { font: 500 13px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--ink3); border-top: 0; }
+.copy td:first-child { color: var(--ink3); width: 190px; }
+.cmp td:first-child { color: var(--ink); font-weight: 600; width: 160px; }
+.cmp td { color: var(--ink2); }
+.foot { padding: 40px 0 64px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink3); }
+
+/* ---------- Phone: iPhone 17 Pro, 402 × 874 points ---------- */
+.phone { width: 426px; height: 898px; border-radius: 67px; background: var(--bezel); padding: 12px; box-shadow: var(--shadow); position: relative; flex: 0 0 auto; text-align: left; }
+.phone::before { content: ""; position: absolute; inset: 1px; border-radius: 66px; border: 1px solid rgba(255,255,255,.09); pointer-events: none; }
+.scr { width: 402px; height: 874px; border-radius: 55px; overflow: hidden; position: relative; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.4; display: flex; flex-direction: column; isolation: isolate; }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 50; }
+.status { height: 62px; flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 4px 34px 0 44px; font: 600 17px/1 var(--sys); position: relative; z-index: 40; }
+.status .st-r { display: flex; gap: 7px; align-items: center; }
+.status svg { display: block; }
+.homebar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); opacity: .85; z-index: 90; pointer-events: none; }
+.ico { width: 22px; height: 22px; display: block; flex: 0 0 auto; }
+.body { flex: 1; min-height: 0; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+.body > * { flex-shrink: 0; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: var(--r-btn); font: 600 16px var(--sans); background: var(--fill); color: var(--on-accent); width: 100%; }
+.btn.ghost { background: transparent; color: var(--accent); height: 40px; font-weight: 500; font-size: 15px; }
+.sc { font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 3px; border: 1px solid var(--line2); font: 500 13.5px var(--sans); color: var(--ink); white-space: nowrap; }
+.chip.on { background: var(--fill); border-color: var(--fill); color: var(--on-accent); }
+.chip .ico { width: 15px; height: 15px; }
+.tg { width: 44px; height: 26px; border-radius: 99px; background: var(--line2); position: relative; flex: 0 0 auto; transition: background .2s; }
+.tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .22s var(--ease); }
+.tg.on { background: var(--fill); }
+.tg.on::after { transform: translateX(18px); }
+
+/* Onboarding chrome */
+.ob-top { display: flex; align-items: center; min-height: 40px; padding: 2px 12px 0; flex: 0 0 auto; }
+.ob-top .bk { width: 40px; height: 40px; display: grid; place-items: center; color: var(--accent); }
+.ob-top .sk { margin-left: auto; font: 500 13.5px var(--sans); color: var(--accent); padding: 0 10px; }
+.ob-top .cnt { font: 500 13px var(--serif); color: var(--ink3); }
+.ob-prog { display: flex; gap: 6px; padding: 4px 22px 0; flex: 0 0 auto; }
+.ob-prog i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); }
+.ob-prog i.on { background: var(--accent); }
+.ob-h { font: 500 29px/1.1 var(--serif); letter-spacing: -.01em; margin: 18px 22px 8px; text-wrap: balance; }
+.ob-lead { font: 15px/1.5 var(--sans); color: var(--ink2); margin: 0 22px; }
+.ob-foot { margin-top: auto; padding: 10px 22px 34px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; background: var(--bg); position: relative; z-index: 5; }
+.ob-foot .fine { font: 12.5px/1.45 var(--sans); color: var(--ink3); text-align: center; margin: 2px 0 8px; }
+
+/* The sample page */
+.pg { margin: 16px 22px 0; }
+.pg .runh { display: flex; justify-content: space-between; font: 12.5px var(--serif); color: var(--ink3); border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+.pg .sh { font: 600 15px var(--serif); margin: 10px 0 4px; display: flex; gap: 8px; align-items: baseline; }
+.pg .sh .n { color: var(--accent); }
+.pg .txt { font: 16.5px/1.48 var(--serif); text-align: justify; hyphens: auto; -webkit-hyphens: auto; color: var(--ink); overflow: hidden; }
+.pg .txt p { margin: 0; }
+.pg .txt p + p { text-indent: 1.2em; }
+.pg.clip .txt { max-height: var(--clip, 220px); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.s.cur { background: var(--wash); box-decoration-break: clone; -webkit-box-decoration-break: clone; box-shadow: inset 0 -1.5px 0 var(--accent); }
+.w.on { color: var(--accent); }
+.j-ct { font: 500 .58em var(--sans); color: var(--skip); text-decoration: line-through; vertical-align: .35em; white-space: nowrap; }
+.ct-r { font: 500 .8em var(--sans); color: var(--ink2); white-space: nowrap; }
+.ct-r.on { color: var(--accent); }
+.pg sub { font-size: .68em; line-height: 0; }
+.heard { margin: 10px 22px 0; padding: 7px 0 0; border-top: 1px solid var(--line); font: italic 14.5px/1.45 var(--serif); color: var(--ink2); height: 70px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.heard .sc { font-style: normal; color: var(--ink3); margin-right: 6px; font-size: 13px; }
+.heard .on { color: var(--accent); }
+.heard .ref { text-decoration: underline dotted; text-underline-offset: 3px; }
+
+/* Voice, speed and skipping, under the page */
+.ctl { margin: 12px 22px 0; }
+.vrow { display: flex; align-items: center; gap: 12px; }
+.vplay { width: 52px; height: 52px; border-radius: 99px; background: var(--fill); color: var(--on-accent); display: grid; place-items: center; flex: 0 0 auto; }
+.vplay .ico { width: 24px; height: 24px; }
+.vs { display: flex; gap: 4px; flex: 1; justify-content: space-between; }
+.vi { width: 44px; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 500 11px var(--sans); color: var(--ink3); }
+.vi b { width: 34px; height: 34px; border-radius: 99px; border: 1px solid var(--line2); display: grid; place-items: center; font: 600 13px var(--sans); color: var(--ink); position: relative; }
+.vi.on b { background: var(--fill); border-color: var(--fill); color: var(--on-accent); }
+.vi.on span { color: var(--accent); }
+.vi.paid b::after { content: ""; position: absolute; right: -1px; top: -1px; width: 8px; height: 8px; border-radius: 99px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--ink3); }
+.ctl .note { font: 12px/1.45 var(--sans); color: var(--ink3); margin: 6px 0 0; }
+.spd { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.spd .lab { font: 500 13px var(--serif); color: var(--ink3); width: 50px; }
+.spd .chip { height: 30px; padding: 0 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.spd .t { margin-left: auto; font: 500 13px var(--sans); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.tgl { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); width: 100%; text-align: left; }
+.tgl .rt { flex: 1; min-width: 0; }
+.tgl b { display: block; font: 500 15px var(--sans); }
+.tgl small { display: block; font: 12.5px var(--sans); color: var(--ink3); margin-top: 1px; }
+
+/* Fields */
+.fg2 { display: grid; grid-template-columns: 1fr 1fr; margin: 18px 22px 0; border-top: 1px solid var(--rule); }
+.fd { display: flex; gap: 9px; align-items: flex-start; padding: 11px 8px 11px 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%; }
+.fd:nth-child(even) { border-left: 1px solid var(--line); padding-left: 12px; }
+.fd .bx { width: 19px; height: 19px; border-radius: 3px; border: 1.5px solid var(--line2); flex: 0 0 auto; margin-top: 2px; display: grid; place-items: center; color: var(--on-accent); }
+.fd .bx .ico { width: 13px; height: 13px; }
+.fd.on .bx { background: var(--fill); border-color: var(--fill); }
+.fd b { display: block; font: 500 17px/1.2 var(--serif); }
+.fd small { display: block; font: 11.5px var(--sans); color: var(--ink3); margin-top: 2px; }
+.fd.on b { color: var(--accent); }
+
+/* Paper rows */
+.plist { margin: 14px 22px 0; border-top: 1px solid var(--rule); }
+.pr { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: start; width: 100%; text-align: left; }
+.pr .rd { width: 20px; height: 20px; border-radius: 99px; border: 1.5px solid var(--line2); margin-top: 2px; display: grid; place-items: center; color: var(--on-accent); }
+.pr .rd .ico { width: 12px; height: 12px; }
+.pr.on .rd { background: var(--fill); border-color: var(--fill); }
+.pr .no { font: 500 14px/22px var(--serif); color: var(--ink3); }
+.pr b { display: block; font: 500 16.5px/1.22 var(--serif); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pr small { display: block; font: italic 13.5px var(--serif); color: var(--ink3); margin-top: 1px; }
+.pr small.acc { font: 500 12px var(--sans); font-style: normal; color: var(--accent); }
+.pr .fo { font: 500 13px/22px var(--sans); color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr .go { width: 30px; height: 30px; border-radius: 99px; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+.pr .go .ico { width: 15px; height: 15px; }
+.pr .go.added { background: var(--fill); border-color: var(--fill); color: var(--on-accent); }
+.or { display: flex; align-items: center; gap: 10px; margin: 14px 22px 0; font: 500 13px var(--serif); color: var(--ink3); }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.paste { display: flex; align-items: center; gap: 10px; height: 46px; border-radius: 4px; background: var(--sunk); padding: 0 12px; margin: 10px 22px 0; font: 14.5px var(--sans); color: var(--ink3); }
+.paste .ico { width: 18px; height: 18px; color: var(--ink3); }
+.paste b { margin-left: auto; font: 600 14px var(--sans); color: var(--accent); }
+.frow { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 22px 0; }
+.frow .chip { height: 30px; font-size: 13px; padding: 0 10px; }
+
+/* Plan sheet */
+.scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 70; }
+.plan { position: absolute; left: 0; right: 0; top: 58px; bottom: 0; z-index: 80; background: var(--surface); border-radius: 16px 16px 0 0; padding: 14px 22px 0; display: flex; flex-direction: column; }
+.plan .x { position: absolute; right: 16px; top: 14px; color: var(--ink); }
+.plan .ready { display: flex; gap: 10px; align-items: center; padding: 4px 40px 12px 0; border-bottom: 1px solid var(--line); }
+.plan .ready .ck { width: 26px; height: 26px; border-radius: 99px; background: var(--wash); color: var(--accent); display: grid; place-items: center; flex: 0 0 auto; }
+.plan .ready .ck .ico { width: 15px; height: 15px; }
+.plan .ready small { display: block; font: 500 12.5px var(--serif); color: var(--accent); }
+.plan .ready b { display: block; font: 500 16px/1.2 var(--serif); }
+.plan h4 { font: 500 27px/1.12 var(--serif); margin: 16px 0 6px; letter-spacing: -.01em; }
+.plan .sub { font: 14.5px/1.45 var(--sans); color: var(--ink2); margin: 0 0 10px; }
+.plan .tl { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.plan .tl:last-of-type { border-bottom: 0; }
+.plan .tl .d { font: 500 13px var(--serif); color: var(--accent); }
+.plan .tl b { font-weight: 500; }
+.plan .tl b span { color: var(--ink3); font-weight: 400; }
+.plan .tl small { display: block; color: var(--ink2); font-size: 12.5px; }
+.po { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin-top: 8px; }
+.po.on { border: 1.5px solid var(--fill); background: var(--wash); }
+.po .rd { width: 20px; height: 20px; border-radius: 99px; border: 1.5px solid var(--line2); display: grid; place-items: center; color: var(--on-accent); }
+.po.on .rd { background: var(--fill); border-color: var(--fill); }
+.po .rd .ico { width: 12px; height: 12px; }
+.po b { display: block; font: 600 15px var(--sans); }
+.po small { display: block; font-size: 12.5px; color: var(--ink2); }
+.po .pr2 { text-align: right; font: 600 15px var(--sans); }
+.po .pr2 small { font-weight: 400; color: var(--ink3); }
+.plan .legal { font: 11.5px/1.45 var(--sans); color: var(--ink3); margin: 8px 0 0; }
+.plan .ob-foot { padding-left: 0; padding-right: 0; background: var(--surface); }
+
+/* Reader */
+.rtop { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; height: 44px; color: var(--accent); flex: 0 0 auto; }
+.rtop .ttl { font: 500 13px var(--serif); color: var(--ink3); }
+.rhead { text-align: center; border-bottom: 1px solid var(--rule); padding-bottom: 12px; margin: 10px 22px 6px; }
+.rhead small { font: 500 12px var(--sans); color: var(--accent); letter-spacing: .04em; }
+.rhead h5 { font: 500 23px/1.2 var(--serif); margin: 6px 0; }
+.rhead .au { font: italic 15px var(--serif); color: var(--ink2); }
+.rdock { margin-top: auto; border-top: 1px solid var(--line); padding: 8px 18px 34px; background: var(--bg); position: relative; z-index: 5; flex: 0 0 auto; }
+.strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.strip i { height: 5px; background: var(--line); border-radius: 1px; }
+.strip i.done { background: var(--accent); }
+.strip i.part { background: linear-gradient(90deg, var(--accent) 30%, var(--line) 30%); }
+.strip i.off { background: repeating-linear-gradient(135deg, var(--line2) 0 2px, transparent 2px 4px); }
+.snum { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; font: 500 10.5px var(--sans); color: var(--ink3); margin-top: 3px; text-align: center; }
+.tr { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.tr .chip { height: 34px; font-variant-numeric: tabular-nums; }
+.tr .pl { width: 60px; height: 60px; border-radius: 99px; background: var(--fill); color: var(--on-accent); display: grid; place-items: center; }
+.tr .pl .ico { width: 26px; height: 26px; }
+.tr .st { color: var(--ink); }
+.tr .tm { font: 500 13px var(--sans); color: var(--ink2); width: 70px; text-align: right; }
+.coach { position: absolute; z-index: 60; background: var(--ink); color: var(--bg); border-radius: 10px; padding: 9px 11px; font: 13px/1.4 var(--sans); display: flex; gap: 9px; max-width: 250px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.coach i { font: 600 11px/18px var(--sans); font-style: normal; width: 18px; height: 18px; border-radius: 99px; background: var(--bg); color: var(--ink); text-align: center; flex: 0 0 auto; }
+.coach::after { content: ""; position: absolute; width: 10px; height: 10px; background: var(--ink); transform: rotate(45deg); }
+.coach.dn::after { bottom: -5px; left: var(--ax, 24px); }
+.coach.up::after { top: -5px; left: var(--ax, 24px); }
+.coach-done { position: absolute; left: 22px; right: 22px; z-index: 60; display: flex; justify-content: space-between; align-items: center; font: 500 13px var(--sans); color: var(--ink3); }
+.coach-done b { color: var(--accent); font-weight: 600; }
+
+/* Home and tabs */
+.tabs { flex: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-around; height: 82px; padding: 8px 6px 0; border-top: 1px solid var(--rule); background: var(--bg); }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 500 10.5px var(--sans); color: var(--ink3); width: 66px; }
+.tab.on { color: var(--accent); }
+.tab-add { width: 50px; height: 36px; border-radius: var(--r-btn); background: var(--fill); color: var(--on-accent); display: grid; place-items: center; margin-top: 2px; }
+.j-mast { margin: 10px 22px 0; text-align: center; padding-bottom: 10px; border-bottom: 3px double var(--rule); }
+.j-mast b { display: block; font: 500 30px/1.05 var(--serif); }
+.j-mast small { display: flex; justify-content: space-between; font: 500 12.5px var(--serif); color: var(--ink2); margin-top: 6px; font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.j-hd { margin: 22px 22px 8px; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+.j-hd b { font: 600 15px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.j-hd b .n { color: var(--accent); margin-right: 6px; }
+.j-hd a { font: 500 12px var(--sans); color: var(--accent); }
+.j-mp { display: flex; align-items: center; gap: 12px; padding: 9px 14px 9px 22px; border-top: 1px solid var(--rule); flex: 0 0 auto; background: var(--bg); }
+.j-mp .rt { flex: 1; min-width: 0; }
+.j-mp small { display: block; font: 500 12px var(--serif); color: var(--accent); font-variant-caps: all-small-caps; letter-spacing: .06em; }
+.j-mp b { display: block; font: 500 16px var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.j-mp .pp { width: 36px; height: 36px; border-radius: 99px; background: var(--fill); color: var(--on-accent); display: grid; place-items: center; }
+.j-mp .pp .ico { width: 18px; height: 18px; }
+.j-empty { font: italic 15px/1.45 var(--serif); color: var(--ink3); margin: 0 22px; }
+
+/* C: one page */
+.c-scroll { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+.c-inner { position: absolute; left: 0; right: 0; top: 0; }
+.c-mini { display: flex; align-items: center; gap: 10px; margin: 10px 22px 0; flex-wrap: wrap; }
+.c-mini .vplay { width: 44px; height: 44px; }
+.c-mini .vplay .ico { width: 20px; height: 20px; }
+.c-mini .chip { height: 32px; font-size: 13px; padding: 0 10px; }
+.c-mini .chip .ico { width: 14px; height: 14px; }
+
+/* D: voice step */
+.pq { margin: 18px 22px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 14px 0 12px; }
+.pq p { font: 19px/1.4 var(--serif); margin: 0; }
+.pq p .s.cur { box-shadow: inset 0 -1.5px 0 var(--accent); }
+.pq small { display: block; margin-top: 8px; font: 500 12.5px var(--serif); color: var(--ink3); }
+.vgrid { display: grid; grid-template-columns: 1fr 1fr; margin: 14px 22px 0; }
+.vc { display: flex; gap: 10px; align-items: center; padding: 10px 6px 10px 0; border-bottom: 1px solid var(--line); text-align: left; }
+.vc:nth-child(even) { border-left: 1px solid var(--line); padding-left: 12px; }
+.vc .in { width: 34px; height: 34px; border-radius: 99px; border: 1px solid var(--line2); display: grid; place-items: center; font: 600 13px var(--sans); flex: 0 0 auto; }
+.vc.on .in { background: var(--fill); border-color: var(--fill); color: var(--on-accent); }
+.vc b { display: block; font: 500 15px var(--sans); }
+.vc small { display: block; font: 12px var(--sans); color: var(--ink3); }
+.vc .pl { margin-left: auto; color: var(--accent); }
+.vc .pl .ico { width: 16px; height: 16px; }
+.slider { margin: 16px 22px 0; }
+.slider .rw { display: flex; justify-content: space-between; font: 500 13px var(--serif); color: var(--ink3); }
+.slider .rw b { font: 600 15px var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.slider .trk { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) 14%, var(--line2) 14%); margin: 12px 0 4px; position: relative; }
+.slider .trk::after { content: ""; position: absolute; left: 14%; top: -11px; width: 24px; height: 24px; border-radius: 99px; background: var(--raised); border: 1px solid var(--line2); transform: translateX(-12px); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.slider .ends { display: flex; justify-content: space-between; font: 12px var(--sans); color: var(--ink3); }
+.skipline { margin: 12px 22px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.skipline .lab { font: 500 13px var(--serif); color: var(--ink3); margin-right: 2px; }
+.skipline .chip { height: 28px; font-size: 12.5px; padding: 0 9px; }
+.skipline .chip.out { color: var(--ink3); border-style: dashed; }
+.toc { margin: 18px 22px 0; border-top: 1px solid var(--rule); }
+.tc { display: grid; grid-template-columns: 30px auto minmax(12px, 1fr) auto 24px; gap: 6px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
+.tc .no { font: 500 15px var(--serif); color: var(--ink3); }
+.tc b { font: 500 17px var(--serif); white-space: nowrap; }
+.tc i { border-bottom: 1.5px dotted var(--ink3); height: 1px; align-self: end; margin-bottom: 6px; opacity: .45; }
+.tc span.cd { font: 500 11.5px var(--sans); color: var(--ink3); }
+.tc .ck { color: var(--accent); align-self: center; }
+.tc .ck .ico { width: 18px; height: 18px; }
+.tc.on .no, .tc.on b { color: var(--accent); }
+
+@media (max-width: 1100px) {
+  .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .glance a:nth-child(3) { border-left: 0; padding-left: 0; }
+  .today-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .intro, .sec-head, .dnotes, .stage { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .stage-frame { margin: 0 auto; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 38px; }
+  h2 { font-size: 29px; }
+  .glance { grid-template-columns: minmax(0, 1fr); }
+  .glance a + a { border-left: 0; padding-left: 0; }
+  .band { padding: 24px 8px; }
+  .toc-nav { display: none; }
+  .stage-frame { zoom: .85; }
+  .today-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .copy td:first-child, .cmp td:first-child { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="pgbar">
+  <div class="wrap">
+    <div class="wordmark" id="wm"></div>
+    <nav class="toc-nav" aria-label="Sections">
+      <a href="#today">Today</a><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#compare">Compare</a><a href="#copy">Copy</a>
+    </nav>
+    <div class="bar-r">
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="light">Light</button>
+        <button type="button" data-theme-set="dark">Dark</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <p class="kicker">Product design · Onboarding</p>
+      <h1>Four onboarding flows that end on a first listen</h1>
+      <p class="lead">Today a new account answers four questions on mostly empty screens, sees the plan and lands on an empty library. These directions show the product instead of describing it: a real page of a well-known paper that plays, voice and skipping changed on that page, a question about fields that Discover can use, and a first paper chosen before onboarding ends.</p>
+    </div>
+    <div class="notes">
+      <p><b>Recommended: A, Hear a page, then pick a paper.</b> Three steps. The first screen replaces both the welcome and the skip toggles with one page you can hear and change, the second asks for fields, and the last puts a paper in the library and starts it right after the plan.</p>
+      <p>Every direction drops the material-type chips. They only set skip defaults, and the defaults suit most papers, so skipping becomes something you hear and can change rather than a form.</p>
+      <p>Phones are drawn at iPhone 17 Pro size, 402 × 874 points. The sample is the opening of <i>Attention Is All You Need</i> (arXiv 1706.03762) as the app parses it, with its real citations. Every paper named is in <code>apps/api/papers</code> or was checked against arXiv for the suggestion catalogue.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="glance" style="padding-top:8px;border-top:0">
+    <div class="glance" id="glanceList"></div>
+  </section>
+
+  <section class="sec" id="today">
+    <div class="sec-head">
+      <div><p class="kicker">Today</p><h2>The current flow</h2></div>
+      <p>From <code>apps/app/src/onboarding.tsx</code> and the gallery shots. Four steps behind a progress bar and Skip, then the paywall, then an empty Home. Only the welcome shows the product, and its sample is a sentence from a made-up paper that doesn't play. The topic chips change skip defaults and nothing else, and nobody reaches a paper they care about until after the plan.</p>
+    </div>
+    <div class="today-shots">
+      <figure><img src="../.docs/design/shots/onboarding-1-welcome-light.png" alt="Welcome step" loading="lazy"><figcaption>1 · Welcome</figcaption></figure>
+      <figure><img src="../.docs/design/shots/onboarding-2-topics-light.png" alt="Topics step" loading="lazy"><figcaption>2 · What will you listen to?</figcaption></figure>
+      <figure><img src="../.docs/design/shots/onboarding-3-voice-light.png" alt="Voice step" loading="lazy"><figcaption>3 · Choose a voice</figcaption></figure>
+      <figure><img src="../.docs/design/shots/onboarding-4-skip-light.png" alt="Skip step" loading="lazy"><figcaption>4 · What should be skipped?</figcaption></figure>
+      <figure><img src="../.docs/design/shots/paywall-onboarding-light.png" alt="Paywall" loading="lazy"><figcaption>Plan</figcaption></figure>
+    </div>
+  </section>
+
+  <div id="dirs"></div>
+
+  <section class="sec" id="compare">
+    <div class="sec-head">
+      <div><p class="kicker">Side by side</p><h2>How the four compare</h2></div>
+      <p>Taps are counted from the first onboarding screen to audio playing from a paper in the library, taking the defaults and starting the trial or continuing free. Today never gets there inside onboarding.</p>
+    </div>
+    <div class="tbl-wrap"><table class="copy cmp" id="cmpTable"></table></div>
+  </section>
+
+  <section class="sec" id="copy">
+    <div class="sec-head">
+      <div><p class="kicker">Copy</p><h2>The words on these screens</h2></div>
+      <p>New lines say what each choice changes and what happens next. They promise only what the app does: fields shape Discover and the first-paper list, the first paper counts as one of the three free papers, and the four extra voices come with the plan.</p>
+    </div>
+    <div class="tbl-wrap"><table class="copy" id="copyTable"></table></div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">Paper titles, bylines, arXiv ids and categories come from <code>apps/api/papers/manifest.json</code> and <code>apps/api/src/suggestion-catalogue.ts</code>. Minutes are spoken words at 165 words a minute at 1×, with the default skips. Prices are the stub's examples, as on today's paywall. Fonts load from Google Fonts. See also <a href="index.html" style="color:var(--ink2)">the Journal prototype</a>.</div></footer>
+
+<script>
+"use strict";
+
+/* ---------- Icons ---------- */
+const P = {
+  home: '<path d="M4 10.5 12 4l8 6.5V19.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  compass: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  library: '<path d="M5 4.5h3v15H5zM10.5 4.5h3v15h-3zM15.8 5.6l2.8-.8 3.2 14.4-2.8.8z"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  play: '<path d="M8 5.6v12.8a.9.9 0 0 0 1.4.8l10-6.4a.9.9 0 0 0 0-1.6l-10-6.4A.9.9 0 0 0 8 5.6z" fill="currentColor" stroke="none"/>',
+  pause: '<rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
+  prev: '<path d="M7 6v12" /><path d="M18 6.5v11a.8.8 0 0 1-1.2.7L9 12.7a.8.8 0 0 1 0-1.4l7.8-5.5a.8.8 0 0 1 1.2.7z" fill="currentColor" stroke="none"/>',
+  next: '<path d="M17 6v12" /><path d="M6 6.5v11a.8.8 0 0 0 1.2.7l7.8-5.5a.8.8 0 0 0 0-1.4L7.2 5.8A.8.8 0 0 0 6 6.5z" fill="currentColor" stroke="none"/>',
+  chevL: '<path d="m15 5-7 7 7 7"/>',
+  chevD: '<path d="m5 9 7 7 7-7"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  speaker: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  aa: '<path d="M3 18 8 6l5 12M4.8 14h6.4"/><path d="M15 12.5a2.5 2.5 0 1 1 0 5h0a2.5 2.5 0 0 1 0-5zM17.5 12v6"/>',
+  more: '<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>'
+};
+const ic = (n, s = 22) => `<svg class="ico" style="width:${s}px;height:${s}px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const appIcon = s => `<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="border-radius:23%;display:block" aria-hidden="true"><rect width="100" height="100" fill="#1f3d6b"/><path d="M50 30C41 24 28 24 16 27V73C28 70 41 70 50 76Z" fill="#fff"/><path d="M50 30C59 24 72 24 84 27V73C72 70 59 70 50 76Z" fill="#fff"/><path d="M23 40H42M23 50H42M23 60H37M58 39H77M58 61H72" stroke="#b7c0cf" stroke-width="4" stroke-linecap="round"/><rect x="55" y="44" width="25" height="12" rx="1.5" fill="#cfdcf1"/><path d="M58 50H77" stroke="#1f3d6b" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+/* ---------- Phone parts ---------- */
+const STATUS = `<div class="status"><span>9:41</span><span class="st-r">
+  <svg width="19" height="12" viewBox="0 0 19 12" fill="currentColor"><rect x="0" y="8" width="3.2" height="4" rx="1"/><rect x="5" y="5.5" width="3.2" height="6.5" rx="1"/><rect x="10" y="3" width="3.2" height="9" rx="1"/><rect x="15" y="0" width="3.2" height="12" rx="1"/></svg>
+  <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 2.3c2.4 0 4.6.9 6.2 2.5l1.2-1.2A10.4 10.4 0 0 0 8.5.6 10.4 10.4 0 0 0 1.1 3.6l1.2 1.2a8.7 8.7 0 0 1 6.2-2.5zm0 3.4c1.5 0 2.8.6 3.8 1.5l1.2-1.2A7 7 0 0 0 8.5 4a7 7 0 0 0-5 2l1.2 1.2c1-1 2.3-1.5 3.8-1.5zm0 3.4c.6 0 1.1.2 1.5.6L8.5 11.2 7 9.7c.4-.4.9-.6 1.5-.6z"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".45"/></svg>
+</span></div>`;
+const phone = (inner, theme) => `<div class="phone"${theme ? ` data-theme="${theme}"` : ""}><div class="scr">${STATUS}${inner}<div class="island"></div><div class="homebar"></div></div></div>`;
+const TABS = (on = "home") => `<nav class="tabs">${[["home", "Library"], ["compass", "Discover"], ["add", ""], ["library", "Folders"], ["sliders", "Settings"]].map(([n, l]) => n === "add" ? `<span class="tab"><span class="tab-add">${ic("plus")}</span></span>` : `<span class="tab${n === on ? " on" : ""}">${ic(n)}<span>${l}</span></span>`).join("")}</nav>`;
+const obTop = (step, total, { back = step > 0, skip = "Skip" } = {}) => `<div class="ob-top">${back ? `<span class="bk">${ic("chevL")}</span>` : '<span style="width:40px"></span>'}<span class="cnt sc">step ${step + 1} of ${total}</span>${skip ? `<span class="sk">${skip}</span>` : ""}</div><div class="ob-prog">${Array.from({ length: total }, (_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
+const foot = (label, extra = "", fine = "") => `<div class="ob-foot">${fine ? `<p class="fine">${fine}</p>` : ""}<span class="btn">${label}</span>${extra}</div>`;
+
+/* ---------- The sample: Attention Is All You Need, §1, as the app parses it ---------- */
+// Spans: t = text, c = citation [shown, spoken], m = maths [shown html, spoken].
+const SAMPLE = [
+  { p: 0, spans: [["t", "Recurrent neural networks, long short-term memory"], ["c", "[13]", "reference 13"], ["t", " and gated recurrent"], ["c", "[7]", "reference 7"], ["t", " neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation"], ["c", "[35, 2, 5]", "references 35, 2 and 5"], ["t", "."]] },
+  { p: 0, spans: [["t", "Numerous efforts have since continued to push the boundaries of recurrent language models and encoder-decoder architectures"], ["c", "[38, 24, 15]", "references 38, 24 and 15"], ["t", "."]] },
+  { p: 1, spans: [["t", "Recurrent models typically factor computation along the symbol positions of the input and output sequences."]] },
+  { p: 1, spans: [["t", "Aligning the positions to steps in computation time, they generate a sequence of hidden states "], ["m", "<i>h</i><sub><i>t</i></sub>", "h sub t"], ["t", ", as a function of the previous hidden state "], ["m", "<i>h</i><sub><i>t</i>−1</sub>", "h sub t minus 1"], ["t", " and the input for position "], ["m", "<i>t</i>", "t"], ["t", "."]] }
+];
+const WPM = 165;
+
+// Tokens for one sentence: each has the html shown and the words spoken (0 when silent).
+function tokens(si, skipCites) {
+  const out = [];
+  for (const sp of SAMPLE[si].spans) {
+    if (sp[0] === "t") {
+      for (const part of sp[1].split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) out.push({ html: " ", ws: true, n: 0 });
+        else if (/^[.,]$/.test(part)) out.push({ html: part, spoken: part, punct: true, n: 0 });
+        else out.push({ html: esc(part), spoken: part, n: 1 });
+      }
+    } else if (sp[0] === "c") {
+      if (skipCites) out.push({ html: `<span class="j-ct">${esc(sp[1])}</span>`, n: 0 });
+      else { out.push({ html: " ", ws: true, n: 0 }); out.push({ html: esc(sp[1]), spoken: sp[2], cite: true, n: sp[2].split(" ").length }); }
+    } else {
+      out.push({ html: sp[1], spoken: sp[2], math: true, n: sp[2].split(" ").length });
+    }
+  }
+  // A punctuation mark straight after a silent citation keeps no space before it.
+  return out;
+}
+function spokenWords(skipCites) {
+  let n = 0;
+  for (let i = 0; i < SAMPLE.length; i++) for (const t of tokens(i, skipCites)) n += t.n;
+  return n;
+}
+const clock = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const pageMs = (skip, speed) => spokenWords(skip) * 60000 / (WPM * speed);
+
+// st: { cur: sentence index or -1, word: spoken token index within it, skip: bool }
+function sampleText(st) {
+  const paras = [[], []];
+  SAMPLE.forEach((s, si) => {
+    let k = -1;
+    const html = tokens(si, st.skip).map(t => {
+      if (t.n > 0) k++;
+      if (t.ws || t.punct) return t.html;
+      if (t.n === 0) return t.html;
+      const on = si === st.cur && k === st.word;
+      return t.cite ? `<span class="w ct-r${on ? " on" : ""}">${t.html}</span>` : `<span class="w${on ? " on" : ""}">${t.html}</span>`;
+    }).join("");
+    paras[s.p].push(`<span class="s${si === st.cur ? " cur" : ""}">${html}</span>`);
+  });
+  return paras.map(p => `<p>${p.join(" ")}</p>`).join("");
+}
+const samplePage = (st, { clip = 0, head = true } = {}) => `<div class="pg${clip ? " clip" : ""}"${clip ? ` style="--clip:${clip}px"` : ""}>${head === true ? `<div class="runh"><span class="sc">attention is all you need</span><span>2</span></div>` : ""}${head ? `<div class="sh"><span class="n">1</span><span class="sc">Introduction</span></div>` : ""}<div class="txt" data-txt>${sampleText(st)}</div></div>`;
+function heard(st) {
+  if (st.cur < 0) return `<div class="heard" data-heard><span class="sc">heard</span>Press play to hear this page.</div>`;
+  let k = -1;
+  const parts = [];
+  for (const t of tokens(st.cur, st.skip)) {
+    if (t.n === 0 && !t.punct) continue;
+    if (t.n > 0) k++;
+    const w = t.punct ? t.spoken : `<span class="${t.cite ? "ref " : ""}${k === st.word ? "on" : ""}">${esc(t.spoken)}</span>`;
+    if (t.punct && parts.length) parts[parts.length - 1] += w; else parts.push(w);
+  }
+  return `<div class="heard" data-heard><span class="sc">heard</span>${parts.join(" ")}</div>`;
+}
+
+const VOICES = [["theo", "Theo", "British"], ["maren", "Maren", "American"], ["priya", "Priya", "Indian"], ["kofi", "Kofi", "South African"], ["ada", "Ada", "American"], ["lin", "Lin", "Australian"]];
+const FREE = ["theo", "maren"];
+const voiceRow = (st, playing = false) => `<div class="vrow"><button class="vplay" type="button" data-act="play" aria-label="${playing ? "Pause" : "Play"}">${ic(playing ? "pause" : "play")}</button><div class="vs">${VOICES.map(([id, n]) => `<button type="button" class="vi${st.voice === id ? " on" : ""}${FREE.includes(id) ? "" : " paid"}" data-voice="${id}"><b>${n[0]}</b><span>${n}</span></button>`).join("")}</div></div>`;
+const SPEEDS = [1, 1.2, 1.5, 2];
+const speedRow = st => `<div class="spd"><span class="lab sc">speed</span>${SPEEDS.map(s => `<button type="button" class="chip${st.speed === s ? " on" : ""}" data-speed="${s}">${s}×</button>`).join("")}<span class="t" data-t>${clock(pageMs(st.skip, st.speed))}</span></div>`;
+const citeToggle = st => `<button type="button" class="tgl" data-act="skip"><span class="rt"><b>Skip citations</b><small data-skipnote>${skipNote(st)}</small></span><span class="tg${st.skip ? " on" : ""}"></span></button>`;
+function skipNote(st) {
+  const diff = spokenWords(false) - spokenWords(true);
+  return st.skip ? `Saves ${diff} words on this page. Footnotes, references and captions are skipped too.` : `Each one is read, such as "reference 13". ${diff} more words on this page.`;
+}
+
+/* ---------- Papers (bundled in apps/api/papers unless noted) ---------- */
+const PAPERS = {
+  attention: ["Attention Is All You Need", "Vaswani, Shazeer, Parmar et al. · 2017", "26 min", "cs.CL"],
+  flash: ["FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness", "Dao, Fu, Ermon et al. · 2022", "76 min", "cs.LG"],
+  paged: ["Efficient Memory Management for Large Language Model Serving with PagedAttention", "Kwon, Li, Zhuang et al. · 2023", "58 min", "cs.LG"],
+  adam: ["Adam: A Method for Stochastic Optimization", "Kingma and Ba · 2014", "59 min", "cs.LG"],
+  ddpm: ["Denoising Diffusion Probabilistic Models", "Ho, Jain and Abbeel · 2020", "47 min", "cs.LG"],
+  zero: ["ZeRO: Memory Optimizations Toward Training Trillion Parameter Models", "Rajbhandari, Rasley, Ruwase et al. · 2019", "57 min", "cs.LG"],
+  lora: ["LoRA: Low-Rank Adaptation of Large Language Models", "Hu, Shen, Wallis et al. · 2021", "54 min", "cs.CL"],
+  chinchilla: ["Training Compute-Optimal Large Language Models", "Hoffmann, Borgeaud, Mensch et al. · 2022", "49 min", "cs.CL"],
+  node: ["Neural Ordinary Differential Equations", "Chen, Rubanova, Bettencourt et al. · 2018", "49 min", "cs.LG"],
+  resnet: ["Deep Residual Learning for Image Recognition", "He, Zhang, Ren et al. · 2015", "41 min", "cs.CV"],
+  mamba: ["Mamba: Linear-Time Sequence Modeling with Selective State Spaces", "Gu and Dao · 2023", "91 min", "cs.LG"],
+  inference: ["Efficiently Scaling Transformer Inference", "Pope, Douglas, Chowdhery et al. · 2022", "53 min", "cs.LG"]
+};
+const pr = (key, { on = false, mode = "radio", note = "", no = 0 } = {}) => {
+  const [t, by, min] = PAPERS[key];
+  const lead = mode === "radio" ? `<span class="rd">${on ? ic("check", 12) : ""}</span>` : `<span class="no">${no}.</span>`;
+  const tail = mode === "radio" ? `<span class="fo">${min}</span>` : mode === "add" ? `<span class="go${on ? " added" : ""}">${ic(on ? "check" : "plus", 15)}</span>` : `<span class="go">${ic("play", 15)}</span>`;
+  return `<div class="pr${on ? " on" : ""}">${lead}<span style="min-width:0"><b>${esc(t)}</b><small>${by}${mode !== "radio" ? ` · ${min}` : ""}</small>${note ? `<small class="acc">${note}</small>` : ""}</span>${tail}</div>`;
+};
+const PASTE = `<div class="paste">${ic("link", 18)}<span>arXiv link or id, such as 2312.00752</span><b>Paste</b></div>`;
+
+/* ---------- Fields ---------- */
+const FIELDS = [
+  ["Machine learning", "cs.LG · stat.ML"], ["Language", "cs.CL"], ["Computer vision", "cs.CV"], ["Systems", "cs.DC · cs.OS"],
+  ["Theory", "cs.DS · cs.CC"], ["Mathematics", "math"], ["Physics", "physics · hep-th"], ["Quantum", "quant-ph"],
+  ["Neuroscience", "q-bio.NC"], ["Economics", "econ.EM"]
+];
+const fieldGrid = on => `<div class="fg2">${FIELDS.map(([n, c]) => `<div class="fd${on.includes(n) ? " on" : ""}"><span class="bx">${on.includes(n) ? ic("check", 13) : ""}</span><span><b>${n}</b><small>${c}</small></span></div>`).join("")}</div>`;
+const fieldChips = (on, list = FIELDS.map(f => f[0])) => `<div class="frow">${list.map(n => `<span class="chip${on.includes(n) ? " on" : ""}">${on.includes(n) ? ic("check", 14) : ""}${n}</span>`).join("")}</div>`;
+
+/* ---------- Plan sheet ---------- */
+function planSheet({ ready = null, title = "Try everything free for 7 days", sub = "Unlimited papers, all six voices, speeds up to 4× and offline listening.", primary = "Start free trial", secondary = "Continue with 3 free documents", fine = "" } = {}) {
+  return `<div class="scrim"></div><div class="plan"><span class="x">${ic("x")}</span>
+    ${ready ? `<div class="ready"><span class="ck">${ic("check", 15)}</span><span style="min-width:0"><small class="sc">${ready[0]}</small><b>${esc(ready[1])}</b></span></div>` : ""}
+    <h4>${title}</h4><p class="sub">${sub}</p>
+    <div class="tl"><span class="d sc">day 0</span><span><b>Today <span>· 15 Nov</span></b><small>Full access starts. You won't be charged.</small></span></div>
+    <div class="tl"><span class="d sc">day 5</span><span><b>Reminder <span>· 20 Nov</span></b><small>A notification before the trial ends.</small></span></div>
+    <div class="tl"><span class="d sc">day 7</span><span><b>Plan starts <span>· 22 Nov</span></b><small>Unless you cancel before then.</small></span></div>
+    <div class="po on"><span class="rd">${ic("check", 12)}</span><span><b>Yearly</b><small>7 days free, then billed once a year</small></span><span class="pr2">$59.99<small>$5.00 a month</small></span></div>
+    <div class="po"><span class="rd"></span><span><b>Monthly</b><small>7 days free, then monthly</small></span><span class="pr2">$9.99<small>a month</small></span></div>
+    <p class="legal">After the free trial, the plan renews automatically at the price shown until you cancel. These prices are examples for now.</p>
+    <div class="ob-foot"><span class="btn">${primary}</span><span class="btn ghost">${secondary}</span>${fine ? `<p class="fine" style="margin:0">${fine}</p>` : ""}</div>
+  </div>`;
+}
+
+/* ---------- Reader, playing ---------- */
+function reader(st, { coach = "", voice = "Theo", time = "26 min left", speed = "1×" } = {}) {
+  return `<div class="body">
+    <div class="rtop">${ic("chevD")}<span class="ttl sc">introduction</span><span style="display:flex;gap:14px">${ic("aa")}${ic("more")}</span></div>
+    <div class="pg" style="margin-top:0"><div class="runh"><span class="sc">attention is all you need</span><span>1</span></div></div>
+    <div class="rhead"><small>cs.CL · 2017 · ${voice}</small><h5>Attention Is All You Need</h5><div class="au">Vaswani, Shazeer, Parmar et al.</div></div>
+    ${samplePage(st, { clip: 330, head: "sh" })}
+    ${coach}
+    <div class="rdock">
+      <div class="strip"><i class="part"></i><i></i><i></i><i></i><i></i><i class="off"></i></div>
+      <div class="snum"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+      <div class="tr"><span class="chip">${speed}</span><span class="st">${ic("prev", 26)}</span><span class="pl">${ic("pause")}</span><span class="st">${ic("next", 26)}</span><span class="tm">${time}</span></div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Direction A: Hear a page, then pick a paper ---------- */
+const A_ST = { cur: 0, word: 6, skip: true, voice: "theo", speed: 1 };
+const A = {
+  page(st = A_ST, playing = false) {
+    return `<div class="body">${obTop(0, 3, { back: false })}
+      <h3 class="ob-h">Hear how a paper sounds</h3>
+      <p class="ob-lead">The opening of <i>Attention Is All You Need</i>. Press play, then try another voice or speed.</p>
+      ${samplePage(st, { clip: 186 })}
+      ${heard(st)}
+      <div class="ctl">${voiceRow(st, playing)}<p class="note">Priya, Kofi, Ada and Lin come with the plan.</p>${speedRow(st)}${citeToggle(st)}</div>
+      ${foot("Continue", '<span class="btn ghost">I already have an account</span>')}</div>`;
+  },
+  fields() {
+    return `<div class="body">${obTop(1, 3)}
+      <h3 class="ob-h">Which fields do you read?</h3>
+      <p class="ob-lead">Discover shows new papers from these, and the next step offers a first paper from them. Choose any number.</p>
+      ${fieldGrid(["Machine learning", "Systems"])}
+      ${foot("Continue with 2 fields")}</div>`;
+  },
+  pick() {
+    return `<div class="body">${obTop(2, 3)}
+      <h3 class="ob-h">Pick your first paper</h3>
+      <p class="ob-lead">From machine learning and systems. It goes into your library and starts playing.</p>
+      <div class="plist">${pr("attention", { on: true, note: "Carries on from the page you heard" })}${pr("flash")}${pr("paged")}${pr("adam")}</div>
+      <div class="or sc">or add your own</div>${PASTE}
+      ${foot("Start listening", '<span class="btn ghost">Not now</span>')}</div>`;
+  },
+  plan() {
+    return `<div class="body">${A.pickBehind()}</div>${planSheet({ ready: ["added to your library", "Attention Is All You Need"], fine: "Either way, it starts playing next. It's the first of the three free papers." })}`;
+  },
+  pickBehind() {
+    return `${obTop(2, 3)}<h3 class="ob-h">Pick your first paper</h3>`;
+  },
+  reader() {
+    return reader({ cur: 0, word: 6, skip: true });
+  }
+};
+
+/* ---------- Direction B: Start with a paper ---------- */
+const B = {
+  pick() {
+    return `<div class="body">${obTop(0, 2, { back: false })}
+      <h3 class="ob-h">What would you like to hear first?</h3>
+      <p class="ob-lead">Choose your fields, then a paper. It starts playing straight away, and you can set the voice and skipping while you listen.</p>
+      ${fieldChips(["Machine learning", "Language"], ["Machine learning", "Language", "Vision", "Systems", "Theory", "Maths", "Physics", "Quantum", "More…"])}
+      <div class="plist" style="margin-top:12px">${pr("attention", { mode: "play", no: 1 })}${pr("lora", { mode: "play", no: 2 })}${pr("ddpm", { mode: "play", no: 3 })}${pr("chinchilla", { mode: "play", no: 4 })}</div>
+      ${PASTE}
+      ${foot("Not sure? Start with the first one", '<span class="btn ghost">I already have an account</span>')}</div>`;
+  },
+  coach() {
+    const c = `<div class="coach dn" style="left:22px;top:318px;--ax:150px"><i>1</i><span>Citations like [13] are skipped. Tap one to hear it read, or turn skipping off in Aa.</span></div>
+      <div class="coach dn" style="left:22px;top:650px;--ax:40px"><i>2</i><span>Speed and voice are here. Theo is reading; tap the speed for more.</span></div>
+`;
+    return reader({ cur: 0, word: 6, skip: true }, { coach: c });
+  },
+  voice() {
+    // The existing voice sheet, opened from the coach note, over the playing paper.
+    return `${reader({ cur: 1, word: 4, skip: true })}<div class="scrim"></div>
+      <div class="plan" style="top:auto;height:520px">
+        <h4 style="margin-top:6px">Voice</h4><p class="sub">Changes take effect at the next sentence. Free accounts have Theo and Maren.</p>
+        <div class="vgrid" style="margin:4px 0 0">${VOICES.map(([id, n, a]) => `<div class="vc${id === "maren" ? " on" : ""}"><span class="in">${n[0]}</span><span><b>${n}</b><small>${a}${FREE.includes(id) ? "" : " · plan"}</small></span><span class="pl">${ic("play", 16)}</span></div>`).join("")}</div>
+        <div class="tgl" style="margin-top:16px"><span class="rt"><b>Skip citations</b><small>Footnotes, references and captions are skipped too.</small></span><span class="tg on"></span></div>
+      </div>`;
+  },
+  plan() {
+    return `<div class="body">${reader({ cur: 3, word: 0, skip: true }, { time: "21 min left" })}</div>${planSheet({ ready: ["you've heard the introduction", "Attention Is All You Need"], title: "Keep going with everything free for 7 days", primary: "Start free trial", secondary: "Continue with 3 free documents" })}`;
+  }
+};
+
+/* ---------- Direction C: One page ---------- */
+const C_ST = { cur: 0, word: 6, skip: true, voice: "theo", speed: 1 };
+const C = {
+  inner() {
+    return `
+      <div class="j-mast"><b>Welcome</b><small><span>three short choices</span><span>about a minute</span></small></div>
+      <div class="j-hd"><b><span class="n">I.</span>Hear a page</b><a>Attention Is All You Need</a></div>
+      ${samplePage(C_ST, { clip: 146, head: false })}
+      <div class="c-mini"><span class="vplay">${ic("play", 20)}</span><span class="chip">${ic("speaker", 14)}Theo</span><span class="chip">1×</span><span class="chip on">${ic("check", 14)}Skip citations</span></div>
+      <div class="j-hd"><b><span class="n">II.</span>Your fields</b><a>For Discover</a></div>
+      <div class="frow" style="margin-top:4px">${["Machine learning", "Language", "Vision", "Systems", "Theory", "Maths", "Physics", "Quantum", "Neuroscience", "Economics"].map(n => `<span class="chip${["Machine learning", "Systems"].includes(n) ? " on" : ""}">${["Machine learning", "Systems"].includes(n) ? ic("check", 14) : ""}${n}</span>`).join("")}</div>
+      <div class="j-hd"><b><span class="n">III.</span>Your first paper</b><a>Optional</a></div>
+      <div class="plist" style="margin-top:0;border-top:0">${pr("attention", { on: true })}${pr("flash")}${pr("paged")}</div>
+      ${PASTE}
+      <div style="height:30px"></div>`;
+  },
+  top() {
+    return `<div class="body"><div class="c-scroll"><div class="c-inner">${C.inner()}</div></div>${foot("Start listening", "", "Change any of this later in Settings.")}</div>`;
+  },
+  scrolled() {
+    return `<div class="body"><div class="c-scroll"><div class="c-inner" style="top:-300px">${C.inner()}</div></div>${foot("Start listening", "", "Change any of this later in Settings.")}</div>`;
+  },
+  plan() {
+    return `<div class="body"><div class="c-scroll"><div class="c-inner">${C.inner()}</div></div></div>${planSheet({ ready: ["ready to play", "Attention Is All You Need"], fine: "Your paper starts playing either way." })}`;
+  }
+};
+
+/* ---------- Direction D: Four steps, each one heard ---------- */
+const D = {
+  welcome() {
+    const st = { cur: 0, word: 6, skip: true };
+    return `<div class="body">${obTop(0, 4, { back: false })}
+      <h3 class="ob-h">Listen to the papers you need to read</h3>
+      <p class="ob-lead">Add a paper by its arXiv link, or paste its text. A natural voice reads it while the sentence stays marked.</p>
+      ${samplePage(st, { clip: 240 })}
+      <div class="c-mini" style="margin-top:14px"><span class="vplay">${ic("play", 20)}</span><span style="font:13.5px/1.4 var(--sans);color:var(--ink2);flex:1;min-width:0">Hear this page. Citations are skipped, and maths is read in words.</span></div>
+      <div class="skipline"><span class="lab sc">skipped</span><span class="chip on">Citations</span><span class="chip on">Footnotes</span><span class="chip on">References</span><span class="chip on">Captions</span><span class="chip on">Page headers</span></div>
+      ${foot("Continue", '<span class="btn ghost">I already have an account</span>')}</div>`;
+  },
+  voice() {
+    return `<div class="body">${obTop(1, 4)}
+      <h3 class="ob-h">Choose a voice</h3>
+      <p class="ob-lead">Each voice reads the same sentence, so you can compare them.</p>
+      <div class="pq"><p><span class="s cur">Aligning the positions to steps in computation time, they generate a sequence of hidden states <i>h</i><sub><i>t</i></sub>, as a function of the previous hidden state <i>h</i><sub><i>t</i>−1</sub> and the input for position <i>t</i>.</span></p><small class="sc">heard: … hidden states h sub t, as a function of the previous hidden state h sub t minus 1 …</small></div>
+      <div class="vgrid">${VOICES.map(([id, n, a]) => `<div class="vc${id === "theo" ? " on" : ""}"><span class="in">${n[0]}</span><span><b>${n}</b><small>${a}${FREE.includes(id) ? "" : " · plan"}</small></span><span class="pl">${ic(id === "theo" ? "pause" : "play", 16)}</span></div>`).join("")}</div>
+      <div class="slider"><div class="rw"><span class="sc">speed</span><b>1.2×</b></div><div class="trk"></div><div class="ends"><span>0.5×</span><span>2× free, 4× with the plan</span></div></div>
+      ${foot("Continue")}</div>`;
+  },
+  fields() {
+    const on = ["Machine learning", "Language"];
+    return `<div class="body">${obTop(2, 4)}
+      <h3 class="ob-h">Which fields do you read?</h3>
+      <p class="ob-lead">Discover follows these until your library shows what you read.</p>
+      <div class="toc">${FIELDS.slice(0, 9).map(([n, c], i) => `<div class="tc${on.includes(n) ? " on" : ""}"><span class="no">${["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][i]}.</span><b>${n}</b><i></i><span class="cd">${c}</span><span class="ck">${on.includes(n) ? ic("check", 18) : ""}</span></div>`).join("")}</div>
+      ${foot("Continue")}</div>`;
+  },
+  pick() {
+    return `<div class="body">${obTop(3, 4)}
+      <h3 class="ob-h">Add a few papers to start</h3>
+      <p class="ob-lead">Well-known papers in machine learning and language. Add up to three on the free plan.</p>
+      <div class="plist">${pr("attention", { mode: "add", no: 1, on: true })}${pr("lora", { mode: "add", no: 2, on: true })}${pr("adam", { mode: "add", no: 3 })}${pr("ddpm", { mode: "add", no: 4 })}</div>
+      ${PASTE}
+      ${foot("Continue with 2 papers")}</div>`;
+  },
+  home() {
+    return `<div class="body">
+      <div class="j-mast"><b>Library</b><small><span>reading list</span><span>two papers</span></small></div>
+      <div class="j-hd"><b>Continue</b><a>All papers</a></div>
+      <div class="plist" style="margin-top:0;border-top:0">
+        <div class="pr"><span class="no">1.</span><span style="min-width:0"><b>Attention Is All You Need</b><small class="acc">Ready to play · §1 Introduction</small></span><span class="fo">26 min</span></div>
+        <div class="pr"><span class="no">2.</span><span style="min-width:0"><b>LoRA: Low-Rank Adaptation of Large Language Models</b><small>Hu, Shen, Wallis et al.</small></span><span class="fo">54 min</span></div>
+      </div>
+      <p class="j-empty" style="margin-top:14px">New papers in machine learning and language are on Discover.</p>
+      </div>
+      <div class="j-mp"><span class="rt"><small>ready · §1 introduction · 26 min</small><b>Attention Is All You Need</b></span><span class="pp">${ic("play", 18)}</span></div>${TABS("home")}`;
+  }
+};
+
+/* ---------- Directions ---------- */
+const DIRS = [
+  {
+    id: "a", letter: "A", name: "Hear a page, then pick a paper", rec: true, steps: 3, taps: 4, plan: "After the paper is chosen, before it plays",
+    glance: "One live page with voice, speed and skipping on it, then fields, then a first paper that starts playing.",
+    head: "The first screen is a real page: the opening of <i>Attention Is All You Need</i>, set as the reader sets it. Press play and the sentence and word are marked as they're read, with the spoken words written underneath. Voices, speed and the citation switch work on that page, so the old welcome, voice and skipping steps become one. Then fields, then a first paper chosen from them or pasted, then the plan, then the reader playing that paper.",
+    shots: [
+      ["1 · Hear a page", "Playing, with Theo at 1×. Citations are struck and not read; the heard line shows what the voice says.", () => A.page(A_ST, true)],
+      ["1 · Citations read", "The switch off: citations are set full size and read as \"reference 13\".", () => A.page({ ...A_ST, skip: false, cur: 0, word: 5 }, true)],
+      ["2 · Fields", "Ten arXiv areas with their category codes. Discover and step 3 use them.", () => A.fields()],
+      ["3 · First paper", "Four papers from the chosen fields, or paste an arXiv link.", () => A.pick()],
+      ["Plan", "Today's paywall with a line naming the paper. Either button starts it.", () => A.plan()],
+      ["First listen", "The reader opens on §1, already playing, in the chosen voice.", () => A.reader()]
+    ],
+    stage: true,
+    changes: [
+      "<b>Someone hears the product in the first ten seconds</b>, on a paper they've heard of, in a voice they chose. Today's welcome sample is a made-up sentence that doesn't play.",
+      "<b>Skipping is shown, not asked.</b> Struck citations and the heard line make the default obvious, and one switch lets people hear the difference. The other four skip rows keep their defaults and stay in Settings and the reader's Aa sheet.",
+      "<b>Fields replace material types.</b> They feed Discover's categories and the first-paper list, which the old chips couldn't.",
+      "<b>Onboarding ends on audio, not an empty library.</b> The paper is added before the plan, so whichever button people press, they land in the reader with it playing."
+    ],
+    build: [
+      "<b>Reader page renderer.</b> The page on step 1 is <code>ReaderPage</code> from <code>reader-page.tsx</code> given the bundled <code>1706.03762</code> document (or its first section), so the type, wash, struck citations and maths are exactly the reader's. It needs a bounded height and no running-follow scroll.",
+      "<b>Narration engine.</b> <code>playback.ts</code> already plays a document with word timings. Onboarding opens the sample in a scratch session that isn't saved to the library or reading position, and re-renders the current sentence when the voice, speed or citation switch changes. <code>spokenSentence</code> in core already drops or reads citations from <code>SkipSettings</code>, so the heard line is its output.",
+      "<b>Voice samples.</b> The six initials are <code>useVoiceChoices()</code>. Instead of <code>playVoiceSample</code>'s fixed sentence, a voice change re-renders this paragraph through <code>deviceNarration</code>; the narration cache keys on voice, so switching back is instant. Paid voices play here but fall back to Theo on \"Continue with 3 free documents\".",
+      "<b>Discover's arXiv categories.</b> A <code>fields</code> list in settings replaces <code>topics</code>, with a field-to-category map in <code>packages/arxiv</code>. <code>forYouCategories</code> falls back to these instead of <code>DEFAULT_CATEGORIES</code> while the library is small. Discover's chip row should follow the same list.",
+      "<b>First papers.</b> A short static list per field in core, drawn from the 15 bundled papers so they open without fetching, plus the verified catalogue ids for quantum and maths. The paste field is the existing <code>arxiv-add.ts</code> path. This is a one-time pick, not the removed Suggestions section.",
+      "<b>Flow.</b> Three steps in <code>onboarding.tsx</code>, then <code>/paywall</code> with an optional paper title, then <code>openDocument</code> and the reader. <code>skipsForTopics</code> and the topic chips go."
+    ],
+    why: "<b>Why A is recommended.</b> It's the shortest path from install to a paper playing that still asks the one question worth asking (fields), and its first screen is built from the reader people will use, so what they learn there is true everywhere else. It keeps the plan inside onboarding, as today, but after a paper is chosen, so the plan screen has something concrete to offer and both of its buttons lead to the same first listen."
+  },
+  {
+    id: "b", letter: "B", name: "Start with a paper", steps: 2, taps: 1, plan: "After the first section, or when leaving the reader",
+    glance: "Fields and a paper on one screen; it plays at once, and the reader teaches voice and skipping in place.",
+    head: "Onboarding is one screen: field chips over a list of well-known papers in those fields, and a paste field. Tapping a paper opens the reader playing it, with two short notes over the real page that point at the struck citations and the dock. The plan appears once, when the first section ends or when they leave the reader.",
+    shots: [
+      ["1 · Pick a paper", "Field chips filter the list. Tapping a row starts it.", () => B.pick()],
+      ["2 · Reader with notes", "Two notes over the real reader, dismissed with a tap.", () => B.coach()],
+      ["Voice, from the reader", "The existing voice sheet, opened from note 2, over the playing paper.", () => B.voice()],
+      ["Plan", "After the introduction ends, or on leaving the reader.", () => B.plan()]
+    ],
+    changes: [
+      "<b>One tap to audio.</b> It's the fastest of the four, and everything people learn happens in the reader they'll keep using.",
+      "<b>Voice and skipping aren't asked at all.</b> Defaults apply, and the notes show where to change them. People who never open the sheet keep Theo and the default skips.",
+      "<b>The plan comes after real use.</b> That makes the offer concrete, but it moves the paywall out of onboarding into the reader, which needs a rule for when it shows and when it doesn't come back.",
+      "<b>Less control up front.</b> Someone who dislikes the first voice hears it for a minute before they find the sheet."
+    ],
+    build: [
+      "<b>Reader page renderer and narration engine</b> unchanged; the first listen is a normal <code>openDocument</code> on a bundled paper.",
+      "<b>Notes over the reader.</b> A small coach-mark layer in <code>reader.tsx</code>, shown once per account, positioned from the first visible citation's layout and the dock. It needs a stored \"seen\" flag and Reduce Motion handling.",
+      "<b>Voice samples.</b> The existing <code>voice-sheet.tsx</code>; no onboarding voice step.",
+      "<b>Discover's arXiv categories.</b> Same <code>fields</code> setting and map as A. The chips here are the same component as Discover's row.",
+      "<b>Plan timing.</b> A trigger in <code>playback.ts</code> on the first section end or on closing the reader, once, plus a guard so onboarding counts as finished before the plan has been seen. That changes the <code>Stack.Protected</code> guard in <code>root.tsx</code>, which today requires the paywall before Home.",
+      "<b>First papers</b> as in A, with more per field since the list is the whole screen."
+    ]
+  },
+  {
+    id: "c", letter: "C", name: "One page", steps: 1, taps: 2, plan: "After Start listening, before the reader",
+    glance: "A single scrolling page in three numbered sections: hear a page, your fields, your first paper.",
+    head: "Everything sits on one page set like the front of a journal: a \"Welcome\" masthead, then three numbered sections. I is a short sample with a play button and compact voice, speed and citation controls. II is field chips. III is three papers from those fields, preselected, and the paste field. One button, Start listening, leads to the plan and then the reader.",
+    shots: [
+      ["Top", "The masthead, the sample and its controls, then fields.", () => C.top()],
+      ["Scrolled", "Fields and the first paper, with Start listening fixed below.", () => C.scrolled()],
+      ["Plan", "The same paywall, naming the paper that's ready.", () => C.plan()]
+    ],
+    changes: [
+      "<b>No steps or progress bar.</b> People see all of it at once and can take every default with one tap.",
+      "<b>It's dense.</b> The sample is shorter, the voice is a single chip that opens the sheet, and the field and paper lists compete for one screen. It reads well on a 6.3-inch phone and gets cramped with larger Dynamic Type.",
+      "<b>Uses the app's own structure</b>: masthead, numbered small-capital heads and contents rows, so it looks like the Library tab rather than a form."
+    ],
+    build: [
+      "<b>Reader page renderer.</b> A clipped <code>ReaderPage</code>, as in A, but shorter.",
+      "<b>Narration engine.</b> The same scratch playback session as A.",
+      "<b>Voice samples.</b> The voice chip opens <code>voice-sheet.tsx</code> as a sheet over onboarding rather than drawing six voices inline.",
+      "<b>Discover's arXiv categories</b> and <b>first papers</b> as in A; the paper list updates when chips change.",
+      "<b>One screen</b> replaces the stepper in <code>onboarding.tsx</code>, with a fixed footer button over a <code>ScrollView</code>."
+    ]
+  },
+  {
+    id: "d", letter: "D", name: "Four steps, each one heard", steps: 4, taps: 6, plan: "At the end, as today, then Home",
+    glance: "Today's stepper kept, with every step rebuilt around sound and a first-paper step in place of skipping.",
+    head: "The closest to today. Welcome gets a playable page with the skip defaults shown as chips under it. The voice step reads one sentence from the same paper in each voice, with a speed slider. Fields replace material types, set as a contents list. A last step adds up to three papers, then the plan, then Home with the first paper ready in Continue.",
+    shots: [
+      ["1 · Welcome", "A playable page. Skip defaults are chips; tap one to read it instead.", () => D.welcome()],
+      ["2 · Voice", "One sentence in each voice, as a pull quote. Speed below.", () => D.voice()],
+      ["3 · Fields", "Set as a contents page, with category codes as folios.", () => D.fields()],
+      ["4 · First papers", "Add up to three, the free plan's limit.", () => D.pick()],
+      ["Home", "After the plan: both papers in Continue, the first ready to play.", () => D.home()]
+    ],
+    changes: [
+      "<b>The smallest change to build and to review.</b> The same four-step shape, guards and paywall position, with each screen made useful.",
+      "<b>Still four screens before the plan</b>, and the first listen waits until Home, one more tap away.",
+      "<b>Adding several papers</b> fills the library better than one pick, at the cost of using up the free allowance on papers people may not finish."
+    ],
+    build: [
+      "<b>Reader page renderer.</b> Welcome's sample becomes a clipped <code>ReaderPage</code>, replacing <code>reading-sample.tsx</code> there.",
+      "<b>Narration engine.</b> Welcome and the voice step use the scratch playback session; the voice step renders one sentence per voice.",
+      "<b>Voice samples.</b> The sample sentence for each voice changes from <code>SAMPLE</code> in <code>voices-device.ts</code> to a sentence from the bundled paper.",
+      "<b>Discover's arXiv categories</b> as in A. <b>First papers</b> as in A, with an add state per row and the free limit enforced through <code>canAddDocument</code>.",
+      "<b>Skip chips</b> map to the same <code>SKIP_ROWS</code> keys as Settings."
+    ]
+  }
+];
+
+/* ---------- Render ---------- */
+document.getElementById("wm").innerHTML = `${appIcon(26)}readaloud <small>onboarding</small>`;
+document.getElementById("glanceList").innerHTML = DIRS.map(d => `<a href="#${d.id}"><i>direction ${d.letter.toLowerCase()}${d.rec ? " · recommended" : ""}</i><b>${d.name}</b><span>${d.glance}</span><em>${d.steps} ${d.steps === 1 ? "step" : "steps"} · ${d.taps} taps to audio</em></a>`).join("");
+const shot = (t, c, html, theme) => `<figure class="shot"><div class="shot-frame">${phone(html, theme)}</div><figcaption><b>${t}</b><span>${c}</span></figcaption></figure>`;
+
+document.getElementById("dirs").innerHTML = DIRS.map(d => `
+  <section class="sec" id="${d.id}">
+    <div class="sec-head">
+      <div><p class="kicker">Direction ${d.letter}</p><h2>${d.name}${d.rec ? '<span class="badge">Recommended</span>' : ""}</h2></div>
+      <p>${d.head}</p>
+    </div>
+    <div class="facts"><div><b>steps</b><span>${d.steps}</span></div><div><b>taps to audio</b><span>${d.taps}</span></div><div><b>plan</b>${d.plan}</div></div>
+    ${d.stage ? `<div class="stage">
+      <div class="stage-frame" id="stage-${d.id}"></div>
+      <div class="stage-side">
+        <p class="kicker">Try it</p>
+        <h3 style="font:500 24px/1.2 var(--serif);color:var(--ink);margin:0 0 12px">Step 1, working</h3>
+        <ol>
+          <li>Press play. The sentence gets the wash and each word turns ink blue as it's read, timed at 165 words a minute.</li>
+          <li>Turn off <b>Skip citations</b>. The struck citations become full size and the heard line says "references 35, 2 and 5".</li>
+          <li>Change the speed and the time on the right of the speed row updates.</li>
+        </ol>
+        <div class="meter" id="meterA"></div>
+        <label><input type="checkbox" id="speakA"> Read aloud with this browser's voice</label>
+        <p>Voices are the app's six slots; in the browser they only change the label, unless the browser voice is on. The phone follows the page's light or dark setting.</p>
+        <button class="btn" style="width:auto;height:40px;font-size:14px;display:inline-flex" type="button" id="resetA">${ic("play", 18)}Start again</button>
+      </div>
+    </div>` : ""}
+    <div class="band light"><p class="band-label">Light</p><div class="row-shots">${d.shots.map(([t, c, f]) => shot(t, c, f(), "light")).join("")}</div></div>
+    <div class="band dark"><p class="band-label">Dark</p><div class="row-shots">${d.shots.map(([t, c, f]) => shot(t, c, f(), "dark")).join("")}</div></div>
+    <div class="dnotes">
+      <div><h3>What it changes</h3>${d.changes.map(x => `<p>${x}</p>`).join("")}</div>
+      <div><h3>What building it takes</h3><ul>${d.build.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    </div>
+    ${d.why ? `<div class="why">${d.why}</div>` : ""}
+  </section>`).join("");
+
+const CMP = [
+  ["Today", "4", "Never inside onboarding", "After four steps, then an empty Home", "Material types (skip defaults only)", "None"],
+  ...DIRS.map(d => [`${d.letter} · ${d.name}${d.rec ? " (recommended)" : ""}`, String(d.steps), String(d.taps), d.plan,
+    "arXiv fields", { a: "Scratch playback session, field map, first-paper list", b: "Coach notes, plan trigger in playback, guard change", c: "Scratch playback session, one-page layout", d: "Scratch playback session, per-voice sentence, add rows" }[d.id]])
+];
+document.getElementById("cmpTable").innerHTML = `<thead><tr><th>Direction</th><th>Steps</th><th>Taps to audio</th><th>Plan</th><th>Asks about</th><th>New pieces</th></tr></thead><tbody>${CMP.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>`;
+
+const COPY = [
+  ["Step 1 (A)", "Hear how a paper sounds / This is the opening of Attention Is All You Need. Press play, then try another voice or speed."],
+  ["Voices (A, C)", "Priya, Kofi, Ada and Lin come with the plan."],
+  ["Skip switch (A)", "Skip citations / Saves 14 words on this page. Footnotes, references and captions are skipped too. / Off: Each one is read, such as \"reference 13\". 14 more words on this page."],
+  ["Heard line (A)", "heard / Press play to hear this page."],
+  ["Fields (A)", "Which fields do you read? / Discover shows new papers from these, and the next step offers a first paper from them. Choose any number. / Continue with 2 fields"],
+  ["First paper (A)", "Pick your first paper / From machine learning and systems. It goes into your library and starts playing. / Carries on from the page you heard / or add your own / arXiv link or id, such as 2312.00752 / Start listening / Not now"],
+  ["Plan (A)", "added to your library / Either way, it starts playing next. It's the first of the three free papers."],
+  ["Pick (B)", "What would you like to hear first? / Choose your fields, then a paper. It starts playing straight away, and you can set the voice and skipping while you listen. / Not sure? Start with the first one"],
+  ["Notes (B)", "Citations like [13] are skipped. Tap one to hear it read, or turn skipping off in Aa. / Speed and voice are here. Theo is reading; tap the speed for more."],
+  ["Plan (B)", "you've heard the introduction / Keep going with everything free for 7 days"],
+  ["One page (C)", "Welcome / three short choices / about a minute / Hear a page / Your fields / For Discover / Your first paper / Optional / Change any of this later in Settings."],
+  ["Voice (D)", "Each voice reads the same sentence, so you can compare them. / 2× free, 4× with the plan"],
+  ["Fields (D)", "Discover follows these until your library shows what you read."],
+  ["Papers (D)", "Add a few papers to start / Well-known papers in machine learning and language. Add up to three on the free plan. / Continue with 2 papers"],
+  ["Plan (all)", "Try everything free for 7 days and the rest of today's paywall, unchanged apart from the paper line."]
+];
+document.getElementById("copyTable").innerHTML = `<thead><tr><th>Where</th><th>Text</th></tr></thead><tbody>${COPY.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody>`;
+
+/* ---------- Stage A: the live sample ---------- */
+const stageA = document.getElementById("stage-a");
+const meterA = document.getElementById("meterA");
+const speakBox = document.getElementById("speakA");
+const LOCALES = { theo: "en-GB", maren: "en-US", priya: "en-IN", kofi: "en-ZA", ada: "en-US", lin: "en-AU" };
+let live = { cur: -1, word: 0, skip: true, voice: "theo", speed: 1 };
+let playing = false, timer = 0;
+
+function drawA() {
+  stageA.innerHTML = phone(A.page(live, playing), null);
+  const s = spokenWords(true), r = spokenWords(false);
+  meterA.innerHTML = `This page: ${clock(pageMs(live.skip, live.speed))} at ${live.speed}× <span>· ${live.skip ? s : r} spoken words, ${live.skip ? `${r - s} skipped` : "citations read"}</span>`;
+}
+function spokenTokens(si) { return tokens(si, live.skip).filter(t => t.n > 0); }
+function stopSpeech() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
+function sentenceText(si) {
+  return tokens(si, live.skip).filter(t => t.n > 0 || t.punct).map(t => t.spoken).join(" ").replace(/ ([.,])/g, "$1");
+}
+function speak(si) {
+  try {
+    const u = new SpeechSynthesisUtterance(sentenceText(si));
+    u.rate = live.speed;
+    const want = LOCALES[live.voice];
+    const v = speechSynthesis.getVoices().find(x => x.lang === want) || speechSynthesis.getVoices().find(x => x.lang && x.lang.startsWith("en"));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function tick() {
+  clearTimeout(timer);
+  if (!playing) return;
+  const toks = spokenTokens(live.cur);
+  const t = toks[live.word];
+  const ms = (t ? t.n : 1) * 60000 / (WPM * live.speed);
+  timer = setTimeout(() => {
+    live.word++;
+    if (live.word >= spokenTokens(live.cur).length) {
+      live.cur++; live.word = 0;
+      if (live.cur >= SAMPLE.length) { playing = false; live.cur = -1; drawA(); return; }
+      if (speakBox.checked) speak(live.cur);
+    }
+    drawA(); tick();
+  }, ms);
+}
+function play() {
+  if (live.cur < 0) { live.cur = 0; live.word = 0; }
+  playing = true; drawA();
+  if (speakBox.checked) { stopSpeech(); speak(live.cur); }
+  tick();
+}
+function pause() { playing = false; clearTimeout(timer); stopSpeech(); drawA(); }
+function restartSentence() {
+  live.word = 0;
+  if (playing) { stopSpeech(); if (speakBox.checked) speak(live.cur); tick(); }
+  drawA();
+}
+stageA.addEventListener("click", e => {
+  const b = e.target.closest("[data-act],[data-voice],[data-speed]");
+  if (!b) return;
+  if (b.dataset.act === "play") { playing ? pause() : play(); return; }
+  if (b.dataset.act === "skip") { live.skip = !live.skip; if (live.cur >= 0) restartSentence(); else drawA(); return; }
+  if (b.dataset.voice) { live.voice = b.dataset.voice; if (live.cur >= 0) restartSentence(); else drawA(); return; }
+  if (b.dataset.speed) { live.speed = Number(b.dataset.speed); if (live.cur >= 0) restartSentence(); else drawA(); }
+});
+document.getElementById("resetA").addEventListener("click", () => { pause(); live = { ...live, cur: -1, word: 0 }; play(); });
+speakBox.addEventListener("change", () => { if (!speakBox.checked) stopSpeech(); else if (playing) restartSentence(); });
+drawA();
+
+/* ---------- Theme ---------- */
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem("ra-theme", t); } catch (e) {}
+  document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
+}
+document.querySelectorAll("[data-theme-set]").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
+setTheme(document.documentElement.getAttribute("data-theme"));
+</script>
+</body>
+</html>

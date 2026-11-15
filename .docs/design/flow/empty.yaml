@@ -1,0 +1,29 @@
+appId: app.readaloud
+name: A new reader who skips onboarding, with an empty library and no folders
+---
+- runFlow:
+    file: _as.yaml
+    env:
+      EMAIL: leo.martin@example.org
+      WAIT: "Hear how a paper sounds"
+- tapOn: "Skip"
+- tapOn: "Continue with 3 free documents"
+- extendedWaitUntil:
+    visible: "Papers you add will appear here."
+    timeout: 10000
+- runFlow:
+    file: _allow.yaml
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: home-empty
+- tapOn: "Folders"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: folders-empty
+- tapOn: "Make a folder named Reading group"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: folders-first

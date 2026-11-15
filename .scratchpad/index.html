@@ -244,6 +244,70 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 .ob-h { font: 500 32px/1.12 var(--serif); letter-spacing: -.01em; margin: 30px 22px 10px; text-wrap: balance; }
 .ob-p { color: var(--ink2); margin: 0 22px; font-size: 15.5px; line-height: 1.5; }
 .ob-foot { flex: 0 0 auto; padding: 12px 22px 40px; display: grid; gap: 4px; }
+
+/* Onboarding: hear a page, fields, first paper (direction A of onboarding.html) */
+.oa-top { display: flex; align-items: center; min-height: 40px; padding: 2px 12px 0; }
+.oa-top .cnt { flex: 1; text-align: center; font: 500 13px var(--serif); color: var(--ink3); font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.oa-prog { display: flex; gap: 6px; padding: 4px 22px 0; }
+.oa-prog i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); }
+.oa-prog i.on { background: var(--accent); }
+.oa-h { font: 500 29px/1.1 var(--serif); letter-spacing: -.01em; margin: 18px 22px 8px; text-wrap: balance; }
+.oa-p { font: 15px/1.5 var(--sans); color: var(--ink2); margin: 0 22px; }
+.oa-pg { margin: 16px 22px 0; }
+.oa-pg .runh { font: 12.5px var(--serif); color: var(--ink3); border-bottom: 1px solid var(--rule); padding-bottom: 4px; font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.oa-pg .sh { font: 600 15px var(--serif); margin: 10px 0 4px; display: flex; gap: 8px; align-items: baseline; font-variant-caps: all-small-caps; }
+.oa-pg .sh .n { color: var(--accent); }
+.oa-pg .txt { font: 16.5px/1.48 var(--serif); text-align: justify; hyphens: auto; -webkit-hyphens: auto; max-height: 150px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.oa-pg .txt p { margin: 0; }
+.oa-pg .txt p + p { text-indent: 1.2em; }
+.oa-pg .s.cur { background: var(--wash); box-decoration-break: clone; -webkit-box-decoration-break: clone; box-shadow: inset 0 -1.5px 0 var(--accent); }
+.oa-pg .w.on { color: var(--accent); }
+.oa-pg .ct-r { font: 500 .8em var(--sans); color: var(--ink2); white-space: nowrap; }
+.oa-pg sub { font-size: .68em; line-height: 0; }
+.oa-heard { margin: 10px 22px 0; padding: 7px 0 0; border-top: 1px solid var(--line); font: italic 14.5px/1.45 var(--serif); color: var(--ink2); min-height: 60px; }
+.oa-heard .lab { font-style: normal; color: var(--ink3); margin-right: 6px; font-size: 13px; font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.oa-heard .on { color: var(--accent); }
+.oa-heard .ref { text-decoration: underline dotted; text-underline-offset: 3px; }
+.oa-ctl { margin: 12px 22px 0; }
+.oa-vrow { display: flex; align-items: center; gap: 12px; }
+.oa-play { width: 52px; height: 52px; border-radius: 99px; background: var(--fill); color: var(--on-accent); display: grid; place-items: center; flex: 0 0 auto; }
+.oa-vs { display: flex; gap: 4px; flex: 1; justify-content: space-between; }
+.oa-vi { width: 44px; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 500 11px var(--sans); color: var(--ink3); background: none; border: 0; padding: 0; }
+.oa-vi b { width: 34px; height: 34px; border-radius: 99px; border: 1px solid var(--line2); display: grid; place-items: center; font: 600 13px var(--sans); color: var(--ink); position: relative; }
+.oa-vi.on b { background: var(--fill); border-color: var(--fill); color: var(--on-accent); }
+.oa-vi.on span { color: var(--accent); }
+.oa-vi.paid b::after { content: ""; position: absolute; right: -1px; top: -1px; width: 8px; height: 8px; border-radius: 99px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--ink3); }
+.oa-note { font: 12px/1.45 var(--sans); color: var(--ink3); margin: 6px 0 0; }
+.oa-spd { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.oa-spd .lab { font: 500 13px var(--serif); color: var(--ink3); width: 50px; font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.oa-spd .chip { height: 30px; padding: 0 10px; font-size: 13px; }
+.oa-spd .t { margin-left: auto; font: 500 13px var(--sans); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.oa-tgl { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); width: 100%; text-align: left; background: none; color: var(--ink); }
+.oa-tgl .rt { flex: 1; min-width: 0; }
+.oa-tgl b { display: block; font: 500 15px var(--sans); }
+.oa-tgl small { display: block; font: 12.5px var(--sans); color: var(--ink3); margin-top: 1px; }
+.oa-fg { display: grid; grid-template-columns: 1fr 1fr; margin: 18px 22px 0; border-top: 1px solid var(--rule); }
+.oa-fd { display: flex; gap: 9px; align-items: flex-start; padding: 11px 8px 11px 0; border: 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%; background: none; color: var(--ink); }
+.oa-fd:nth-child(even) { border-left: 1px solid var(--line); padding-left: 12px; }
+.oa-fd .bx { width: 19px; height: 19px; border-radius: 3px; border: 1.5px solid var(--line2); flex: 0 0 auto; margin-top: 2px; display: grid; place-items: center; color: var(--on-accent); }
+.oa-fd.on .bx { background: var(--fill); border-color: var(--fill); }
+.oa-fd b { display: block; font: 500 17px/1.2 var(--serif); }
+.oa-fd small { display: block; font: 11.5px var(--sans); color: var(--ink3); margin-top: 2px; }
+.oa-fd.on b { color: var(--accent); }
+.oa-list { margin: 14px 22px 0; border-top: 1px solid var(--rule); }
+.oa-pr { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); align-items: start; width: 100%; text-align: left; background: none; color: var(--ink); }
+.oa-pr b { display: block; font: 500 16.5px/1.22 var(--serif); }
+.oa-pr small { display: block; font: italic 13.5px var(--serif); color: var(--ink3); margin-top: 1px; }
+.oa-pr small.acc { font: 500 12px var(--sans); color: var(--accent); }
+.oa-or { display: flex; align-items: center; gap: 10px; margin: 14px 22px 0; font: 500 13px var(--serif); color: var(--ink3); font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.oa-or::before, .oa-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.oa-paste { display: flex; align-items: center; gap: 10px; height: 46px; border-radius: 4px; background: var(--sunk); padding: 0 12px; margin: 10px 22px 0; font: 14.5px var(--sans); color: var(--ink3); }
+.oa-paste b { margin-left: auto; font: 600 14px var(--sans); color: var(--accent); }
+.oa-ready { display: flex; gap: 10px; align-items: center; margin: 0 22px 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.oa-ready .ck { width: 26px; height: 26px; border-radius: 99px; background: var(--wash); color: var(--accent); display: grid; place-items: center; flex: 0 0 auto; }
+.oa-ready small { display: block; font: 500 12.5px var(--serif); color: var(--accent); font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.oa-ready b { display: block; font: 500 16px/1.2 var(--serif); }
+.oa-fine { font: 12.5px/1.45 var(--sans); color: var(--ink3); text-align: center; margin: 2px 0 4px; }
 .demo-card { margin: 24px 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; }
 .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 22px 0; }
 .pick .chip { height: 40px; padding: 0 14px; font-size: 14.5px; }
@@ -717,7 +781,7 @@ const BASE = () => ({
   font: "default", sizeD: 0, lh: 0, hl: "both",
   skip: { cites: true, notes: true, refs: true, captions: true, headers: true },
   sec: { abstract: true, intro: true, method: true, exp: true, results: true, disc: true },
-  onb: 0, topics: ["papers"], plan: "year", scan: 2, flash: false, proc: 100, procSrc: "scan",
+  onb: 0, ob: { skip: true, voice: "theo", speed: 1, fields: ["ml", "systems"], pick: "1706.03762", playing: true }, obPaper: null, plan: "year", scan: 2, flash: false, proc: 100, procSrc: "scan",
   made: null, open: ["thesis"], toast: null, follow: true, liked: ["p1"], url: "https://example.org/papers/routed-attention.pdf", mode: "link", saved: 0
 });
 let S = BASE();
@@ -1029,33 +1093,117 @@ SCREENS.processing = st => {
   <div style="position:absolute;left:0;right:0;bottom:0;padding:16px 22px 38px;background:linear-gradient(transparent,var(--bg) 30%)"><button class="btn" data-act="startlisten">Start listening · ${Math.max(1, Math.round(durMin(st, totalWords(st))))} min</button></div>`;
 };
 
+/* Onboarding: hear a page, choose fields, pick a first paper. See onboarding.html, direction A. */
+const oaEsc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const OA_SAMPLE = [
+  { p: 0, spans: [["t", "Recurrent neural networks, long short-term memory"], ["c", "[13]", "reference 13"], ["t", " and gated recurrent"], ["c", "[7]", "reference 7"], ["t", " neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation"], ["c", "[35, 2, 5]", "references 35, 2 and 5"], ["t", "."]] },
+  { p: 0, spans: [["t", "Numerous efforts have since continued to push the boundaries of recurrent language models and encoder-decoder architectures"], ["c", "[38, 24, 15]", "references 38, 24 and 15"], ["t", "."]] },
+  { p: 1, spans: [["t", "Recurrent models typically factor computation along the symbol positions of the input and output sequences."]] },
+  { p: 1, spans: [["t", "Aligning the positions to steps in computation time, they generate a sequence of hidden states "], ["m", "<i>h</i><sub><i>t</i></sub>", "h sub t"], ["t", ", as a function of the previous hidden state "], ["m", "<i>h</i><sub><i>t</i>−1</sub>", "h sub t minus 1"], ["t", " and the input for position "], ["m", "<i>t</i>", "t"], ["t", "."]] }
+];
+function oaTokens(si, skipCites) {
+  const out = [];
+  for (const sp of OA_SAMPLE[si].spans) {
+    if (sp[0] === "t") {
+      for (const part of sp[1].split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) out.push({ html: " ", ws: true, n: 0 });
+        else if (/^[.,]$/.test(part)) out.push({ html: part, spoken: part, punct: true, n: 0 });
+        else out.push({ html: oaEsc(part), spoken: part, n: 1 });
+      }
+    } else if (sp[0] === "c") {
+      if (skipCites) out.push({ html: `<span class="j-ct">${oaEsc(sp[1])}</span>`, n: 0 });
+      else { out.push({ html: " ", ws: true, n: 0 }); out.push({ html: oaEsc(sp[1]), spoken: sp[2], cite: true, n: sp[2].split(" ").length }); }
+    } else {
+      out.push({ html: sp[1], spoken: sp[2], math: true, n: sp[2].split(" ").length });
+    }
+  }
+  // A punctuation mark straight after a silent citation keeps no space before it.
+  return out;
+}
+function oaWords(skipCites) {
+  let n = 0;
+  for (let i = 0; i < OA_SAMPLE.length; i++) for (const t of oaTokens(i, skipCites)) n += t.n;
+  return n;
+}
+const OA_FIELDS = [["ml", "Machine learning", "cs.LG · stat.ML"], ["lang", "Language", "cs.CL"], ["cv", "Computer vision", "cs.CV"], ["systems", "Systems", "cs.DC · cs.OS"], ["theory", "Theory", "cs.DS · cs.CC"], ["math", "Mathematics", "math"], ["physics", "Physics", "physics · hep-th"], ["quantum", "Quantum", "quant-ph"], ["neuro", "Neuroscience", "q-bio.NC"], ["econ", "Economics", "econ.EM"]];
+const OA_PAPERS = [
+  ["1706.03762", "Attention Is All You Need", "Vaswani, Shazeer, Parmar et al. · 2017", ["lang", "ml"]],
+  ["2205.14135", "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness", "Dao, Fu, Ermon et al. · 2022", ["systems", "ml"]],
+  ["2309.06180", "Efficient Memory Management for Large Language Model Serving with PagedAttention", "Kwon, Li, Zhuang et al. · 2023", ["systems"]],
+  ["1412.6980", "Adam: A Method for Stochastic Optimization", "Kingma and Ba · 2014", ["ml"]],
+  ["2106.09685", "LoRA: Low-Rank Adaptation of Large Language Models", "Hu, Shen, Wallis et al. · 2021", ["lang"]],
+  ["1512.03385", "Deep Residual Learning for Image Recognition", "He, Zhang, Ren et al. · 2015", ["cv"]],
+  ["quant-ph/9508027", "Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer", "Shor · 1995", ["quantum", "theory"]],
+  ["math/0211159", "The entropy formula for the Ricci flow and its geometric applications", "Perelman · 2002", ["math"]]
+];
+function oaPage(ob) {
+  const paras = [[], []];
+  OA_SAMPLE.forEach((sen, si) => {
+    let k = -1;
+    const html = oaTokens(si, ob.skip).map(t => {
+      if (t.n > 0) k++;
+      if (t.ws || t.punct || t.n === 0) return t.html;
+      const on = si === 0 && k === 6;
+      return `<span class="w${t.cite ? " ct-r" : ""}${on ? " on" : ""}">${t.html}</span>`;
+    }).join("");
+    paras[sen.p].push(`<span class="s${si === 0 ? " cur" : ""}">${html}</span>`);
+  });
+  return `<div class="oa-pg"><div class="runh">attention is all you need</div><div class="sh"><span class="n">1</span>introduction</div><div class="txt">${paras.map(x => `<p>${x.join(" ")}</p>`).join("")}</div></div>`;
+}
+function oaHeard(ob) {
+  let k = -1;
+  const parts = [];
+  for (const t of oaTokens(0, ob.skip)) {
+    if (t.n === 0 && !t.punct) continue;
+    if (t.n > 0) k++;
+    const w = t.punct ? t.spoken : `<span class="${t.cite ? "ref " : ""}${k === 6 ? "on" : ""}">${oaEsc(t.spoken)}</span>`;
+    if (t.punct && parts.length) parts[parts.length - 1] += w; else parts.push(w);
+  }
+  return `<div class="oa-heard"><span class="lab">heard</span>${parts.join(" ")}</div>`;
+}
 SCREENS.onboard = st => {
-  const dots = `<div class="ob-dots">${[0, 1, 2, 3].map(i => `<i class="${i <= st.onb ? "on" : ""}"></i>`).join("")}</div>`;
+  const ob = st.ob, total = 3;
+  const top = `<div class="oa-top">${st.onb > 0 ? `<button class="ibtn" data-act="obback" aria-label="Back" style="color:var(--accent)">${ic("chevL")}</button>` : `<span style="width:40px"></span>`}<span class="cnt">step ${st.onb + 1} of ${total}</span><button class="link" style="padding:0 10px" data-go="paywall">Skip</button></div><div class="oa-prog">${[0, 1, 2].map(i => `<i class="${i <= st.onb ? "on" : ""}"></i>`).join("")}</div>`;
   const foot = (label, extra = "") => `<div class="ob-foot"><button class="btn" data-act="obnext">${label}</button>${extra}</div>`;
   let body = "";
-  if (st.onb === 0) body = `<div class="body"><div class="ob-h">Listen to the papers you need to read</div>
-    <p class="ob-p">Add a PDF, a link or photos of printed pages. A natural voice reads it while the sentence it's on stays marked in the text.</p>
-    <div class="demo-card reader" style="--rs:17px">${J.sample(st)}</div>
-    <p class="ob-p" style="font-size:13px;margin-top:12px;color:var(--ink3)">The citation is skipped. Equations are read in words.</p></div>
-    ${foot("Continue", `<button class="btn ghost">I already have an account</button>`)}`;
-  if (st.onb === 1) body = `<div class="body"><div class="ob-h">What will you listen to?</div><p class="ob-p">This sets what's skipped by default. Choose as many as you like.</p>
-    <div class="pick">${[["papers", "Research papers"], ["text", "Textbooks and lecture notes"], ["articles", "Technical articles"], ["news", "Email newsletters"], ["work", "Specs and reports"], ["books", "Books"]].map(([k, l]) => `<button class="chip ${st.topics.includes(k) ? "on" : ""}" data-topic="${k}">${st.topics.includes(k) ? ic("check", "ico-s") : ""}${l}</button>`).join("")}</div></div>${foot("Continue")}`;
-  if (st.onb === 2) body = `<div class="body"><div class="ob-h">Choose a voice</div><p class="ob-p">Tap a voice to hear a sample. You can change it any time from the player.</p>
-    <div class="group" style="margin-top:20px">${VOICES.slice(0, 5).map(v => `<button class="opt-row" data-voice="${v.id}"><span class="vo">${v.name[0]}</span><span class="rt"><b>${v.name}</b><span>${v.desc}</span></span><span class="radio ${st.voice === v.id ? "on" : ""}">${st.voice === v.id ? ic("check", "ico-s") : ""}</span></button>`).join("")}</div></div>${foot("Continue")}`;
-  if (st.onb === 3) body = `<div class="body"><div class="ob-h">What should be skipped?</div><p class="ob-p">Most people skip these in papers. The text stays on screen either way.</p>
-    <div class="group" style="margin-top:20px">${skipRows(st)}</div></div>${foot("Continue")}`;
-  return `<div class="topbar" style="min-height:40px">${st.onb > 0 ? `<button class="ibtn" data-act="obback" aria-label="Back">${ic("chevL")}</button>` : `<span style="width:40px"></span>`}<span class="tt"></span><button class="link" style="padding:0 10px" data-go="paywall">Skip</button></div>${dots}${body}`;
+  if (st.onb === 0) {
+    const diff = oaWords(false) - oaWords(true);
+    const words = oaWords(ob.skip);
+    const secs = Math.round(words * 60 / (165 * ob.speed));
+    const note = ob.skip ? `Saves ${diff} words on this page. Footnotes, references and captions are skipped too.` : `Each one is read, such as “reference 13”. ${diff} more words on this page.`;
+    body = `<div class="body"><div class="oa-h">Hear how a paper sounds</div><p class="oa-p">The opening of <i>Attention Is All You Need</i>. Press play, then try another voice or speed.</p>
+      ${oaPage(ob)}${oaHeard(ob)}
+      <div class="oa-ctl"><div class="oa-vrow"><button class="oa-play" data-act="obplay" aria-label="${ob.playing ? "Pause" : "Play"}">${ic(ob.playing ? "pause" : "play")}</button><div class="oa-vs">${VOICES.map(v => `<button class="oa-vi${ob.voice === v.id ? " on" : ""}${["theo", "maren"].includes(v.id) ? "" : " paid"}" data-obvoice="${v.id}"><b>${v.name[0]}</b><span>${v.name}</span></button>`).join("")}</div></div>
+      <p class="oa-note">Priya, Kofi, Ada and Lin come with the plan.</p>
+      <div class="oa-spd"><span class="lab">speed</span>${[1, 1.2, 1.5, 2].map(x => `<button class="chip${ob.speed === x ? " on" : ""}" data-obspeed="${x}">${x}×</button>`).join("")}<span class="t">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</span></div>
+      <button class="oa-tgl" data-act="obskip"><span class="rt"><b>Skip citations</b><small>${note}</small></span>${tg(ob.skip)}</button></div></div>
+      ${foot("Continue", `<button class="btn ghost">I already have an account</button>`)}`;
+  }
+  if (st.onb === 1) body = `<div class="body"><div class="oa-h">Which fields do you read?</div><p class="oa-p">Discover shows new papers from these, and the next step offers a first paper from them. Choose any number.</p>
+    <div class="oa-fg">${OA_FIELDS.map(([id, n, c]) => `<button class="oa-fd${ob.fields.includes(id) ? " on" : ""}" data-field="${id}"><span class="bx">${ob.fields.includes(id) ? ic("check", "ico-s") : ""}</span><span><b>${n}</b><small>${c}</small></span></button>`).join("")}</div></div>
+    ${foot(ob.fields.length ? `Continue with ${ob.fields.length} ${ob.fields.length === 1 ? "field" : "fields"}` : "Continue")}`;
+  if (st.onb === 2) {
+    const names = OA_FIELDS.filter(f => ob.fields.includes(f[0])).map(f => f[1].toLowerCase());
+    const phrase = names.length < 2 ? (names[0] || "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+    const list = [OA_PAPERS[0], ...OA_PAPERS.slice(1).filter(x => !ob.fields.length || x[3].some(f => ob.fields.includes(f)))].slice(0, 4);
+    body = `<div class="body"><div class="oa-h">Pick your first paper</div><p class="oa-p">${phrase ? `From ${phrase}.` : "Well-known papers to start with."} It goes into your library and starts playing.</p>
+      <div class="oa-list">${list.map(([id, t, by]) => `<button class="oa-pr" data-first="${id}"><span class="radio${ob.pick === id ? " on" : ""}">${ob.pick === id ? ic("check", "ico-s") : ""}</span><span style="min-width:0"><b>${t}</b><small>${by}</small>${id === "1706.03762" ? `<small class="acc">Carries on from the page you heard</small>` : ""}</span></button>`).join("")}</div>
+      <div class="oa-or">or add your own</div><div class="oa-paste">${ic("link", "ico-s")}<span>arXiv link or id, such as 2312.00752</span><b>Paste</b></div></div>
+      <div class="ob-foot"><button class="btn" data-act="obnext">Start listening</button><button class="btn ghost" data-go="paywall">Not now</button></div>`;
+  }
+  return `${top}${body}`;
 };
 
 SCREENS.paywall = st => `<div class="topbar"><span class="tt"></span><button class="ibtn" data-go="home" data-reset aria-label="Close">${ic("x")}</button></div>
-  <div class="body"><div class="ob-h" style="margin-top:4px">Try everything free for 7 days</div>
+  <div class="body">${st.obPaper ? `<div class="oa-ready"><span class="ck">${ic("check", "ico-s")}</span><span style="min-width:0"><small>added to your library</small><b>${st.obPaper}</b></span></div>` : ""}<div class="ob-h" style="margin-top:4px">Try everything free for 7 days</div>
     <p class="ob-p">Unlimited documents, every voice, speeds up to 4×, scanning and offline listening.</p>
     <div class="tl"><div><em>Day 0</em><span><b>Today</b>Full access starts. You won't be charged.</span></div><div><em>Day 5</em><span><b>Reminder</b>An email and a notification before the trial ends.</span></div><div><em>Day 7</em><span><b>Plan starts</b>Unless you cancel before then.</span></div></div>
     <div class="plans">
       <button class="plan ${st.plan === "year" ? "on" : ""}" data-plan="year"><span class="radio">${st.plan === "year" ? ic("check", "ico-s") : ""}</span><span class="rt"><b>Yearly <span class="tag">placeholder</span></b><span>7 days free, then billed once a year</span></span><span class="pr">$59.99<small>$5.00 a month</small></span></button>
       <button class="plan ${st.plan === "month" ? "on" : ""}" data-plan="month"><span class="radio">${st.plan === "month" ? ic("check", "ico-s") : ""}</span><span class="rt"><b>Monthly</b><span>7 days free, then monthly</span></span><span class="pr">$9.99<small>a month</small></span></button>
     </div></div>
-  <div class="ob-foot"><button class="btn" data-go="home" data-reset>Start free trial</button><button class="btn ghost" data-go="home" data-reset>Continue with 3 free documents</button>
+  <div class="ob-foot"><button class="btn" data-go="home" data-reset>Start free trial</button><button class="btn ghost" data-go="${st.obPaper ? "reader" : "home"}" data-reset>Continue with 3 free documents</button>${st.obPaper ? `<p class="oa-fine">Either way, it starts playing next. It's the first of the three free papers.</p>` : ""}
     <div style="text-align:center;font-size:12px;color:var(--ink3)">Restore purchase · Terms · Privacy</div></div>`;
 
 /* ---------- Sheets ---------- */
@@ -1201,7 +1349,7 @@ live.addEventListener("click", e => {
   if (d.back !== undefined) { back(); return; }
   if (d.reset !== undefined) S.stack = [];
   if (d.tab) { S.stack = []; S.screen = d.tab; S.sheet = null; draw(false); return; }
-  if (d.go) { go(d.go, d.mode ? { mode: d.mode } : {}); if (d.go === "onboard") { S.onb = 0; draw(false); } return; }
+  if (d.go) { go(d.go, d.mode ? { mode: d.mode } : {}); if (d.go === "onboard") { S.onb = 0; S.obPaper = null; draw(false); } return; }
   if (d.sheet) { S.sheet = d.sheet; draw(); return; }
   if (d.starter || d.own) {
     if (!d.starter && !S.made) { toast("The New folder prompt opens here."); return; }
@@ -1221,7 +1369,10 @@ live.addEventListener("click", e => {
   if (d.jump) { S.sheet = null; jump(+d.jump); return; }
   if (d.speed) { S.speed = +d.speed; draw(); return; }
   if (d.voice) { S.voice = d.voice; if (S.sheet === "voice") S.sheet = null; draw(); return; }
-  if (d.topic) { S.topics = S.topics.includes(d.topic) ? S.topics.filter(x => x !== d.topic) : S.topics.concat(d.topic); draw(); return; }
+  if (d.obvoice) { S.ob = { ...S.ob, voice: d.obvoice }; draw(); return; }
+  if (d.obspeed) { S.ob = { ...S.ob, speed: +d.obspeed }; draw(); return; }
+  if (d.field) { const f = S.ob.fields; S.ob = { ...S.ob, fields: f.includes(d.field) ? f.filter(x => x !== d.field) : f.concat(d.field) }; draw(); return; }
+  if (d.first) { S.ob = { ...S.ob, pick: d.first }; draw(); return; }
   if (d.plan) { S.plan = d.plan; draw(); return; }
   const a = d.act;
   if (!a) return;
@@ -1240,7 +1391,9 @@ live.addEventListener("click", e => {
   else if (a === "scandone") startProc("scan");
   else if (a === "addlink") { S.sheet = null; startProc("link"); }
   else if (a === "startlisten") { S.stack = ["home"]; S.screen = "reader"; S.si = nextActive(-1); S.wi = 0; draw(false); play(); }
-  else if (a === "obnext") { if (S.onb < 3) { S.onb++; draw(false); } else go("paywall"); }
+  else if (a === "obnext") { if (S.onb < 2) { S.onb++; draw(false); } else { S.obPaper = (OA_PAPERS.find(x => x[0] === S.ob.pick) || OA_PAPERS[0])[1]; go("paywall"); } }
+  else if (a === "obskip") { S.ob = { ...S.ob, skip: !S.ob.skip }; draw(); }
+  else if (a === "obplay") { S.ob = { ...S.ob, playing: !S.ob.playing }; draw(); }
   else if (a === "obback") { S.onb = Math.max(0, S.onb - 1); draw(false); }
 });
 live.addEventListener("input", e => {
@@ -1263,14 +1416,14 @@ document.querySelector(".pgbar").addEventListener("click", e => { const b = e.ta
 
 /* ---------- Jump list ---------- */
 const JUMPS = [
-  ["First run"], ["onboard0", "Welcome", "What the app does"], ["onboard2", "Choose a voice", "Onboarding step 3"], ["paywall", "Paywall", "Trial and plans"],
+  ["First run"], ["onboard0", "Hear a page", "Voice, speed and citations"], ["onboard2", "First paper", "Onboarding step 3"], ["paywall", "Paywall", "Trial and plans"],
   ["Everyday"], ["home", "Home", "Add and continue"], ["reader", "Reader", "The typeset page"], ["player", "Player", "Page overview"], ["speed", "Speed", "0.5× to 4×"], ["voice", "Voice", "Six sample voices"], ["sections", "Sections", "Jump or skip"],
   ["Adding"], ["scan", "Scan pages", "Camera with edges"], ["link-link", "Paste a link", "Or pick a file"], ["proc", "Processing", "Named steps"], ["pick", "Choose sections", "And what to skip"],
   ["Elsewhere"], ["library", "Library", "Folder tree"], ["folders-empty", "Folders, empty", "Starter folders"], ["discover", "Discover", "Open-access reading"], ["settings", "Settings", "Fonts and skipping"]
 ];
 function snapshot(k) {
   const m = {
-    onboard0: { screen: "onboard", onb: 0 }, onboard1: { screen: "onboard", onb: 1 }, onboard2: { screen: "onboard", onb: 2 }, onboard3: { screen: "onboard", onb: 3 }, paywall: { screen: "paywall" },
+    onboard0: { screen: "onboard", onb: 0 }, onboard1: { screen: "onboard", onb: 1 }, onboard2: { screen: "onboard", onb: 2 }, paywall: { screen: "paywall", obPaper: "Attention Is All You Need" },
     home: { screen: "home" }, add: { screen: "home", sheet: "add" }, email: { screen: "home", sheet: "email" }, reader: { screen: "reader" }, player: { screen: "player" },
     speed: { screen: "player", sheet: "speed" }, voice: { screen: "player", sheet: "voice" }, sections: { screen: "reader", sheet: "sections" }, display: { screen: "reader", sheet: "display" },
     scan: { screen: "scan" }, "link-link": { screen: "link", mode: "link" }, "link-file": { screen: "link", mode: "file" }, proc: { screen: "processing", proc: 62, procSrc: "scan" }, pick: { screen: "processing", proc: 100 },
@@ -1280,7 +1433,7 @@ function snapshot(k) {
 }
 function openJump(k) {
   clearInterval(procT); stopAll();
-  const keep = { speed: S.speed, voice: S.voice, font: S.font, sizeD: S.sizeD, lh: S.lh, hl: S.hl, skip: S.skip, sec: S.sec, si: S.si, wi: S.wi, liked: S.liked, topics: S.topics, plan: S.plan, open: S.open };
+  const keep = { speed: S.speed, voice: S.voice, font: S.font, sizeD: S.sizeD, lh: S.lh, hl: S.hl, skip: S.skip, sec: S.sec, si: S.si, wi: S.wi, liked: S.liked, ob: S.ob, plan: S.plan, open: S.open };
   S = Object.assign(BASE(), keep, snapshot(k), { playing: false, stack: ["home"] });
   draw(false);
   if (k === "reader") scrollToCur(false);
@@ -1291,11 +1444,10 @@ jumpEl.addEventListener("click", e => { const b = e.target.closest("button"); if
 
 /* ---------- Overview grid ---------- */
 const GRID = [
-  ["onboard0", "Welcome", "The sentence marker and a skipped citation, before anything is asked."],
-  ["onboard1", "What you read", "Sets default skipping. Multi-select."],
-  ["onboard2", "Choose a voice", "Initials and accent, no stock portraits."],
-  ["onboard3", "What to skip", "Defaults for citations, notes, references."],
-  ["paywall", "Paywall", "A dated trial timeline and a free path. Prices are placeholders."],
+  ["onboard0", "Hear a page", "The opening of a real paper, playing. Voice, speed and the citation switch work on it."],
+  ["onboard1", "Your fields", "arXiv fields with their category codes, for Discover and the first paper."],
+  ["onboard2", "Your first paper", "Well-known papers from the chosen fields, or an arXiv link."],
+  ["paywall", "Paywall", "A dated trial timeline and a free path, naming the first paper. Prices are placeholders."],
   ["home", "Home", "Masthead, sources, then the reading list."],
   ["add", "Add sheet", "The centre button lists every source."],
   ["email", "Forward an email", "A private address for newsletters."],

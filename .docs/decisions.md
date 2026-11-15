@@ -2,6 +2,55 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 15 November 2026: onboarding plays a real page, then picks a first paper
+
+**Decision.** Naib chose direction A, "Hear a page, then pick a paper", from
+`.scratchpad/onboarding.html`, which is committed as the source of this decision. Onboarding is
+three steps that end with a paper playing, instead of four questions that end on an empty library.
+
+**What changed.**
+
+- **Hear a page** replaces Welcome, the voice step and the skipping step. It plays the introduction
+  of _Attention Is All You Need_ (1706.03762) through the reader's own page and the narration
+  engine, with the sentence and word marked and a "heard" line under the page. The six voices,
+  four speeds (1× to 2×, all on the free plan) and a Skip citations switch work while it plays.
+  The section is bundled in the app, so it plays with no network, and a test checks it against
+  `apps/api/papers`. Playback runs it as a sample session that saves no progress.
+- **Your fields** replaces the material-type chips. Ten arXiv fields with their category codes are
+  stored as a new synced `fields` setting. Discover's "For you" follows them while the library has
+  fewer than three arXiv papers, and the chip row lists their categories first.
+- **Your first paper** offers the sample's paper and three more from the chosen fields, from a
+  list in core (`first-papers.ts`) of 27 papers whose ids, titles, bylines and years were checked
+  against arXiv's API, or an arXiv link or id. It's added with the existing arXiv add.
+- **The plan** comes after the pick, says the paper was added to the library and that it's the
+  first of the three free papers, and either button opens the reader playing it.
+- `skipsForTopics` is gone.
+
+**Choices made without a product decision.**
+
+- **Existing accounts.** Stored settings with `topics` lose it when they're read (`withDefaults`),
+  and `fields` starts empty, so Discover behaves as before for them. Topics only ever set skip
+  defaults, and those are already stored in each account's skips, so nobody's skipping changes.
+  The seeded accounts get fields that match their libraries.
+- **Adding before the plan.** "Start listening" waits for the paper to be fetched and stored, so
+  the plan's "added to your library" is true when it shows. If the add fails, the step says why
+  and stays. The sample's own paper opens at its introduction, the page that was heard.
+- **Voices with the plan.** Priya, Kofi, Ada and Lin play in onboarding with a mark and the line
+  "Priya, Kofi, Ada and Lin come with the plan." Closing the plan without starting a trial moves
+  any of them back to Theo.
+- **Skip** goes to the plan without saving, as before. "Not now" on the last step saves the voice,
+  speed, citation switch and fields, and opens the plan without a paper.
+- **Replay** from Settings shows the page and the fields, and saves on "Done". It doesn't offer a
+  first paper or the plan, since the account already has both.
+- **Paper rows** show the byline and year instead of the drawn listening time, which the app only
+  knows for papers already parsed.
+- **The whole introduction** is bundled rather than the four sentences drawn, so playback carries on
+  past them. The page drops the running head's folio.
+
+**Open before release.** 1706.03762 is under arXiv's non-exclusive distribution licence, which
+doesn't allow redistributing the text. Shipping its introduction in the app needs permission, or a
+sample from a paper under CC BY.
+
 ## 15 November 2026: suggestions removed
 
 **Decision.** Naib removed the library suggestions, because the Discover tab already covers

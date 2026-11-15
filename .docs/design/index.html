@@ -123,13 +123,14 @@ const GROUPS = [
     ["sign-in-code", "Enter the code", "Six boxes over a one-time-code field, the number pad, and a timer before a new code can be sent."],
     ["sign-in-code-wrong", "A wrong code", "Every box ruled in ink and the service's message under them. The sixth digit signs in, so there's no button."],
   ] },
-  { id: "onboarding", title: "Onboarding", note: "The new account goes through four steps, then sees the plan once.", screens: [
-    ["onboarding-1-welcome", "Welcome", "What the app does, with a sample sentence marked as it would be read."],
-    ["onboarding-2-topics", "What you’ll listen to", "Topics set what's skipped by default."],
-    ["onboarding-3-voice", "Choose a voice", "Six voices by name and accent; tapping one plays a sample."],
-    ["onboarding-4-skip", "What to skip", "Citations, footnotes, references, captions and page headers."],
-    ["paywall-onboarding", "The plan, at the end of onboarding", "Seven days free with the trial timeline, or carry on with three free documents."],
-    ["onboarding-replay", "The introduction again", "Opened from Settings, with a way to skip it."],
+  { id: "onboarding", title: "Onboarding", note: "Three steps: hear a real page, choose fields, pick a first paper. The plan names that paper, and either button opens it playing.", screens: [
+    ["onboarding-1-hear", "Hear a page", "The opening of Attention Is All You Need, playing with Theo at 1×. Citations are struck and not read; the heard line shows what the voice says."],
+    ["onboarding-1-citations", "Citations read", "With Skip citations off, citations are set full size and read, such as “reference 13”."],
+    ["onboarding-2-fields", "Your fields", "Ten arXiv areas with their category codes. Discover and the next step use them."],
+    ["onboarding-3-paper", "Your first paper", "Well-known papers from the chosen fields, or an arXiv link or id."],
+    ["paywall-onboarding", "The plan, naming the first paper", "The paper is already in the library. It's the first of the three free papers, and either button starts it."],
+    ["onboarding-first-listen", "First listen", "The reader opens on the introduction, already playing, in the chosen voice."],
+    ["onboarding-replay", "The introduction again", "Opened from Settings: the page and the fields, with a way to skip it."],
   ] },
   { id: "library", title: "Library", note: "The first tab. “Library” in the tab bar is Home.", screens: [
     ["home", "Library, while listening", "Ways to add a paper, the reading list with the paper being read, and the mini player."],

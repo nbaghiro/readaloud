@@ -18,7 +18,7 @@ if ! curl -s http://localhost:8150/health | grep -q '"ok":true'; then
     echo "The API isn't running on 8150. Start it with pnpm api." >&2
     exit 1
 fi
-FLOWS=${*:-sign-in onboarding reader papers settings add plans systems maths dev}
+FLOWS=${*:-sign-in onboarding empty reader papers settings add plans systems maths dev}
 OUT=$(mktemp -d)
 FAILED=""
 xcrun simctl status_bar "$DEVICE" override --time 9:41 --dataNetwork wifi --wifiMode active \
