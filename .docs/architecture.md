@@ -2,19 +2,19 @@
 
 ## Folder map
 
-| Path               | What it holds                                                                                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/app`         | The Expo app: Expo SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.                                              |
-| `apps/app/src`     | Screens, the Journal kit, the local database, the HTTP client (`api.ts`) and `backend.ts`, which picks each service.                  |
-| `apps/app/modules` | Local native modules (Swift, iOS): `narrate`. See `.docs/plan-v1.md`.                                                                 |
-| `apps/api`         | The API: Hono on Node, Drizzle with Postgres, S3-compatible storage. `src/` holds the routes and the seed, `drizzle/` the migrations. |
-| `apps/site`        | The website: Astro 7, static, light only. Pages, the waitlist page, legal pages. See `.docs/site.md`.                                 |
-| `apps/api/papers`  | The test accounts' parsed arXiv papers, built by `apps/api/tools/` and stored by `pnpm seed`.                                         |
-| `packages/core`    | Plain TypeScript with tests: the document model, speech text, maths in words, skip rules, plan gating, contracts.                     |
-| `packages/arxiv`   | Plain TypeScript with tests: arXiv ids, and fetching and parsing arXiv's HTML into the core document model.                           |
-| `brand/`           | The icon and splash sources (SVG) and `render.sh`, which renders them into `apps/app/assets`.                                         |
-| `.docs/`           | Architecture, decisions, the design system, the Listening teardown, the v1 plan, the backend contracts and the test accounts guide.   |
-| `.scratchpad/`     | `index.html`, the clickable Journal design with all 23 screens. Earlier explorations are in `archive/`.                               |
+| Path               | What it holds                                                                                                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/app`         | The Expo app: Expo SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.                                                        |
+| `apps/app/src`     | Screens, the Journal kit, the local database, the HTTP client (`api.ts`) and `backend.ts`, which picks each service.                            |
+| `apps/app/modules` | Local native modules (Swift, iOS): `narrate`. See `.docs/plan-v1.md`.                                                                           |
+| `apps/api`         | The API: Hono on Node, Drizzle with Postgres, S3-compatible storage. `src/` holds the routes and the seed, `drizzle/` the migrations.           |
+| `apps/site`        | The website: Astro 7, static, light only. Pages, the waitlist page, legal pages. See `.docs/site.md`.                                           |
+| `apps/api/papers`  | The test accounts' parsed arXiv papers, built by `apps/api/tools/` and stored by `pnpm seed`.                                                   |
+| `packages/core`    | Plain TypeScript with tests: the document model, speech text, maths in words, skip rules, plan gating, contracts.                               |
+| `packages/arxiv`   | Plain TypeScript with tests: arXiv ids, and fetching and parsing arXiv's HTML into the core document model.                                     |
+| `brand/`           | The icon and splash sources (SVG) and `render.sh`, which renders them into `apps/app/assets`.                                                   |
+| `.docs/`           | Architecture, decisions, the design system, the Listening teardown, the v1 plan, the backend contracts, the test accounts guide and deployment. |
+| `.scratchpad/`     | `index.html`, the clickable Journal design with all 23 screens. Earlier explorations are in `archive/`.                                         |
 
 The API follows LingerCam's: Hono on Node 26 (TypeScript run directly), Drizzle migrations,
 postgres.js, zod, Vitest integration tests against the Docker services, and the same error JSON
