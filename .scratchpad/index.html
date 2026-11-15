@@ -357,18 +357,6 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 .j-it .fo { font: 500 13px var(--sans); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .j-it.on .no, .j-it.on .fo { color: var(--accent); }
 .j-it.on small { color: var(--accent); font: 500 12px var(--sans); }
-.j-hd .fold { display: inline-flex; align-items: center; gap: 5px; }
-.j-hd .fold .ico-s { width: 14px; height: 14px; color: var(--ink3); transition: transform .2s cubic-bezier(.2,.7,.2,1); }
-.j-hd .fold.shut .ico-s { transform: rotate(-90deg); }
-.j-sg { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); align-items: start; }
-.j-sg .no { font: 500 13px/21px var(--serif); color: var(--ink3); }
-.j-sg b { display: block; font: 500 17px/1.25 var(--serif); }
-.j-sg small { display: block; font: italic 13.5px var(--serif); color: var(--ink3); margin-top: 1px; }
-.j-sg .why { display: block; font: 12px var(--sans); color: var(--ink3); margin-top: 1px; }
-.j-sg .acts { display: flex; margin: -4px -10px 0 0; }
-.j-sg .acts .ibtn { color: var(--ink3); }
-.j-sg .acts .ibtn.add { color: var(--accent); }
-.j-empty { font: italic 15px var(--serif); color: var(--ink3); padding: 10px 0; }
 .j-mp { display: flex; align-items: center; gap: 12px; padding: 9px 14px 9px 22px; border-top: 1px solid var(--rule); }
 .j-mp .rt { flex: 1; min-width: 0; text-align: left; }
 .j-mp small { display: block; font: 500 12px var(--serif); color: var(--accent); font-variant-caps: all-small-caps; letter-spacing: .06em; }
@@ -499,7 +487,7 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
     </div>
     <div class="notes">
       <p>This is the chosen design, Journal: EB Garamond with small capitals, a masthead and fine rules, a justified reading page with a running head, and one deep ink blue.</p>
-      <p>Nothing here is a working product. The paper, its authors, results, citation and algorithm, the library titles, the suggestions, the voices and the discovery content are sample text written for this page. Playback is simulated at about 165 words a minute times the chosen speed, or read by your browser's own voice if you turn that on.</p>
+      <p>Nothing here is a working product. The paper, its authors, results, citation and algorithm, the library titles, the voices and the discovery content are sample text written for this page. Playback is simulated at about 165 words a minute times the chosen speed, or read by your browser's own voice if you turn that on.</p>
       <p>Prices on the paywall are placeholders.</p>
     </div>
   </section>
@@ -551,7 +539,7 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
     <div class="store" id="storeshots"></div>
   </section>
 </main>
-<footer class="foot"><div class="wrap">Sample text throughout: the paper "Routed sparse attention for long-document retrieval", its authors, figure, citations, algorithm and results are made up for this page, as are every library, suggestion and discovery title and every voice name. Fonts load from Google Fonts; without a connection the page falls back to system fonts. <a href="archive/styles.html">Earlier explorations</a></div></footer>
+<footer class="foot"><div class="wrap">Sample text throughout: the paper "Routed sparse attention for long-document retrieval", its authors, figure, citations, algorithm and results are made up for this page, as are every library and discovery title and every voice name. Fonts load from Google Fonts; without a connection the page falls back to system fonts. <a href="archive/styles.html">Earlier explorations</a></div></footer>
 
 <script>
 "use strict";
@@ -701,14 +689,6 @@ const DOCS = [
   { id: "p5", title: "A survey of retrieval-augmented generation", by: "Lindqvist et al.", folder: "group", src: "PDF", min: 62, prog: .6, tint: "t2" },
   { id: "p6", title: "Weekly systems newsletter, issue 112", by: "Newsletter", folder: "systems", src: "Email", min: 9, prog: 1, tint: "t3" }
 ];
-const SUGGESTIONS = [
-  { id: "s1", title: "Sparse routing in mixture-of-experts layers", by: "Okafor and Lindqvist", year: 2019, why: "cs.LG, like papers you've finished" },
-  { id: "s2", title: "Retrieval with learned sparse representations", by: "Moreau, Tan and Ibe", year: 2021, why: "cs.CL, like papers you're listening to" },
-  { id: "s3", title: "A short course in convex duality", by: "Haddad", year: 2017, why: "An overview of its field" },
-  { id: "s4", title: "Memory-efficient attention on a single GPU", by: "Brandt et al.", year: 2022, why: "cs.LG, like papers you've finished" },
-  { id: "s5", title: "Scaling laws for small speech models", by: "Sato and Mensah", year: 2023, why: "cs.CL, like papers in your library" },
-  { id: "s6", title: "Quantum search, explained slowly", by: "Grünwald", year: 2015, why: "A well-known paper in quant-ph" }
-];
 const FOLDERS = [
   { id: "thesis", name: "Thesis: related work", slug: "thesis-related-work", tint: "t1" },
   { id: "group", name: "Reading group, week 9", slug: "reading-group-week-9", tint: "t2" },
@@ -738,7 +718,7 @@ const BASE = () => ({
   skip: { cites: true, notes: true, refs: true, captions: true, headers: true },
   sec: { abstract: true, intro: true, method: true, exp: true, results: true, disc: true },
   onb: 0, topics: ["papers"], plan: "year", scan: 2, flash: false, proc: 100, procSrc: "scan",
-  made: null, open: ["thesis"], collapsed: [], dismissed: [], added: [], toast: null, follow: true, liked: ["p1"], url: "https://example.org/papers/routed-attention.pdf", mode: "link", saved: 0
+  made: null, open: ["thesis"], toast: null, follow: true, liked: ["p1"], url: "https://example.org/papers/routed-attention.pdf", mode: "link", saved: 0
 });
 let S = BASE();
 const theme = () => document.documentElement.getAttribute("data-theme");
@@ -874,15 +854,6 @@ const J = {
     const isP = d.id === "p1", { p, m, left } = docTime(d, st);
     return `<button class="j-it ${isP ? "on" : ""}" ${isP ? 'data-go="reader"' : ""}><span class="no">${i + 1}.</span><span style="min-width:0"><b>${esc(d.title)}</b><small>${isP ? (st.playing ? "Playing" : "Paused") + " · " + secTag(secOf(st)) : d.by}</small></span><span class="fo">${Math.max(1, Math.round(isP ? left : p > 0 && p < 1 ? left : m))} min</span></button>`;
   },
-  hd(st, key, title, link) {
-    const shut = st.collapsed.includes(key);
-    return `<div class="j-hd"><button class="fold ${shut ? "shut" : ""}" data-coll="${key}" aria-expanded="${!shut}"><b class="sc">${title}</b>${ic("chevD", "ico-s")}</button>${link}</div>`;
-  },
-  sugg(st, limit, why) {
-    const left = SUGGESTIONS.filter(x => !st.dismissed.includes(x.id) && !st.added.includes(x.id)).slice(0, limit);
-    if (!left.length) return `<div class="j-empty">That's every suggestion for now. Discover has new papers from arXiv.</div>`;
-    return left.map((x, i) => `<div class="j-sg"><span class="no">${i + 1}.</span><span style="min-width:0"><b>${esc(x.title)}</b><small>${x.by} · ${x.year}</small>${why ? `<span class="why">${x.why}</span>` : ""}</span><span class="acts"><button class="ibtn" data-dismiss="${x.id}" aria-label="Dismiss">${ic("x", "ico-s")}</button><button class="ibtn add" data-sadd="${x.id}" aria-label="Add">${ic("plus", "ico-s")}</button></span></div>`).join("");
-  },
   home(st) {
     return `<div class="body"><div class="j-mast"><b>readaloud</b><small><span class="sc">reading list</span><span class="sc">four in progress</span></small></div>
       <div class="j-hd"><b class="sc">Add a paper</b></div>
@@ -892,10 +863,8 @@ const J = {
         <button data-go="link" data-mode="link">${ic("link", "ico-s")}<span><b>Paste a link</b><small>arXiv, DOI or URL</small></span></button>
         <button data-sheet="email">${ic("mail", "ico-s")}<span><b>Forward email</b><small>newsletters</small></span></button></div>
       <div class="j-also"><button data-sheet="paste">Paste text</button><button data-go="link" data-mode="file">Zotero</button><button data-go="link" data-mode="file">Google Drive</button><button data-sheet="add">More</button></div>
-      ${this.hd(st, "continue", "Continue", `<a data-tab="library">All papers</a>`)}
-      ${st.collapsed.includes("continue") ? "" : `<div class="j-toc">${DOCS.slice(0, 4).map((d, i) => this.row(d, st, false, i)).join("")}</div>`}
-      ${this.hd(st, "suggestions", "Suggestions", `<a data-go="suggestions">All suggestions</a>`)}
-      ${st.collapsed.includes("suggestions") ? "" : `<div class="j-toc">${this.sugg(st, 3, false)}</div>`}<div style="height:16px"></div></div>`;
+      <div class="j-hd"><b class="sc">Continue</b><a data-tab="library">All papers</a></div>
+      <div class="j-toc">${DOCS.slice(0, 4).map((d, i) => this.row(d, st, false, i)).join("")}</div><div style="height:16px"></div></div>`;
   },
   library(st) {
     // st.made is a new account's own folders, from the starters; otherwise the sample folders.
@@ -980,12 +949,6 @@ SCREENS.discover = st => {
     ${[["Shorter prompts for long-context evaluation", 23], ["Tokenizer effects on multilingual retrieval", 31], ["A small benchmark for table question answering", 18]].map(([n, m]) => `<div class="drow"><div><b>${n}</b><span>${m} min · open access</span></div><button class="act" data-toast="Added to your library" aria-label="Add">${ic("plus", "ico-s")}</button></div>`).join("")}
     <div style="height:16px"></div></div>` + dock(st, "discover");
 };
-
-SCREENS.suggestions = st => `<div class="topbar"><button class="ibtn" data-back aria-label="Back">${ic("chevL")}</button><span class="tt"></span></div>
-  <div class="body"><div class="big-title">Suggestions</div>
-  <p style="font:italic 15px/1.4 var(--serif);color:var(--ink2);margin:6px 22px 0">Well-known papers picked from the fields in your library, what you've listened to and the kinds of reading you chose when you started. Dismiss any you don't want, and they won't come back.</p>
-  <div class="j-toc" style="margin-top:16px;border-top:1px solid var(--rule)">${J.sugg(st, 20, true)}</div>
-  <div style="margin:16px 22px 0"><a data-tab="discover" style="font:500 13.5px var(--sans);color:var(--accent)">New papers from arXiv are in Discover</a></div><div style="height:24px"></div></div>`;
 
 SCREENS.settings = st => `<div class="topbar"></div><div class="body"><div class="big-title">Settings</div>
   <div class="sect-h"><span class="label">Reading font</span></div>
@@ -1240,9 +1203,6 @@ live.addEventListener("click", e => {
   if (d.tab) { S.stack = []; S.screen = d.tab; S.sheet = null; draw(false); return; }
   if (d.go) { go(d.go, d.mode ? { mode: d.mode } : {}); if (d.go === "onboard") { S.onb = 0; draw(false); } return; }
   if (d.sheet) { S.sheet = d.sheet; draw(); return; }
-  if (d.coll) { S.collapsed = S.collapsed.includes(d.coll) ? S.collapsed.filter(x => x !== d.coll) : S.collapsed.concat(d.coll); draw(); return; }
-  if (d.dismiss) { S.dismissed = S.dismissed.concat(d.dismiss); draw(); toast("It won't be suggested again."); return; }
-  if (d.sadd) { S.added = S.added.concat(d.sadd); draw(); toast("Added to your library"); return; }
   if (d.starter || d.own) {
     if (!d.starter && !S.made) { toast("The New folder prompt opens here."); return; }
     const name = d.starter || (prompt("New folder") || "").trim();
@@ -1304,7 +1264,7 @@ document.querySelector(".pgbar").addEventListener("click", e => { const b = e.ta
 /* ---------- Jump list ---------- */
 const JUMPS = [
   ["First run"], ["onboard0", "Welcome", "What the app does"], ["onboard2", "Choose a voice", "Onboarding step 3"], ["paywall", "Paywall", "Trial and plans"],
-  ["Everyday"], ["home", "Home", "Add and continue"], ["suggestions", "Suggestions", "Why each was picked"], ["reader", "Reader", "The typeset page"], ["player", "Player", "Page overview"], ["speed", "Speed", "0.5× to 4×"], ["voice", "Voice", "Six sample voices"], ["sections", "Sections", "Jump or skip"],
+  ["Everyday"], ["home", "Home", "Add and continue"], ["reader", "Reader", "The typeset page"], ["player", "Player", "Page overview"], ["speed", "Speed", "0.5× to 4×"], ["voice", "Voice", "Six sample voices"], ["sections", "Sections", "Jump or skip"],
   ["Adding"], ["scan", "Scan pages", "Camera with edges"], ["link-link", "Paste a link", "Or pick a file"], ["proc", "Processing", "Named steps"], ["pick", "Choose sections", "And what to skip"],
   ["Elsewhere"], ["library", "Library", "Folder tree"], ["folders-empty", "Folders, empty", "Starter folders"], ["discover", "Discover", "Open-access reading"], ["settings", "Settings", "Fonts and skipping"]
 ];
@@ -1320,7 +1280,7 @@ function snapshot(k) {
 }
 function openJump(k) {
   clearInterval(procT); stopAll();
-  const keep = { collapsed: S.collapsed, dismissed: S.dismissed, added: S.added, speed: S.speed, voice: S.voice, font: S.font, sizeD: S.sizeD, lh: S.lh, hl: S.hl, skip: S.skip, sec: S.sec, si: S.si, wi: S.wi, liked: S.liked, topics: S.topics, plan: S.plan, open: S.open };
+  const keep = { speed: S.speed, voice: S.voice, font: S.font, sizeD: S.sizeD, lh: S.lh, hl: S.hl, skip: S.skip, sec: S.sec, si: S.si, wi: S.wi, liked: S.liked, topics: S.topics, plan: S.plan, open: S.open };
   S = Object.assign(BASE(), keep, snapshot(k), { playing: false, stack: ["home"] });
   draw(false);
   if (k === "reader") scrollToCur(false);
@@ -1336,8 +1296,7 @@ const GRID = [
   ["onboard2", "Choose a voice", "Initials and accent, no stock portraits."],
   ["onboard3", "What to skip", "Defaults for citations, notes, references."],
   ["paywall", "Paywall", "A dated trial timeline and a free path. Prices are placeholders."],
-  ["home", "Home", "Masthead, sources, the reading list and suggestions. Both sections collapse."],
-  ["suggestions", "Suggestions", "Every suggestion with the reason it was picked; dismiss or add each."],
+  ["home", "Home", "Masthead, sources, then the reading list."],
   ["add", "Add sheet", "The centre button lists every source."],
   ["email", "Forward an email", "A private address for newsletters."],
   ["scan", "Scan pages", "Detected page edges, page count and Done."],

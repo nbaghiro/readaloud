@@ -7,9 +7,6 @@ name: FlashAttention-2 on Daniel's account
       EMAIL: daniel.brandt@example.org
 - runFlow: _auto.yaml
 - runFlow: _speed.yaml
-- extendedWaitUntil:
-    notVisible: "Loading suggestions"
-    timeout: 15000
 - runFlow:
     file: _shot.yaml
     env:

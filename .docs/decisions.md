@@ -2,6 +2,25 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 15 November 2026: suggestions removed
+
+**Decision.** Naib removed the library suggestions, because the Discover tab already covers
+finding papers to add. Home is back to Continue on its own, as it was before the 15 November
+suggestions entry below.
+
+**What changed.**
+
+- Home has no Suggestions section, and the Suggestions screen is gone. The empty Continue line
+  reads "Papers you add will appear here." again.
+- Sections on Home no longer collapse; that came with suggestions and went with them.
+- The `SuggestionService` and its ranking left core, and the API's routes and curated list went
+  too. A new migration, `0002_drop_suggestion_signals`, drops the `suggestion_signals` table;
+  `0001` stays as it was, since databases have already applied it. The seed no longer writes
+  suggestion signals, and sync no longer asks for suggestions again after settings reach the
+  server.
+- Discover keeps the in-place arXiv add in `arxiv-add.ts`. It was moved out of Discover so
+  suggestions could share it, and Discover still uses it.
+
 ## 15 November 2026: starter folders, and a drawer for an empty folder
 
 **Decision.** Naib chose two of the four directions in `.scratchpad/folders-empty.html`: C,

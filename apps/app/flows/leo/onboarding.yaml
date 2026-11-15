@@ -29,7 +29,7 @@ name: A new reader goes through onboarding and the free path to an empty Home
 - takeScreenshot: new-paywall-free
 - tapOn: "Continue with 3 free documents"
 - extendedWaitUntil:
-    visible: "Papers you add will appear here.*"
+    visible: "Papers you add will appear here."
     timeout: 10000
 - assertVisible: "readaloud"
 - takeScreenshot: new-home-empty

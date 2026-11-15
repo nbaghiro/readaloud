@@ -57,7 +57,6 @@ function Screens({ signedIn, onboarded }: { signedIn: boolean; onboarded: boolea
                         options={{ presentation: "fullScreenModal", statusBarStyle: "light" }}
                     />
                     <Stack.Screen name="link" />
-                    <Stack.Screen name="suggestions" />
                     <Stack.Screen name="job/[id]" options={{ presentation: "fullScreenModal" }} />
                     <Stack.Screen name="sheet/add" options={sheet} />
                     <Stack.Screen name="sheet/email" options={sheet} />

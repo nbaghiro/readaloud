@@ -10,7 +10,6 @@ import { entitlementRoutes } from "./entitlement.ts";
 import { ApiError, errorDetail, isProduction, log, productionProblems } from "./http.ts";
 import { libraryRoutes } from "./library.ts";
 import { healthy as storageHealthy } from "./storage.ts";
-import { suggestionRoutes } from "./suggestions.ts";
 
 function reachable(): Promise<boolean> {
     return sql`select 1`.then(
@@ -58,7 +57,6 @@ export function createApp(): Hono {
     app.route("/", documentRoutes);
     app.route("/", entitlementRoutes);
     app.route("/", emailInRoutes);
-    app.route("/", suggestionRoutes);
 
     app.notFound((c) => c.json({ code: "not_found", message: "Not found." }, 404));
 

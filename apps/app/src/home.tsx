@@ -6,7 +6,6 @@ import { useMemo } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BRAND } from "./brand.ts";
-import { useCollapsedSections } from "./collapsed-sections.ts";
 import { ContentsRow } from "./contents-row.tsx";
 import { FONT, SERIF_ITALIC } from "./fonts.ts";
 import { Icon, ICON_SIZE, type IconName } from "./icons.tsx";
@@ -15,17 +14,11 @@ import { StatusBackdrop } from "./status-backdrop.tsx";
 import { useNowReading, type NowReading } from "./now-reading.ts";
 import { SectionHead } from "./section-head.tsx";
 import { wordsPerMinute } from "./playback.ts";
-import { useSession } from "./session.ts";
 import { useSettings } from "./settings.ts";
-import { SuggestionList } from "./suggestion-list.tsx";
-import { Toast, useToast } from "./toast.tsx";
 import { Masthead } from "./type.tsx";
 import { usePalette } from "./use-palette.ts";
 
 const CONTINUE_ROWS = 4;
-/** More suggestions while the library is empty, so a new reader has a few to choose from. */
-const SUGGESTION_ROWS = 3;
-const SUGGESTION_ROWS_EMPTY = 5;
 
 const SOURCES: { icon: IconName; title: string; note: string; href: Href }[] = [
     {
@@ -86,9 +79,6 @@ export function Home() {
     const all = useAllProgress();
     const { speed, voiceId } = useSettings();
     const now = useNowReading();
-    const session = useSession();
-    const sections = useCollapsedSections(session.status === "signedIn" ? session.accountId : null);
-    const toast = useToast();
     const progress = useMemo(() => new Map(all.map((entry) => [entry.id, entry])), [all]);
     const rows = useMemo(() => continueList(items, all, now), [items, all, now]);
     const reading = items.filter((item) => inProgress(progress.get(item.id))).length;
@@ -171,63 +161,40 @@ export function Home() {
 
                 <SectionHead
                     title="Continue"
-                    collapsed={sections.collapsed("continue")}
-                    onToggle={() => sections.toggle("continue")}
                     {...(items.length > 0
                         ? { link: "All papers", onLink: () => router.navigate("/library") }
                         : {})}
                 />
-                {sections.collapsed("continue") ? null : (
-                    <View style={styles.toc}>
-                        {rows.map((item, i) => {
-                            const current = item.id === now?.item.id;
-                            return (
-                                <ContentsRow
-                                    key={item.id}
-                                    number={i + 1}
-                                    title={item.title}
-                                    byline={
-                                        current
-                                            ? [
-                                                  now?.playing ? "Playing" : "Paused",
-                                                  ...(now?.section ? [now.section] : []),
-                                              ].join(" · ")
-                                            : item.byline
-                                    }
-                                    folio={folio(item)}
-                                    current={current}
-                                    onPress={() => open(item.id)}
-                                />
-                            );
-                        })}
-                        {rows.length === 0 ? (
-                            <Text style={[styles.empty, { color: palette.ink3 }]}>
-                                {items.length === 0
-                                    ? "Papers you add will appear here. You could start with one of the suggestions below."
-                                    : "You've finished everything in your library."}
-                            </Text>
-                        ) : null}
-                    </View>
-                )}
-
-                <SectionHead
-                    title="Suggestions"
-                    collapsed={sections.collapsed("suggestions")}
-                    onToggle={() => sections.toggle("suggestions")}
-                    link="All suggestions"
-                    onLink={() => router.push("/suggestions")}
-                />
-                {sections.collapsed("suggestions") ? null : (
-                    <View style={styles.toc}>
-                        <SuggestionList
-                            limit={items.length === 0 ? SUGGESTION_ROWS_EMPTY : SUGGESTION_ROWS}
-                            toast={toast}
-                        />
-                    </View>
-                )}
+                <View style={styles.toc}>
+                    {rows.map((item, i) => {
+                        const current = item.id === now?.item.id;
+                        return (
+                            <ContentsRow
+                                key={item.id}
+                                number={i + 1}
+                                title={item.title}
+                                byline={
+                                    current
+                                        ? [
+                                              now?.playing ? "Playing" : "Paused",
+                                              ...(now?.section ? [now.section] : []),
+                                          ].join(" · ")
+                                        : item.byline
+                                }
+                                folio={folio(item)}
+                                current={current}
+                                onPress={() => open(item.id)}
+                            />
+                        );
+                    })}
+                    {rows.length === 0 ? (
+                        <Text style={[styles.empty, { color: palette.ink3 }]}>
+                            Papers you add will appear here.
+                        </Text>
+                    ) : null}
+                </View>
             </ScrollView>
             <StatusBackdrop />
-            <Toast state={toast} bottom={24} />
         </View>
     );
 }

@@ -38,8 +38,6 @@
         "./page-estimate": "./src/page-estimate.ts",
         "./job-progress": "./src/job-progress.ts",
         "./library-item": "./src/library-item.ts",
-        "./suggestions": "./src/suggestions.ts",
-        "./suggestion-ranking": "./src/suggestion-ranking.ts",
         "./starter-folders": "./src/starter-folders.ts"
     },
     "scripts": {

@@ -9,7 +9,7 @@ name: Add two arXiv papers by link and by id, through processing and choosing se
 - tapOn: "Skip"
 - tapOn: "Continue with 3 free documents"
 - extendedWaitUntil:
-    visible: "Papers you add will appear here.*"
+    visible: "Papers you add will appear here."
     timeout: 10000
 # Fetched from arXiv and parsed on the phone, then stored by the API.
 - tapOn: "Paste a link, arXiv link or ID"

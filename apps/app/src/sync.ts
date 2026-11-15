@@ -25,15 +25,9 @@ import {
 const PULL_EVERY_MS = 5 * 60_000;
 const PUSH_AFTER_MS = 2000;
 
-export type SyncStatus = {
-    busy: boolean;
-    error: ServiceError | null;
-    lastPullAt: number | null;
-    /** When settings last reached the server, so suggestions can follow new onboarding topics. */
-    settingsPushedAt: number | null;
-};
+export type SyncStatus = { busy: boolean; error: ServiceError | null; lastPullAt: number | null };
 
-let status: SyncStatus = { busy: false, error: null, lastPullAt: null, settingsPushedAt: null };
+let status: SyncStatus = { busy: false, error: null, lastPullAt: null };
 const listeners = new Set<() => void>();
 
 function setStatus(patch: Partial<SyncStatus>): void {
@@ -97,9 +91,6 @@ export async function pushNow(accountId: string): Promise<void> {
         records.filter((record) => !kept.has(recordKey(record))),
     );
     saveSyncState(accountId, { pushedAt: Date.now() });
-    if (records.some((record) => record.kind === "settings" && !kept.has(recordKey(record)))) {
-        setStatus({ settingsPushedAt: Date.now() });
-    }
     if (rejected.length > 0) await pullAll(accountId);
 }
 

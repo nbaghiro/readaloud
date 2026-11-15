@@ -111,35 +111,7 @@ export const entitlements = pgTable("entitlements", {
     updatedAt: now("updated_at"),
 });
 
-/**
- * What the account did with each suggested paper, kept so a recommendation engine has history to
- * learn from: how often it was served, and when it was dismissed or added from a suggestion.
- */
-export const suggestionSignals = pgTable(
-    "suggestion_signals",
-    {
-        accountId: uuid("account_id")
-            .notNull()
-            .references(() => accounts.id, { onDelete: "cascade" }),
-        arxivId: text("arxiv_id").notNull(),
-        shownCount: integer("shown_count").notNull().default(0),
-        firstShownAt: ms("first_shown_at"),
-        lastShownAt: ms("last_shown_at"),
-        dismissedAt: ms("dismissed_at"),
-        addedAt: ms("added_at"),
-    },
-    (t) => [primaryKey({ columns: [t.accountId, t.arxivId] })],
-);
-
-const schema = {
-    accounts,
-    emailCodes,
-    sessions,
-    records,
-    documents,
-    entitlements,
-    suggestionSignals,
-};
+const schema = { accounts, emailCodes, sessions, records, documents, entitlements };
 
 export const databaseUrl =
     process.env.DATABASE_URL ?? "postgres://readaloud:readaloud@localhost:8151/readaloud";

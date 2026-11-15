@@ -39,13 +39,10 @@ name: Onboarding for a new reader, the first paywall and the empty library
       NAME: paywall-onboarding
 - tapOn: "Continue with 3 free documents"
 - extendedWaitUntil:
-    visible: "Papers you add will appear here.*"
+    visible: "Papers you add will appear here."
     timeout: 10000
 - runFlow:
     file: _allow.yaml
-- extendedWaitUntil:
-    visible: "Dismiss .*"
-    timeout: 15000
 - runFlow:
     file: _shot.yaml
     env:

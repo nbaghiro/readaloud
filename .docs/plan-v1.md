@@ -315,11 +315,6 @@ the same `NarrationService` and `VoicesService`, and the slots would map to them
 - Errors: `cancelled` is never thrown for a cancelled purchase (it resolves unchanged); `network`,
   and `unknown` with the store's message.
 
-### Suggestions (`suggestions.ts`, over HTTP in `src/http-suggestions.ts`)
-
-`list(limit)`, `dismiss(id)` and `added(id)`. The API ranks a curated arXiv list with core's
-`rankSuggestions`; see `.docs/backend-contracts.md`, section 8.
-
 ### Email-in (`email-in.ts`, over HTTP in `src/http-email-in.ts`)
 
 `getAddress()` returns the account's forwarding address, `<local part>@<EMAIL_IN_DOMAIN>` (the
@@ -577,8 +572,7 @@ corners, fit to contents), set up in `src/root.tsx`.
 | Choose a voice (`onboard2`)             | `/onboarding`     | same                           | Five voices with samples.                                                                  |
 | What to skip (`onboard3`)               | `/onboarding`     | same                           |                                                                                            |
 | Paywall (`paywall`)                     | `/paywall`        | `paywall.tsx` `Paywall`        | Modal once onboarded.                                                                      |
-| Home (`home`)                           | `/` (tab)         | `home.tsx` `Home`              | Masthead, sources, Continue, Suggestions. Both collapse. Tab label "Library".              |
-| Suggestions (`suggestions`)             | `/suggestions`    | `suggestions.tsx`              | From Home's "All suggestions": up to 20, each with its reason.                             |
+| Home (`home`)                           | `/` (tab)         | `home.tsx` `Home`              | Masthead, sources, Continue. Tab label "Library".                                          |
 | Add sheet (`add`)                       | `/sheet/add`      | `add-sheet.tsx` `AddSheet`     | Opened by the centre tab button.                                                           |
 | Forward an email (`email`)              | `/sheet/email`    | `email-sheet.tsx` `EmailSheet` |                                                                                            |
 | Paste text (not in GRID)                | `/sheet/paste`    | `paste-sheet.tsx` `PasteSheet` | From Home's "Paste text" and the add sheet.                                                |

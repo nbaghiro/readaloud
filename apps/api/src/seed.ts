@@ -21,16 +21,7 @@ import { selectionWithout } from "@readaloud/core/sections";
 import { recordKey } from "@readaloud/core/sync-merge";
 import { durationMs } from "@readaloud/core/timing";
 import { and, eq, isNull } from "drizzle-orm";
-import {
-    accounts,
-    db,
-    documents,
-    migrate,
-    records,
-    sql,
-    suggestionSignals,
-    type Tx,
-} from "./db.ts";
+import { accounts, db, documents, migrate, records, sql, type Tx } from "./db.ts";
 import { storeDocument } from "./documents.ts";
 import { writeEntitlement } from "./entitlement.ts";
 import { log } from "./http.ts";
@@ -43,7 +34,7 @@ import { TEST_ACCOUNTS, type TestAccount } from "./test-accounts.ts";
  * folders, progress, notes, settings and plan. Times are set relative to now, so libraries look
  * recent. Running it again puts each account back as it's defined: what the seed defines is
  * written again, anything else in the account is deleted with a tombstone so a signed-in phone
- * sees it go, suggestion history is cleared, and stored files are uploaded only when they changed.
+ * sees it go, and stored files are uploaded only when they changed.
  */
 
 const DAY = 86_400_000;
@@ -227,8 +218,6 @@ async function seedAccount(
         const accountId = row.id;
 
         await writeEntitlement(tx, accountId, entitlementFor(account, now));
-        // Suggestions start fresh: nothing shown, dismissed or added yet.
-        await tx.delete(suggestionSignals).where(eq(suggestionSignals.accountId, accountId));
         for (const document of planned.documents) {
             const files = papers.get(document.arxivId);
             if (files === undefined) continue;

@@ -74,42 +74,10 @@ name: More reader states, notes, Discover and search with the mini player
 - tapOn: "Back"
 - tapOn: "Close"
 - tapOn: "Back"
-- extendedWaitUntil:
-    notVisible: "Loading suggestions"
-    timeout: 15000
 - runFlow:
     file: _shot.yaml
     env:
       NAME: home
-- scrollUntilVisible:
-    element: "All suggestions"
-    centerElement: true
-- tapOn: "All suggestions"
-- extendedWaitUntil:
-    visible: "Well-known papers picked.*"
-    timeout: 10000
-- extendedWaitUntil:
-    visible: "Dismiss .*"
-    timeout: 15000
-- runFlow:
-    file: _shot.yaml
-    env:
-      NAME: suggestions
-- tapOn: "Back"
-- scrollUntilVisible:
-    element: "Add a paper"
-    direction: UP
-- tapOn: "Continue"
-- tapOn: "Suggestions"
-- runFlow:
-    file: _shot.yaml
-    env:
-      NAME: home-collapsed
-- tapOn: "Continue"
-- tapOn: "Suggestions"
-- scrollUntilVisible:
-    element: "Add a paper"
-    direction: UP
 - tapOn: "Discover"
 - extendedWaitUntil:
     visible: "Under 15 minutes"

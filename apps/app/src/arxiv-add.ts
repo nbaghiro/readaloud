@@ -14,13 +14,9 @@ const FAILED = "arXiv didn't answer. Try again in a minute.";
 /**
  * Adding an arXiv paper in place, from a row's add button, without opening Processing: the button
  * turns into a spinner while the paper is fetched and parsed, and the toast says when it's in the
- * library or why it couldn't be added. A paper already in the library opens instead. `onAdded`
- * runs once a paper is in the library.
+ * library or why it couldn't be added. A paper already in the library opens instead.
  */
-export function useArxivAdd(
-    toast: ToastState,
-    onAdded?: (arxivId: string) => void,
-): {
+export function useArxivAdd(toast: ToastState): {
     state: (arxivId: string) => AddState;
     add: (arxivId: string) => Promise<void>;
 } {
@@ -48,11 +44,10 @@ export function useArxivAdd(
             watched.current.delete(jobId);
             if (job.state === "done") {
                 toast.show("Added to your library", "check");
-                onAdded?.(ref);
             } else if (job.error !== null) toast.show(job.error.message);
             else if (job.state === "cancelled") toast.show(`${ref} wasn't added.`);
         }
-    }, [jobs, toast, onAdded]);
+    }, [jobs, toast]);
 
     const state = (arxivId: string): AddState => {
         if (inLibrary.has(arxivId)) return "added";
