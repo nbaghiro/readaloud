@@ -119,6 +119,12 @@ over 2x ask for a plan:
 **Leo** has nothing. He starts with onboarding (what you'll listen to, a voice, what to skip, then
 the paywall), and shows the empty states.
 
+Each account gets suggestions from the API, ranked from its own library: Amara's lean to language
+models in cs.CL and cs.LG, Daniel's to cs.LG (categories can't tell systems papers apart yet), and
+Mei's mix cs.LG with Perelman's other Ricci flow papers. Leo's empty library gets one well-known paper per
+field, or overviews first if he picks textbooks or technical articles in onboarding. The seed
+clears every account's suggestion history, so dismissed and added suggestions come back.
+
 Every paper is the real arXiv paper: title, authors, abstract and the full text parsed into
 sections, sentences, maths, figures, tables, algorithms, citations, footnotes and references, with
 a cover rendered from page 1 of the PDF. The parsed papers are in `apps/api/papers/` (about 11 MB).
@@ -200,6 +206,9 @@ Content, Voices, then reopen the voice sheet.
 - **Notes.** Hold a sentence in the reader to save a note, then open the notes from the player.
 - **Mini player.** Start a paper, go to Home, Discover, Folders and Settings, and pause and resume
   from the mini player.
+- **Suggestions.** As Leo, finish onboarding and add a suggestion with its plus, dismiss another,
+  and open "All suggestions" to see why each was picked. Collapse Continue and Suggestions from
+  their heads; they stay collapsed for that account on this phone.
 - **Adding.** Add a paper by arXiv link (for example `https://arxiv.org/abs/2401.04088`), which is
   fetched and parsed on the phone and then stored by the API; turn on "Slow network" to watch the
   steps. Paste some text. Try a DOI, a web link, a PDF and a scan to see the honest "not in this

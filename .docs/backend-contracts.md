@@ -2,8 +2,8 @@
 
 Every server concern is a TypeScript interface in `packages/core/src/`, implemented in the app and
 chosen in `apps/app/src/backend.ts`. The API in `apps/api` now serves account, library sync,
-document bodies, the entitlement mirror and email-in; ingest, narration and voices still run on the
-phone.
+document bodies, the entitlement mirror, email-in and suggestions; ingest, narration and voices
+still run on the phone.
 
 This document lists each interface, what stands behind it today, and what's left before it's done,
 in the order the work should happen. The interface files are the contract; read them for the full
@@ -53,6 +53,9 @@ queue are still open; locally the API runs as `.docs/test-accounts.md` describes
 6. Email-in: the address exists; receiving needs the web page and PDF paths from step 5.
 7. Narration and voices in the cloud: only if the voices decision chooses cloud voices. The phone
    already narrates on its own, so this can wait longest.
+8. Suggestions. A first version is done: a curated list ranked by a scoring function. A
+   recommendation engine replaces the ranking behind the same interface when there's enough
+   history and catalogue to justify one.
 
 ## 1. Account
 
@@ -274,3 +277,74 @@ the server must:
   voice.
 - Consider the plan rules (`canUseVoice`) and cost per character when deciding what is rendered
   ahead of the listener.
+
+## 8. Suggestions
+
+**Interface:** `packages/core/src/suggestions.ts` (`SuggestionService`: `list(limit)`,
+`dismiss(id)`, `added(id)`). The ranking is `rankSuggestions` in `suggestion-ranking.ts`, with
+tests beside it.
+
+**App:** `apps/app/src/http-suggestions.ts`. `src/suggestions-feed.ts` keeps the last list in
+memory and asks again when Home or the Suggestions screen comes into view, when the library changes
+and after a pull. Adding runs the same arXiv ingest as Discover (`src/arxiv-add.ts`), and calls
+`added` once the paper is in the library, so a failed fetch doesn't hide the suggestion.
+
+**API:** `apps/api/src/suggestions.ts`, with the candidates in `suggestion-catalogue.ts`.
+
+| Endpoint                           | Does                                                                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/suggestions?limit=`       | `{ suggestions }`, best first, 5 by default and at most 100. Counts an impression for each paper returned.                  |
+| `POST /v1/suggestions/:id/dismiss` | Stops suggesting the paper. 204; 404 for an id that isn't in the catalogue. Old-style ids (`math/0303109`) are URL-encoded. |
+| `POST /v1/suggestions/:id/add`     | Records that the person added it from a suggestion. 204.                                                                    |
+
+**What v1 does.** The candidates are 71 well-known arXiv papers across machine learning, language,
+vision, systems, optimisation, geometry and quantum computing. Each id, title, author list, year
+and category was taken from arXiv's API on 15 November 2026, and each is marked as a paper, an
+overview (surveys, tutorials, lecture notes) or a technical report. `rankSuggestions` scores each
+one in two parts:
+
+- **Category, 0 to 3.** Each library paper counts 1 towards its primary arXiv category, 2 once
+  listened to and 3 once finished, and half that towards its other categories. A candidate's match
+  is its best category by those counts (its own secondary categories at half), plus a quarter of
+  what its other categories add. The best match is scaled to 3.
+- **Onboarding topics, 0 to 1.** "Textbooks and lecture notes" adds 1 to overviews, "Technical
+  articles" adds 0.5 to overviews and "Specs and reports" adds 1 to technical reports. "Research
+  papers", "Email newsletters" and "Books" say nothing about which paper to pick, so they add
+  nothing.
+
+Papers are picked best first; each pick lowers the others matched through the same category by 1,
+so one field doesn't fill the list. Ties keep the catalogue's editorial order, which is also the
+whole ranking for an empty library with no telling topics: a spread of one well-known paper per
+field. Papers in the library (by arXiv id, any version), dismissed or added from a suggestion are
+never returned. Each suggestion carries a plain reason ("cs.LG, like papers you've finished", "An
+overview of its field", "A well-known paper in quant-ph"), which the Suggestions screen shows.
+
+**Signals stored.**
+
+- The onboarding topics, the library and listening progress are already on the server as synced
+  records (the `settings`, `item` and `progress` kinds), so nothing new is stored for them.
+- `suggestion_signals`, one row per account and arXiv id: `shown_count`, `first_shown_at` and
+  `last_shown_at` (each list served counts once, whether or not every row was on screen),
+  `dismissed_at` and `added_at`. Deleting the account deletes them; `pnpm seed` clears them for the
+  test accounts.
+
+**Limits of v1.** arXiv categories are coarse: cs.LG covers most of machine learning, so a systems
+reader and a diffusion reader with cs.LG libraries get similar lists. The onboarding question asks
+what kind of material someone reads, not which fields, so an empty library gets the editorial
+spread. The catalogue is small and fixed, nothing recent is suggested (Discover covers new
+papers), and impressions are counted per list served rather than per row seen.
+
+**What a recommendation engine would add.**
+
+- **Paper text.** Embeddings of each paper's title, abstract and parsed sections, so similarity
+  comes from content rather than categories. The server already stores parsed bodies.
+- **Co-listening.** Papers that people who finished one paper also finished, from progress records
+  across accounts, once there are enough accounts for it to mean something and with care for what
+  that reveals.
+- **Recency and popularity.** New arXiv papers in the reader's fields, weighted by citations or by
+  how many people add them, fetched and parsed on the server with the ingest work in step 4.
+- **Cold start.** Asking for fields during onboarding, or using the first added paper, and
+  exploring a little across fields until the library says more.
+- **Learning from feedback.** `suggestion_signals` already records served, dismissed and added per
+  paper; per-row impressions from the app, and listening after an add, would show which
+  suggestions were useful rather than only accepted.

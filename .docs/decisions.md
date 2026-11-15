@@ -2,6 +2,49 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 15 November 2026: suggestions on Home, and collapsible sections
+
+**Decision.** Home has a Suggestions section under Continue that always shows, including on an
+empty library, and both sections collapse from their heads. Suggestions come from a
+`SuggestionService` in core, served by the API, so a recommendation engine can replace the first
+version without touching the app.
+
+**What changed.**
+
+- Continue still lists four papers: the one playing, then others part-way through by when they
+  were last opened, then papers not started, newest first. "All papers" opens Folders.
+- Suggestions shows three papers, or five while the library is empty, each with its title, its
+  authors and year, a cross to dismiss it and a plus to add it. "All suggestions" opens a new
+  Suggestions screen with up to 20, each with the reason it was picked, and a link to Discover.
+- The empty Continue line now reads "Papers you add will appear here. You could start with one of
+  the suggestions below."
+- The API ranks 71 well-known arXiv papers, checked against arXiv's API, with `rankSuggestions` in
+  core. How it scores, which signals it uses and stores, and what a real engine would add are in
+  `backend-contracts.md`, section 8.
+
+**Choices made without a product decision, the plainest honest one each time.**
+
+- **Onboarding topics are weak signals.** "What will you listen to?" asks for kinds of material
+  (research papers, textbooks, articles, newsletters, specs, books), not fields. They're used only
+  to lift overviews and technical reports, and an empty library gets a spread of one well-known
+  paper per field. Asking for fields in onboarding would help more, but the design is final, so it's
+  listed as a next step rather than added.
+- **Collapsed sections stay on the phone**, per account, like the open folders: they're a view
+  preference, and syncing them would mean changing the settings record for little gain.
+- **Dismissing has no undo.** The toast says "It won't be suggested again." The server keeps the
+  dismissal, so a future screen can bring dismissed papers back if people ask for it.
+- **The link is "All suggestions"**, not the design's usual "More", because "More" already sits in
+  the line under Add a paper.
+- **"Added" is recorded once the paper is in the library**, not on the tap, so a fetch that fails
+  doesn't hide the suggestion.
+- **No recent papers yet.** Discover reads new arXiv papers on the phone; suggesting them from the
+  server needs server-side fetching, which comes with server-side ingest.
+- **Impressions are counted per list served**, which is cheap but overcounts rows that weren't on
+  screen. Per-row impressions from the app are a next step.
+
+**Why.** New readers landed on an empty Home with one line of text. Suggestions give them something
+to add straight away, and the stored history gives a later engine something to learn from.
+
 ## 15 November 2026: test accounts are regular accounts on a real API
 
 **Decision.** The fakes in the app are replaced by an API, and the demo accounts become test
