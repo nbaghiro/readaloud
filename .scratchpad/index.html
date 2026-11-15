@@ -385,6 +385,33 @@ h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 6px; }
 .j-sub b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .j-sub.on b { color: var(--accent); }
 .j-sub span { font: normal 500 12.5px var(--sans); color: var(--ink3); }
+.newf { display: flex; align-items: center; gap: 6px; padding: 10px 0; font: 500 13.5px var(--sans); color: var(--accent); }
+/* Starter folders, while there are fewer than three folders */
+.c-note { margin: 14px 22px 0; font: italic 15.5px/1.45 var(--serif); color: var(--ink2); }
+.c-start { margin: 6px 22px 0; }
+.c-row { display: grid; grid-template-columns: 22px auto minmax(12px, 1fr) auto; gap: 6px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
+.c-row .pl { color: var(--accent); align-self: center; }
+.c-row b { font: 500 17px var(--serif); white-space: nowrap; }
+.c-row i { border-bottom: 1.5px dotted var(--ink3); height: 1px; align-self: end; margin-bottom: 6px; opacity: .45; }
+.c-row span.n { font: 500 12.5px var(--sans); color: var(--ink3); }
+.c-row.own b { font-style: italic; font-weight: 400; color: var(--ink2); }
+.c-also { font: 13.5px/1.6 var(--serif); color: var(--ink2); margin: 0 0 4px; }
+.c-also .sc { color: var(--ink3); margin-right: 4px; }
+.c-also button { font: inherit; color: var(--accent); }
+.c-also button + button::before { content: "\00a0·\00a0"; color: var(--ink3); }
+/* An open folder with no papers: the card catalogue drawer */
+.drawer { display: block; margin: 16px auto 0; overflow: visible; max-width: 100%; height: auto; }
+.drawer .frame { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.drawer .back { fill: var(--bg); stroke: var(--line2); stroke-width: 1.2; }
+.drawer .card { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.drawer .ruled { stroke: var(--line); stroke-width: 1; }
+.drawer .head { stroke: var(--ink2); stroke-width: 1; }
+.drawer .hole { fill: var(--bg); stroke: var(--ink2); stroke-width: 1.2; }
+.drawer .pull { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
+.drawer .holder { fill: var(--bg); stroke: var(--ink2); stroke-width: 1.2; }
+.drawer .nm { font: italic 18px var(--serif); fill: var(--ink); }
+.drawer .lbl { font: 500 12px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .08em; fill: var(--ink2); }
+.b-say { text-align: center; font: italic 16px/1.45 var(--serif); color: var(--ink2); margin: 12px 18px 12px; }
 .j-runh { margin: 0 22px; display: flex; justify-content: space-between; font: 12px var(--serif); color: var(--ink3); border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
 .j-reader { padding: 10px 22px 48px; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 .j-reader .head { text-align: center; border-bottom: 1px solid var(--rule); padding-bottom: 12px; margin-bottom: 12px; }
@@ -711,7 +738,7 @@ const BASE = () => ({
   skip: { cites: true, notes: true, refs: true, captions: true, headers: true },
   sec: { abstract: true, intro: true, method: true, exp: true, results: true, disc: true },
   onb: 0, topics: ["papers"], plan: "year", scan: 2, flash: false, proc: 100, procSrc: "scan",
-  open: ["thesis"], collapsed: [], dismissed: [], added: [], toast: null, follow: true, liked: ["p1"], url: "https://example.org/papers/routed-attention.pdf", mode: "link", saved: 0
+  made: null, open: ["thesis"], collapsed: [], dismissed: [], added: [], toast: null, follow: true, liked: ["p1"], url: "https://example.org/papers/routed-attention.pdf", mode: "link", saved: 0
 });
 let S = BASE();
 const theme = () => document.documentElement.getAttribute("data-theme");
@@ -811,6 +838,27 @@ const docTime = (d, st) => { const p = docProg(d, st), m = docMin(d, st); return
 
 /* ===== Journal ===== */
 const roman = ["I", "II", "III", "IV", "V"];
+/* Starter folders: rows with no folders, one "also" line at one or two, none from three. */
+const STARTERS = ["Reading group", "Thesis", "To read on the train", "Work"];
+function starterOffer(names) {
+  if (names.length >= 3) return { kind: "none" };
+  const taken = names.map(n => n.trim().toLowerCase());
+  const left = STARTERS.filter(n => !taken.includes(n.toLowerCase()));
+  if (!names.length) return { kind: "rows", names: left };
+  return left.length ? { kind: "also", names: left } : { kind: "none" };
+}
+const countWord = (n, w) => `${n === 0 ? "no" : ["", "one", "two", "three", "four", "five"][n] || n} ${w}${n === 1 ? "" : "s"}`;
+function drawer(name) {
+  const backs = [[56, 70], [96, 150], [136, 230]].map(([y, tx], i) => `<path class="back" d="M${44 + i * 4} 196V${y + 18}h${tx - 44 - i * 4}v-12h44v12H${314 - i * 4}V196"/>`).join("");
+  const lines = [86, 104, 122, 140].map(y => `<path class="ruled" d="M78 ${y}H280"/>`).join("");
+  return `<svg class="drawer" width="358" height="290" viewBox="0 0 358 290" role="img" aria-label="An empty drawer with ${esc(name)} on the card">
+    <path class="frame" d="M30 196 46 150H312L328 196"/>${backs}
+    <rect class="card" x="64" y="20" width="230" height="150" rx="2"/><path class="head" d="M78 64H280"/>${lines}<circle class="hole" cx="179" cy="156" r="5"/>
+    <text class="nm" x="78" y="46">${esc(name)}</text>
+    <rect class="frame" x="22" y="196" width="314" height="84" rx="3"/><rect class="holder" x="144" y="214" width="70" height="26" rx="2"/>
+    <text class="lbl" x="179" y="231" text-anchor="middle">folders</text><path class="pull" d="M157 252c0 10 44 10 44 0"/></svg>
+    <div class="b-say">Long-press a paper on this tab to move it here.</div>`;
+}
 const J = {
   type: "EB Garamond for headings and reading, with small capitals; Public Sans for controls and metadata.",
   light: [["bg", "#ffffff", ""], ["ink", "#16181d", "17.8"], ["ink2", "#474b55", "8.7"], ["ink3", "#6a6e78", "5.1"], ["accent", "#1f3d6b", "10.8"], ["wash", "#e6ecf5", "ink 15.0 · acc 9.1"], ["skip", "#7d818a", "3.9"]],
@@ -850,14 +898,23 @@ const J = {
       ${st.collapsed.includes("suggestions") ? "" : `<div class="j-toc">${this.sugg(st, 3, false)}</div>`}<div style="height:16px"></div></div>`;
   },
   library(st) {
-    return `<div class="body"><div class="j-mast" style="margin-top:10px"><b>Folders</b><small><span class="sc">four collections</span><span class="sc">31 papers</span></small></div>
-      <div style="margin:10px 22px 0">${FOLDERS.map((f, i) => {
-        const items = DOCS.filter(d => d.folder === f.id), open = st.open.includes(f.id);
-        return `<button class="j-lead ${open ? "open" : ""}" data-folder="${f.id}"><span class="car">▸</span><span class="no">${roman[i]}.</span><b>${f.name}</b><i></i><span>${items.length}</span></button>` +
-          (open ? items.map(d => `<button class="j-sub ${d.id === "p1" ? "on" : ""}" ${d.id === "p1" ? 'data-go="reader"' : ""}><b>${esc(d.title)}</b><span>${Math.round(docMin(d, st))} min</span></button>`).join("") : "");
-      }).join("")}</div>
+    // st.made is a new account's own folders, from the starters; otherwise the sample folders.
+    const list = st.made ? st.made.map((name, i) => ({ id: "m" + i, name })) : FOLDERS;
+    const docs = st.made ? [] : DOCS;
+    const offer = starterOffer(list.map(f => f.name));
+    const mast = st.made ? `<span class="sc">${countWord(list.length, "collection")}</span><span class="sc">no papers</span>` : `<span class="sc">four collections</span><span class="sc">31 papers</span>`;
+    const tree = offer.kind === "rows"
+      ? `<p class="c-note">Folders keep related papers together. Tap one to make it now; you can rename it whenever you like.</p>
+        <div class="c-start">${offer.names.map(n => `<button class="c-row" data-starter="${n}"><span class="pl">${ic("plus", "ico-s")}</span><b>${n}</b><i></i><span class="n">Add</span></button>`).join("")}<button class="c-row own" data-own="1"><span class="pl">${ic("plus", "ico-s")}</span><b>Name your own…</b><i></i><span class="n"></span></button></div>`
+      : `<div style="margin:10px 22px 0">${list.map((f, i) => {
+        const items = docs.filter(d => d.folder === f.id), open = st.open.includes(f.id);
+        return `<button class="j-lead ${open ? "open" : ""}" data-folder="${f.id}"><span class="car">▸</span><span class="no">${roman[i]}.</span><b>${esc(f.name)}</b><i></i><span>${items.length}</span></button>` +
+          (open ? items.map(d => `<button class="j-sub ${d.id === "p1" ? "on" : ""}" ${d.id === "p1" ? 'data-go="reader"' : ""}><b>${esc(d.title)}</b><span>${Math.round(docMin(d, st))} min</span></button>`).join("") : "") +
+          (open && !items.length ? drawer(f.name) : "");
+      }).join("")}<button class="newf" data-own="1">${ic("plus", "ico-s")}New folder</button>${offer.kind === "also" ? `<p class="c-also"><span class="sc">also</span>${offer.names.map(n => `<button data-starter="${n}">${n}</button>`).join("")}</p>` : ""}</div>`;
+    return `<div class="body"><div class="j-mast" style="margin-top:10px"><b>Folders</b><small>${mast}</small></div>${tree}
       <div class="j-hd"><b class="sc">Recently added</b></div>
-      <div class="j-toc">${DOCS.slice(0, 3).map((d, i) => this.row(d, st, true, i)).join("")}</div><div style="height:16px"></div></div>`;
+      <div class="j-toc">${docs.length ? docs.slice(0, 3).map((d, i) => this.row(d, st, true, i)).join("") : '<div class="j-empty">Papers you add will appear here.</div>'}</div><div style="height:16px"></div></div>`;
   },
   reader(st) {
     const f = { cite: t => `<span class="j-ct" title="Skipped">[${esc(t)}]</span>`, fn: n => `<span class="fnm">${n}</span>` };
@@ -1186,6 +1243,12 @@ live.addEventListener("click", e => {
   if (d.coll) { S.collapsed = S.collapsed.includes(d.coll) ? S.collapsed.filter(x => x !== d.coll) : S.collapsed.concat(d.coll); draw(); return; }
   if (d.dismiss) { S.dismissed = S.dismissed.concat(d.dismiss); draw(); toast("It won't be suggested again."); return; }
   if (d.sadd) { S.added = S.added.concat(d.sadd); draw(); toast("Added to your library"); return; }
+  if (d.starter || d.own) {
+    if (!d.starter && !S.made) { toast("The New folder prompt opens here."); return; }
+    const name = d.starter || (prompt("New folder") || "").trim();
+    if (!name) return;
+    S.made = (S.made || []).concat(name); S.open = S.open.concat("m" + (S.made.length - 1)); S.screen = "library"; draw(); return;
+  }
   if (d.folder) { S.open = S.open.includes(d.folder) ? S.open.filter(x => x !== d.folder) : S.open.concat(d.folder); draw(); return; }
   if (d.like) { S.liked = S.liked.includes(d.like) ? S.liked.filter(x => x !== d.like) : S.liked.concat(d.like); draw(); return; }
   if (d.font) { S.font = d.font; draw(); return; }
@@ -1243,7 +1306,7 @@ const JUMPS = [
   ["First run"], ["onboard0", "Welcome", "What the app does"], ["onboard2", "Choose a voice", "Onboarding step 3"], ["paywall", "Paywall", "Trial and plans"],
   ["Everyday"], ["home", "Home", "Add and continue"], ["suggestions", "Suggestions", "Why each was picked"], ["reader", "Reader", "The typeset page"], ["player", "Player", "Page overview"], ["speed", "Speed", "0.5× to 4×"], ["voice", "Voice", "Six sample voices"], ["sections", "Sections", "Jump or skip"],
   ["Adding"], ["scan", "Scan pages", "Camera with edges"], ["link-link", "Paste a link", "Or pick a file"], ["proc", "Processing", "Named steps"], ["pick", "Choose sections", "And what to skip"],
-  ["Elsewhere"], ["library", "Library", "Folder tree"], ["discover", "Discover", "Open-access reading"], ["settings", "Settings", "Fonts and skipping"]
+  ["Elsewhere"], ["library", "Library", "Folder tree"], ["folders-empty", "Folders, empty", "Starter folders"], ["discover", "Discover", "Open-access reading"], ["settings", "Settings", "Fonts and skipping"]
 ];
 function snapshot(k) {
   const m = {
@@ -1251,7 +1314,7 @@ function snapshot(k) {
     home: { screen: "home" }, add: { screen: "home", sheet: "add" }, email: { screen: "home", sheet: "email" }, reader: { screen: "reader" }, player: { screen: "player" },
     speed: { screen: "player", sheet: "speed" }, voice: { screen: "player", sheet: "voice" }, sections: { screen: "reader", sheet: "sections" }, display: { screen: "reader", sheet: "display" },
     scan: { screen: "scan" }, "link-link": { screen: "link", mode: "link" }, "link-file": { screen: "link", mode: "file" }, proc: { screen: "processing", proc: 62, procSrc: "scan" }, pick: { screen: "processing", proc: 100 },
-    library: { screen: "library" }, folder: { screen: "library", open: ["thesis", "systems"] }, discover: { screen: "discover" }, settings: { screen: "settings" }
+    library: { screen: "library" }, "folders-empty": { screen: "library", made: [], open: [] }, "folders-first": { screen: "library", made: ["Reading group"], open: ["m0"] }, folder: { screen: "library", open: ["thesis", "systems"] }, discover: { screen: "discover" }, settings: { screen: "settings" }
   };
   return m[k] || { screen: k };
 }
@@ -1290,6 +1353,8 @@ const GRID = [
   ["voice", "Voice", "Six sample voices across accents."],
   ["library", "Library", "Folders with Roman numerals and leaders."],
   ["folder", "Folders open", "Two folders expanded to show their papers."],
+  ["folders-empty", "No folders yet", "Starter folders set as rows. One tap makes the folder; or name your own."],
+  ["folders-first", "An empty folder", "The drawer with the folder's name on the card, and the other starters on one line."],
   ["discover", "Discover", "Open-access papers by category. Planned, content is sample."],
   ["settings", "Settings", "Reading font, skipping, maths and code."]
 ];

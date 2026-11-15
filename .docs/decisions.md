@@ -2,6 +2,36 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 15 November 2026: starter folders, and a drawer for an empty folder
+
+**Decision.** Naib chose two of the four directions in `.scratchpad/folders-empty.html`: C,
+"Starter folders", for a Folders tab with no folders, and the card catalogue drawing from B for
+an open folder with no papers.
+
+**What changed.**
+
+- With no folders, the tab shows "Folders keep related papers together. Tap one to make it now;
+  you can rename it whenever you like." and four starters set like folder rows: Reading group,
+  Thesis, To read on the train and Work, then "Name your own…". A tap makes that folder through
+  `addFolder` with no prompt and opens it; "Name your own…" opens the usual name prompt.
+- With one or two folders, the starters left shrink to one "also" line under "New folder". From
+  three folders on they're gone and the tab is as before. A starter whose name exists, ignoring
+  case, isn't offered. The rule is `starterOffer` in core, and nothing new is stored, so deleting
+  folders back to none brings the rows back.
+- An open folder with no papers shows the drawer, drawn with `react-native-svg` in the design's
+  line weights, with the folder's name on the index card in italic serif. Under it: "Long-press a
+  paper on this tab to move it here." That's the only way into a folder today (the paper's
+  long-press menu, "Move to a folder", on the Folders tab), so the drawer has no tap target.
+- A folder just made fades in under a brief wash, as drawn. With Reduce Motion on it appears in
+  place.
+
+**Choices made without a product decision.**
+
+- **Existing accounts see the "also" line too** while they have fewer than three folders, since
+  nothing in the app is specific to an account. The seeded accounts all have two.
+- **The drawer replaces the old hint** "Nothing here yet. Long-press a paper to move it here.",
+  with the same instruction in one line under the drawing.
+
 ## 15 November 2026: suggestions on Home, and collapsible sections
 
 **Decision.** Home has a Suggestions section under Continue that always shows, including on an

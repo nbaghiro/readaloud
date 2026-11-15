@@ -55,3 +55,8 @@ name: Onboarding for a new reader, the first paywall and the empty library
     file: _shot.yaml
     env:
       NAME: folders-empty
+- tapOn: "Make a folder named Reading group"
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: folders-first
