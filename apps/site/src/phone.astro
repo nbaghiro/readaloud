@@ -11,6 +11,8 @@ interface Props {
         | "figure"
         | "algorithm"
         | "equation"
+        | "footnotes"
+        | "skipped"
         | "ricci"
         | "now-playing"
         | "table"
@@ -30,6 +32,8 @@ const ALT = {
     lock: "Playback controls on the lock screen",
     figure: "The reader: a page of Attention Is All You Need with its attention figure",
     algorithm: "The reader: two algorithms from a diffusion paper, set as in the paper",
+    footnotes: "The reader: footnotes and references at the end of a paper, greyed while skipped",
+    skipped: "The reader: a switched-off section collapsed to one line",
     equation: "The reader: a displayed equation marked while it is read",
     ricci: "The reader: Perelman's entropy formula with displayed equations",
     "now-playing": "Now playing: FlashAttention-2, with the section strip, speed and voice",
