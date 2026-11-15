@@ -43,8 +43,9 @@ with its own simulator and ports 8160 to 8169.
 
 ## Signing in
 
-The sign-in screen of a development build shows a "Demo accounts" list under the email field.
-Tapping a row signs in to that account in one tap. To sign in by hand, enter the account's email,
+The sign-in screen of a development build has a dashed line under the form, "Development build ·
+Demo accounts", which opens a sheet of the demo accounts. Tapping a row signs in to that account
+in one tap. To sign in by hand, enter the account's email,
 tap Continue and enter `000000`; in a development build every code is `000000`, and the screen
 says so. Any other email creates a new, empty account.
 

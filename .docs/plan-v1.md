@@ -599,37 +599,37 @@ Every screen in the design's `GRID` has a route or a sheet. Routes in `app/` onl
 screen from `src/`. Sheets are native form sheets (`presentation: "formSheet"`, grabber, 10 pt
 corners, fit to contents), set up in `src/root.tsx`.
 
-| Design (`GRID` key)          | Route             | Screen file                    | Notes                                                                                      |
-| ---------------------------- | ----------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
-| Sign-in (not drawn)          | `/sign-in`        | `sign-in.tsx` `SignIn`         | Email, then the 6 digit code. Dev builds add "Demo accounts" (see "Development tools").    |
-| Welcome (`onboard0`)         | `/onboarding`     | `onboarding.tsx` `Onboarding`  | Four steps in one screen with the dots; step from local state.                             |
-| What you read (`onboard1`)   | `/onboarding`     | same                           | Sets default skips through `skipsForTopics`.                                               |
-| Choose a voice (`onboard2`)  | `/onboarding`     | same                           | Five voices with samples.                                                                  |
-| What to skip (`onboard3`)    | `/onboarding`     | same                           |                                                                                            |
-| Paywall (`paywall`)          | `/paywall`        | `paywall.tsx` `Paywall`        | Modal once onboarded.                                                                      |
-| Home (`home`)                | `/` (tab)         | `home.tsx` `Home`              | Masthead, sources, Continue. Tab label "Library".                                          |
-| Add sheet (`add`)            | `/sheet/add`      | `add-sheet.tsx` `AddSheet`     | Opened by the centre tab button.                                                           |
-| Forward an email (`email`)   | `/sheet/email`    | `email-sheet.tsx` `EmailSheet` |                                                                                            |
-| Paste text (not in GRID)     | `/sheet/paste`    | `paste-sheet.tsx` `PasteSheet` | From Home's "Paste text" and the add sheet.                                                |
-| Scan pages (`scan`)          | `/scan`           | `scan.tsx` `Scan`              | Full-screen. `expo-camera`; the simulator has no camera, so it shows the drawn page.       |
-| Paste a link (`link-link`)   | `/link?mode=link` | `link.tsx` `AddLink`           |                                                                                            |
-| Upload a file (`link-file`)  | `/link?mode=file` | same                           | Files and iCloud Drive open `expo-document-picker`.                                        |
-| Processing (`proc`)          | `/job/[id]`       | `processing.tsx` `Processing`  | Steps from `ingest.watch`.                                                                 |
-| Choose what to hear (`pick`) | `/job/[id]`       | same                           | When the job is done: sections, skips, "Start listening · 31 min".                         |
-| Reader (`reader`)            | `/reader/[id]`    | `reader.tsx` `Reader`          | The typeset page and the dock.                                                             |
-| Sections (`sections`)        | `/sheet/sections` | `sections-sheet.tsx`           | Jump or switch off, for the current document.                                              |
-| Text and display (`display`) | `/sheet/display`  | `display-sheet.tsx`            | Font, size, theme.                                                                         |
-| Player (`player`)            | `/player`         | `player.tsx` `Player`          | Modal from the dock chevron or the mini player.                                            |
-| Speed (`speed`)              | `/sheet/speed`    | `speed-sheet.tsx`              |                                                                                            |
-| Voice (`voice`)              | `/sheet/voice`    | `voice-sheet.tsx`              |                                                                                            |
-| Library (`library`)          | `/library` (tab)  | `library.tsx` `Library`        | "Folders" masthead, folder tree, Recently added. Tab label "Folders".                      |
-| Folders open (`folder`)      | `/library`        | same                           | Open folders are remembered per account in settings.                                       |
-| Discover (`discover`)        | `/discover` (tab) | `discover.tsx` `Discover`      | See below.                                                                                 |
-| Settings (`settings`)        | `/settings` (tab) | `settings.tsx` `Settings`      |                                                                                            |
-| Account sheet (not in GRID)  | `/sheet/account`  | `account-sheet.tsx`            | From Settings' Account rows.                                                               |
-| Notes (not drawn)            | `/notes/[id]`     | `notes.tsx` `Notes`            | From the player's "More" button. Built from the design's parts: ruled rows, italic quotes. |
-| Mini player                  | none              | `mini-player.tsx` `MiniPlayer` | In the tab dock above the tab bar, whenever something is loaded.                           |
-| Dev tools                    | `/dev`            | `dev-tools.tsx` `DevTools`     | Development builds only.                                                                   |
+| Design (`GRID` key)                     | Route             | Screen file                    | Notes                                                                                      |
+| --------------------------------------- | ----------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
+| Sign-in (`.scratchpad/sign-in.html`, A) | `/sign-in`        | `sign-in.tsx` `SignIn`         | Title page: email, then the 6 digit code in six boxes. Dev builds add "Demo accounts".     |
+| Welcome (`onboard0`)                    | `/onboarding`     | `onboarding.tsx` `Onboarding`  | Four steps in one screen with the dots; step from local state.                             |
+| What you read (`onboard1`)              | `/onboarding`     | same                           | Sets default skips through `skipsForTopics`.                                               |
+| Choose a voice (`onboard2`)             | `/onboarding`     | same                           | Five voices with samples.                                                                  |
+| What to skip (`onboard3`)               | `/onboarding`     | same                           |                                                                                            |
+| Paywall (`paywall`)                     | `/paywall`        | `paywall.tsx` `Paywall`        | Modal once onboarded.                                                                      |
+| Home (`home`)                           | `/` (tab)         | `home.tsx` `Home`              | Masthead, sources, Continue. Tab label "Library".                                          |
+| Add sheet (`add`)                       | `/sheet/add`      | `add-sheet.tsx` `AddSheet`     | Opened by the centre tab button.                                                           |
+| Forward an email (`email`)              | `/sheet/email`    | `email-sheet.tsx` `EmailSheet` |                                                                                            |
+| Paste text (not in GRID)                | `/sheet/paste`    | `paste-sheet.tsx` `PasteSheet` | From Home's "Paste text" and the add sheet.                                                |
+| Scan pages (`scan`)                     | `/scan`           | `scan.tsx` `Scan`              | Full-screen. `expo-camera`; the simulator has no camera, so it shows the drawn page.       |
+| Paste a link (`link-link`)              | `/link?mode=link` | `link.tsx` `AddLink`           |                                                                                            |
+| Upload a file (`link-file`)             | `/link?mode=file` | same                           | Files and iCloud Drive open `expo-document-picker`.                                        |
+| Processing (`proc`)                     | `/job/[id]`       | `processing.tsx` `Processing`  | Steps from `ingest.watch`.                                                                 |
+| Choose what to hear (`pick`)            | `/job/[id]`       | same                           | When the job is done: sections, skips, "Start listening · 31 min".                         |
+| Reader (`reader`)                       | `/reader/[id]`    | `reader.tsx` `Reader`          | The typeset page and the dock.                                                             |
+| Sections (`sections`)                   | `/sheet/sections` | `sections-sheet.tsx`           | Jump or switch off, for the current document.                                              |
+| Text and display (`display`)            | `/sheet/display`  | `display-sheet.tsx`            | Font, size, theme.                                                                         |
+| Player (`player`)                       | `/player`         | `player.tsx` `Player`          | Modal from the dock chevron or the mini player.                                            |
+| Speed (`speed`)                         | `/sheet/speed`    | `speed-sheet.tsx`              |                                                                                            |
+| Voice (`voice`)                         | `/sheet/voice`    | `voice-sheet.tsx`              |                                                                                            |
+| Library (`library`)                     | `/library` (tab)  | `library.tsx` `Library`        | "Folders" masthead, folder tree, Recently added. Tab label "Folders".                      |
+| Folders open (`folder`)                 | `/library`        | same                           | Open folders are remembered per account in settings.                                       |
+| Discover (`discover`)                   | `/discover` (tab) | `discover.tsx` `Discover`      | See below.                                                                                 |
+| Settings (`settings`)                   | `/settings` (tab) | `settings.tsx` `Settings`      |                                                                                            |
+| Account sheet (not in GRID)             | `/sheet/account`  | `account-sheet.tsx`            | From Settings' Account rows.                                                               |
+| Notes (not drawn)                       | `/notes/[id]`     | `notes.tsx` `Notes`            | From the player's "More" button. Built from the design's parts: ruled rows, italic quotes. |
+| Mini player                             | none              | `mini-player.tsx` `MiniPlayer` | In the tab dock above the tab bar, whenever something is loaded.                           |
+| Dev tools                               | `/dev`            | `dev-tools.tsx` `DevTools`     | Development builds only.                                                                   |
 
 **Guards** (`src/root.tsx` with `Stack.Protected`): signed out shows onboarding (Welcome) and
 sign-in; signed in but not onboarded shows onboarding and the paywall; signed in and onboarded
@@ -734,8 +734,8 @@ letters or more.
 
 All of these exist only in development builds (`__DEV__`):
 
-- **Demo accounts** on the sign-in screen: one row per account (name, email, plan, paper count)
-  that signs in with `000000` in one tap.
+- **Demo accounts** from the dashed line under the sign-in form: a sheet with one row per account
+  (name, email, plan, paper count) that signs in with `000000` in one tap.
 - **`/dev`**, reached from a "Developer tools" row at the bottom of Settings and from
   `readaloud://dev`: switch account (signs out, then in as the chosen demo account), plan state
   (free, trial, active, expired), "Clear narration cache" (with its size), "Reset to fixtures"

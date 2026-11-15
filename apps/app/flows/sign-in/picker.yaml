@@ -5,8 +5,8 @@ name: Sign in with one tap from the demo accounts, then sign out and switch acco
     file: ../_as.yaml
     env:
       ACCOUNT: out
-      WAIT: "Sign in"
-- assertVisible: "Demo accounts"
+      WAIT: "Continue"
+- tapOn: "Demo accounts"
 - tapOn: "Daniel Brandt.*"
 - extendedWaitUntil:
     visible: "Library"
@@ -24,6 +24,7 @@ name: Sign in with one tap from the demo accounts, then sign out and switch acco
 - extendedWaitUntil:
     visible: "Demo accounts"
     timeout: 20000
+- tapOn: "Demo accounts"
 - tapOn: "Amara Okafor.*"
 - extendedWaitUntil:
     visible: "Library"

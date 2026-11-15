@@ -137,11 +137,12 @@ a.dev:hover { box-shadow: 0 0 0 1.5px #2b2b2e, 0 0 0 3px var(--accent), 0 0 0 4.
 "use strict";
 // [file name, title, one line]. Each has shots/<file>-light.png and shots/<file>-dark.png.
 const GROUPS = [
-  { id: "sign-in", title: "Signing in", note: "A development build lists the demo accounts under the email field and says the code is 000000.", screens: [
-    ["sign-in", "Sign in", "Email first, then a 6 digit code. The demo accounts sign in with one tap."],
-    ["sign-in-email", "Typing an email", "The email field with the keyboard up."],
-    ["sign-in-code", "Enter the code", "The code step, with the number pad and a timer before a new code can be sent."],
-    ["sign-in-code-wrong", "A wrong code", "The message under the field when the code doesn't match."],
+  { id: "sign-in", title: "Signing in", note: "Set as a title page. On launch the splash mark rises into the masthead. A development build adds a dashed line that opens the demo accounts and says the code is 000000.", screens: [
+    ["sign-in", "Sign in", "The mark, the masthead and three lines on what the app does, with the form at the foot."],
+    ["sign-in-demo", "Demo accounts", "Development builds only: each account signs in with one tap."],
+    ["sign-in-email", "Typing an email", "The email field with the keyboard up. The three lines step aside for it."],
+    ["sign-in-code", "Enter the code", "Six boxes over a one-time-code field, the number pad, and a timer before a new code can be sent."],
+    ["sign-in-code-wrong", "A wrong code", "Every box ruled in ink and the service's message under them. The sixth digit signs in, so there's no button."],
   ] },
   { id: "onboarding", title: "Onboarding", note: "The new account goes through four steps, then sees the plan once.", screens: [
     ["onboarding-1-welcome", "Welcome", "What the app does, with a sample sentence marked as it would be read."],

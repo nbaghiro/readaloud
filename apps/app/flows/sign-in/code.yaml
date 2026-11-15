@@ -5,7 +5,7 @@ name: Sign in with an email and the development code
     file: ../_as.yaml
     env:
       ACCOUNT: out
-      WAIT: "Sign in"
+      WAIT: "Continue"
 - takeScreenshot: sign-in
 - tapOn: "Email address.*"
 - inputText: "maths@demo.readaloud.app"
@@ -20,7 +20,6 @@ name: Sign in with an email and the development code
     visible: "That code isn't right. Check it and try again."
     timeout: 10000
 - takeScreenshot: sign-in-wrong-code
-- tapOn: "Sign-in code.*"
 - eraseText: 6
 - inputText: "000000"
 - extendedWaitUntil:

@@ -2,6 +2,36 @@
 
 A dated log of product and design decisions. Newest first.
 
+## 15 November 2026: sign-in is set as a title page
+
+**Decision.** Naib chose direction A, "Title page", from `.scratchpad/sign-in.html`, and it's
+built in `src/sign-in.tsx`. On launch the splash's mark rises from where the splash leaves it into
+a masthead over a double rule. Under it, three numbered lines say what the app does, and the form
+sits at the foot with "We'll email you a 6 digit code. There's no password." and the Terms and
+Privacy line. The code step draws six boxes over one hidden one-time-code field, so iOS can offer
+the code from Mail or Messages and pasting still works. The sixth digit signs in, so that step has
+no button. Errors stay ink with the ink-blue rule, and after a wrong code every box is ruled in
+ink.
+
+**How it's built.**
+
+- `src/journal-mark.tsx` draws the mark for both the splash and sign-in.
+- The splash and sign-in share a small hand-off in `src/splash.tsx`. Sign-in claims the mark
+  while the splash still shows, sets its own mark over the splash's at the same size and place,
+  and the splash then goes in one frame instead of fading. The mark moves to its slot in 560 ms
+  with the app's curve while the masthead, the three lines and the form fade up. If sign-in
+  doesn't take the mark within 1.2 s, the splash fades as before.
+- With Reduce Motion on, the splash fades over a sign-in screen that's already in place. After
+  signing out there's no splash, so the screen simply appears.
+- The three lines step aside when the email keyboard is open or the screen is shorter than 740
+  points, so the field is never under the keyboard.
+- In development builds a dashed line under the form, "Development build · Demo accounts", opens
+  the demo accounts in a sheet (`/sheet/demo-accounts`). The route is guarded by `__DEV__` and the
+  release bundle check looks for its strings.
+
+**Copy** comes from the page's copy table. The page is committed beside the Journal design so the
+decision keeps its source.
+
 ## 15 November 2026: fixes from the gallery captures
 
 The screen gallery showed a set of problems, fixed at the source. Four needed a choice the plan
@@ -42,8 +72,8 @@ line doesn't show.
 - The link field's placeholder is "arXiv link or ID", which is what the import reads.
 - "id" reads "ID" in the two arXiv error messages.
 - The code field already asked iOS for a one-time code. The "AutoFill" bubble in the captures came
-  from the capture flow tapping the field after it had focused itself, which opens the edit menu;
-  the flows no longer tap it.
+  from the capture flow tapping the field after it had focused itself, which opens the edit menu.
+  The flows no longer tap it, and the new code boxes (in the entry above) keep the same field.
 - The release bundle check also looks for the demo account names, addresses and the development
   code note.
 

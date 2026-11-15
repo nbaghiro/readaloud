@@ -5,11 +5,24 @@ name: Sign-in, the code step and a wrong code
     file: _as.yaml
     env:
       ACCOUNT: out
-      WAIT: "Sign in"
+      WAIT: "Continue"
 - runFlow:
     file: _shot.yaml
     env:
       NAME: sign-in
+- tapOn: "Demo accounts"
+- extendedWaitUntil:
+    visible: "Daniel Brandt.*"
+    timeout: 5000
+- runFlow:
+    file: _shot.yaml
+    env:
+      NAME: sign-in-demo
+- swipe:
+    direction: DOWN
+- extendedWaitUntil:
+    notVisible: "Daniel Brandt.*"
+    timeout: 5000
 - tapOn: "Email address"
 - inputText: "researcher@demo.readaloud.app"
 - runFlow:

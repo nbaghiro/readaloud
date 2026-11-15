@@ -80,6 +80,9 @@ function Screens({ signedIn, onboarded }: { signedIn: boolean; onboarded: boolea
                 </Stack.Protected>
                 <Stack.Protected guard={!signedIn} redirectTo={home}>
                     <Stack.Screen name="sign-in" />
+                    <Stack.Protected guard={__DEV__}>
+                        <Stack.Screen name="sheet/demo-accounts" options={sheet} />
+                    </Stack.Protected>
                 </Stack.Protected>
                 <Stack.Protected guard={__DEV__}>
                     <Stack.Screen name="dev/[account]" />

@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign-in options</title>
+<script>
+  (function () {
+    var t = "light";
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("ra-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens (Journal) ---------- */
+:root { --ease: cubic-bezier(.2, .7, .2, 1); --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif; --sans: "Public Sans", system-ui, sans-serif; --serif: "EB Garamond", Garamond, Georgia, serif; --r-btn: 4px; --r-chip: 3px; --r-sheet: 10px; }
+[data-theme="light"] { --bg: #ffffff; --surface: #ffffff; --sunk: #f1f2f4; --raised: #ffffff; --ink: #16181d; --ink2: #474b55; --ink3: #6a6e78; --line: #e1e3e8; --line2: #c9ccd3; --rule: #16181d; --accent: #1f3d6b; --fill: #1f3d6b; --fill-hi: #17305a; --on-accent: #ffffff; --soft: #e6ecf5; --wash: #e6ecf5; --skip: #7d818a; --mk-soft: #9aa0ab; --scrim: rgba(20, 20, 24, .22); --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06); --bezel: #111113; --kb: #d2d5db; --kb-key: #ffffff; --kb-ink: #000000; --kb-sh: 0 1px 0 rgba(0,0,0,.3); --apple-bg: #000000; --apple-ink: #ffffff; color-scheme: light; }
+[data-theme="dark"] { --bg: #111317; --surface: #171a1f; --sunk: #0c0e11; --raised: #1b1e24; --ink: #e4e6ea; --ink2: #a8adb6; --ink3: #868b95; --line: #2a2d33; --line2: #3a3e46; --rule: #e4e6ea; --accent: #9fb8e3; --fill: #3a62a8; --fill-hi: #4670b8; --on-accent: #ffffff; --soft: #1f2a3b; --wash: #1f2a3b; --skip: #6b7079; --mk-soft: #5d636d; --scrim: rgba(0, 0, 0, .5); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35); --bezel: #050506; --kb: #2a2b2f; --kb-key: #5a5b60; --kb-ink: #ffffff; --kb-sh: 0 1px 0 rgba(0,0,0,.5); --apple-bg: #ffffff; --apple-ink: #000000; color-scheme: dark; }
+
+/* ---------- Page ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+.pgbar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.pgbar .wrap { display: flex; align-items: center; gap: 14px; min-height: 58px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+.wordmark { display: flex; align-items: center; gap: 9px; font: 600 19px/1 var(--serif); white-space: nowrap; }
+.wordmark small { font: 400 15px var(--serif); color: var(--ink3); font-style: italic; }
+.toc-nav { display: flex; gap: 4px 16px; flex-wrap: wrap; font-size: 13px; }
+.toc-nav a { color: var(--ink2); text-decoration: none; }
+.toc-nav a:hover { color: var(--accent); }
+.bar-r { display: flex; gap: 10px; margin-left: auto; }
+.seg { display: inline-flex; background: var(--sunk); border-radius: 9px; padding: 3px; gap: 2px; }
+.seg button { padding: 6px 11px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--ink2); white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.intro { padding: 64px 0 40px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: end; }
+.kicker { font: 500 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--accent); margin: 0 0 18px; }
+h1 { font: 500 52px/1.06 var(--serif); letter-spacing: -.015em; margin: 0 0 20px; text-wrap: balance; }
+.lead { font-size: 18px; line-height: 1.55; color: var(--ink2); margin: 0; max-width: 620px; }
+.notes { font-size: 13.5px; color: var(--ink2); border-left: 2px solid var(--accent); padding: 2px 0 2px 16px; }
+.notes p { margin: 0 0 10px; }
+.notes p:last-child { margin: 0; }
+.notes b { color: var(--ink); font-weight: 600; }
+h2 { font: 500 34px/1.12 var(--serif); letter-spacing: -.01em; margin: 0 0 10px; }
+h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 8px; }
+.sec { padding: 56px 0; border-top: 1px solid var(--line); }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; margin-bottom: 32px; align-items: end; }
+.sec-head p { color: var(--ink2); margin: 0; }
+.badge { display: inline-block; font: 600 11px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; vertical-align: 8px; margin-left: 10px; }
+.badge.rec { background: var(--fill); color: var(--on-accent); }
+.badge.needs { border: 1px solid var(--accent); color: var(--accent); }
+.glance { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+.glance a { display: block; padding: 14px 18px 16px 0; text-decoration: none; color: inherit; border-bottom: 1px solid var(--line); }
+.glance a + a { padding-left: 18px; border-left: 1px solid var(--line); }
+.glance i { font: 500 13px var(--serif); font-style: normal; color: var(--accent); font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.glance b { display: block; font: 500 21px/1.2 var(--serif); margin: 4px 0 6px; }
+.glance span { font-size: 13.5px; color: var(--ink2); display: block; }
+.glance a:hover b { color: var(--accent); }
+
+.band { border-radius: 18px; padding: 30px 24px 26px; margin-top: 18px; }
+.band.light { background: #eef0f3; }
+.band.dark { background: #0b0c0f; }
+[data-theme="dark"] .band.light { background: #2a2d33; }
+.band-label { font: 500 13px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; margin: 0 0 18px; }
+.band.light .band-label { color: #474b55; }
+.band.dark .band-label { color: #a8adb6; }
+[data-theme="dark"] .band.light .band-label { color: #c9ccd3; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.shot { margin: 0; }
+.shot-frame { width: 264px; height: 557px; margin: 0 auto; position: relative; }
+.shot-frame > .phone { transform: scale(.62); transform-origin: top left; position: absolute; top: 0; left: 0; }
+.shot figcaption { text-align: center; margin: 14px auto 0; max-width: 300px; }
+.shot figcaption b { display: block; font-size: 14px; }
+.shot figcaption span { font-size: 12.5px; }
+.band.light figcaption b { color: #16181d; }
+.band.light figcaption span { color: #6a6e78; }
+.band.dark figcaption b { color: #e4e6ea; }
+.band.dark figcaption span { color: #868b95; }
+[data-theme="dark"] .band.light figcaption b { color: #e4e6ea; }
+[data-theme="dark"] .band.light figcaption span { color: #a8adb6; }
+
+.dnotes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 34px; }
+.dnotes p, .dnotes li { color: var(--ink2); font-size: 14.5px; }
+.dnotes p { margin: 0 0 10px; }
+.dnotes ul { margin: 0; padding-left: 18px; }
+.dnotes li { margin-bottom: 7px; }
+.dnotes li b, .dnotes p b { color: var(--ink); font-weight: 600; }
+.why { margin-top: 26px; padding: 18px 20px; background: var(--soft); border-radius: 10px; font-size: 14.5px; color: var(--ink); }
+.why b { color: var(--accent); }
+
+.stage { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 56px; align-items: start; margin-bottom: 18px; }
+.stage-frame { width: 340px; height: 717px; position: relative; }
+.stage-frame > .phone { transform: scale(.8); transform-origin: top left; position: absolute; top: 0; left: 0; }
+.stage-side { padding-top: 8px; color: var(--ink2); }
+.stage-side p { margin: 0 0 14px; }
+.stage-side ol { padding-left: 20px; margin: 0 0 18px; }
+.stage-side li { margin-bottom: 6px; }
+.replay { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--r-btn); background: var(--fill); color: var(--on-accent); font-weight: 600; font-size: 14px; }
+.today { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 56px; align-items: start; }
+.copy { width: 100%; border-collapse: collapse; font-size: 14px; }
+.copy th, .copy td { text-align: left; padding: 9px 14px 9px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.copy th { font: 500 13px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--ink3); border-top: 0; }
+.copy td:first-child { color: var(--ink3); white-space: nowrap; width: 180px; }
+.copy td:last-child { color: var(--ink3); font-size: 13px; width: 120px; }
+.foot { padding: 40px 0 64px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink3); }
+
+/* ---------- Phone: iPhone 17 Pro, 402 × 874 points ---------- */
+.phone { width: 426px; height: 898px; border-radius: 67px; background: var(--bezel); padding: 12px; box-shadow: var(--shadow); position: relative; flex: 0 0 auto; text-align: left; }
+.phone::before { content: ""; position: absolute; inset: 1px; border-radius: 66px; border: 1px solid rgba(255,255,255,.09); pointer-events: none; }
+.scr { width: 402px; height: 874px; border-radius: 55px; overflow: hidden; position: relative; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.4; display: flex; flex-direction: column; isolation: isolate; }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 50; }
+.status { height: 62px; flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 4px 34px 0 44px; font: 600 17px/1 var(--sys); position: relative; z-index: 40; }
+.status .st-r { display: flex; gap: 7px; align-items: center; }
+.status svg { display: block; }
+.homebar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); opacity: .85; z-index: 60; pointer-events: none; }
+.ico { width: 22px; height: 22px; display: block; flex: 0 0 auto; }
+.ibtn { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; color: var(--ink); }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: var(--r-btn); font: 600 16px var(--sans); background: var(--fill); color: var(--on-accent); width: 100%; }
+.btn.ghost { background: transparent; color: var(--accent); height: 44px; }
+.field { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 14px; border-radius: var(--r-btn); background: var(--surface); border: 1.5px solid var(--line2); font-size: 16px; color: var(--ink); }
+.field .ph { color: var(--ink3); }
+.field.err { border-color: var(--ink); }
+.field .caret { display: inline-block; width: 2px; height: 20px; background: var(--accent); margin-left: 1px; vertical-align: -4px; }
+.lbl { font: 500 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--ink3); margin-bottom: 9px; display: block; }
+.fine { font-size: 13px; line-height: 1.45; color: var(--ink3); text-align: center; margin: 12px 8px 0; }
+.fine a { color: var(--accent); text-decoration: none; }
+.err-msg { font-size: 14px; line-height: 1.45; color: var(--ink); border-left: 2px solid var(--accent); padding: 1px 0 1px 11px; margin: 14px 0 0; }
+.sc { font-variant-caps: all-small-caps; letter-spacing: .07em; }
+
+/* Brand mark */
+.mk { display: block; overflow: visible; }
+.mk .pg { transform-box: view-box; transform-origin: 50% 50%; }
+.mk .page { fill: var(--bg); stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; }
+.mk .ln { stroke: var(--mk-soft); stroke-width: 4; stroke-linecap: round; fill: none; }
+.mk .ln.lit { stroke: var(--accent); stroke-width: 4.5; }
+.mk .wash { fill: var(--wash); transform-box: fill-box; transform-origin: 0 50%; }
+
+/* Code boxes */
+.boxes { display: flex; gap: 8px; justify-content: center; }
+.boxes .gap { width: 10px; }
+.boxes span { width: 48px; height: 58px; border-radius: var(--r-btn); border: 1.5px solid var(--line2); display: grid; place-items: center; font: 500 26px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--surface); }
+.boxes span.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+.boxes span.on::after { content: ""; width: 2px; height: 26px; background: var(--accent); }
+.boxes.err span { border-color: var(--ink); }
+.resend { text-align: center; font-size: 14px; color: var(--ink3); margin-top: 18px; font-variant-numeric: tabular-nums; }
+.resend a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.sentto { font-size: 15.5px; line-height: 1.5; color: var(--ink2); margin: 0; }
+.sentto b { color: var(--ink); font-weight: 600; }
+.sentto a { color: var(--accent); text-decoration: none; font-weight: 500; white-space: nowrap; }
+
+/* Keyboard (number pad with the one-time code suggestion) */
+.kb { flex: 0 0 auto; background: var(--kb); padding-bottom: 34px; position: relative; z-index: 45; }
+.kb-sg { height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--sys); color: var(--kb-ink); }
+.kb-sg small { font-size: 12px; opacity: .6; line-height: 1.1; }
+.kb-sg b { font-size: 16px; font-weight: 500; letter-spacing: .02em; line-height: 1.2; }
+.kb-k { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px 6px; padding: 2px 6px 8px; }
+.kb-k span { height: 47px; border-radius: 8px; background: var(--kb-key); box-shadow: var(--kb-sh); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 25px/1 var(--sys); color: var(--kb-ink); }
+.kb-k span small { font: 600 10px/1 var(--sys); letter-spacing: .14em; margin-top: 2px; }
+.kb-k span.nk { background: transparent; box-shadow: none; }
+
+/* Sample page bits */
+.runh { display: flex; justify-content: space-between; font: 13px var(--serif); color: var(--ink3); border-bottom: 1px solid var(--rule); padding-bottom: 5px; }
+.rd { font: 18.5px/1.5 var(--serif); color: var(--ink); text-align: justify; hyphens: auto; -webkit-hyphens: auto; margin: 0; }
+.rd + .rd { text-indent: 1.2em; }
+.rd i { font-style: italic; }
+.rd .cur { background: var(--wash); box-shadow: inset 0 -1.5px 0 var(--accent); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.rd .w { color: var(--accent); }
+.ct { font: 500 .58em var(--sans); color: var(--skip); text-decoration: line-through; vertical-align: .35em; white-space: nowrap; }
+.sh { font: 600 15px var(--serif); display: flex; gap: 8px; margin: 14px 0 6px; }
+.sh .n { color: var(--accent); }
+.sh.sub { font-style: italic; font-weight: 500; }
+.play { width: 46px; height: 46px; border-radius: 99px; background: var(--fill); color: var(--on-accent); display: grid; place-items: center; flex: 0 0 auto; }
+
+/* ---------- Direction A: title page ---------- */
+.a-top { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 26px 28px; }
+.a-mast { align-self: stretch; text-align: center; margin-top: 18px; padding-bottom: 9px; border-bottom: 3px double var(--rule); }
+.a-mast b { display: block; font: 500 40px/1.05 var(--serif); letter-spacing: -.01em; }
+.a-mast small { display: flex; justify-content: space-between; font: 500 13px var(--serif); color: var(--ink2); margin-top: 8px; font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.a-toc { align-self: stretch; margin-top: 6px; }
+.a-toc div { display: grid; grid-template-columns: 34px minmax(0, 1fr); padding: 12px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.a-toc i { font: 500 15px var(--serif); font-style: normal; color: var(--accent); font-variant-caps: all-small-caps; letter-spacing: .05em; }
+.a-toc p { margin: 0; font: 17px/1.38 var(--serif); color: var(--ink); }
+.a-form { flex: 0 0 auto; padding: 0 26px 46px; }
+.a-form .btn { margin-top: 12px; }
+.a-bar { display: flex; align-items: center; padding: 0 12px; height: 46px; position: relative; }
+.a-bar .mid { position: absolute; left: 0; right: 0; text-align: center; font: 500 19px/1 var(--serif); display: flex; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
+.a-code { flex: 1; padding: 0 26px; }
+.a-code .rule2 { border-top: 3px double var(--rule); margin-bottom: 22px; }
+.a-code .kick { font: 500 13px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--ink3); display: flex; justify-content: space-between; margin-bottom: 6px; }
+.a-code h4 { font: 500 31px/1.1 var(--serif); letter-spacing: -.01em; margin: 0 0 10px; }
+.a-code .boxes { margin-top: 26px; }
+
+/* Live splash hand-off */
+.live .a-top > .mk { position: relative; z-index: 5; transition: transform .56s var(--ease); }
+.live.pre .a-top > .mk { transition: none; }
+.live .fadein { transition: opacity .42s var(--ease), transform .42s var(--ease); }
+.live.pre .fadein { opacity: 0; transform: translateY(14px); transition: none; }
+.live .a-form.fadein { transition-delay: .12s; }
+.live .a-toc.fadein { transition-delay: .06s; }
+.live.drawing .mk .ln { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .17s ease-out forwards; animation-delay: var(--d); }
+.live.drawing .mk .wash { transform: scaleX(0); animation: wash .24s var(--ease) .4s forwards; }
+.live.drawing .mk .pg { transform: scaleX(.94); animation: open .42s var(--ease) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes wash { to { transform: scaleX(1); } }
+@keyframes open { to { transform: scaleX(1); } }
+
+/* ---------- Direction B: listen first ---------- */
+.b-page { padding: 6px 24px 0; }
+.b-player { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.b-player .rt { flex: 1; min-width: 0; }
+.b-player b { display: block; font: 500 15px var(--sans); }
+.b-player small { display: block; font: italic 14px var(--serif); color: var(--ink3); }
+.b-player .tm { font: 500 13px var(--sans); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.b-form { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 24px 46px; }
+.b-form .rule2 { border-top: 3px double var(--rule); margin-bottom: 18px; }
+.b-form h4 { font: 500 28px/1.12 var(--serif); margin: 0 0 6px; letter-spacing: -.01em; }
+.b-form .sub { color: var(--ink2); font-size: 15px; line-height: 1.45; margin: 0 0 16px; }
+.b-form .btn { margin-top: 12px; }
+.b-strip { display: flex; align-items: center; gap: 10px; margin: 0 24px; padding: 8px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--line); }
+.b-strip .rt { flex: 1; min-width: 0; }
+.b-strip small { display: block; font: 500 12.5px var(--serif); color: var(--accent); font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.b-strip b { display: block; font: 500 16px var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-strip .pp { width: 36px; height: 36px; border-radius: 99px; background: var(--fill); color: var(--on-accent); display: grid; place-items: center; }
+.b-code { flex: 1; padding: 22px 24px 0; }
+.b-code h4 { font: 500 28px/1.12 var(--serif); margin: 0 0 8px; letter-spacing: -.01em; }
+.b-code .boxes { margin-top: 22px; }
+.wave i { display: inline-block; width: 2px; border-radius: 1px; background: var(--accent); margin-right: 2px; vertical-align: middle; }
+
+/* ---------- Direction C: sheet over the page ---------- */
+.c-under { position: absolute; inset: 0; padding-top: 62px; }
+.c-bar { display: flex; align-items: center; gap: 8px; padding: 2px 24px 10px; font: 500 18px var(--serif); }
+.c-head { margin: 4px 24px 0; text-align: center; border-top: 3px double var(--rule); border-bottom: 1px solid var(--rule); padding: 14px 0 12px; }
+.c-head small { font: 600 12px var(--sans); color: var(--accent); letter-spacing: .04em; }
+.c-head h5 { font: 500 25px/1.18 var(--serif); margin: 6px 0; text-wrap: balance; }
+.c-head .au { font: italic 15px var(--serif); color: var(--ink2); }
+.c-body { padding: 10px 24px; }
+.c-scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 2; }
+.c-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--surface); border-radius: 14px 14px 0 0; padding: 24px 24px 46px; box-shadow: 0 -8px 30px rgba(0,0,0,.12); }
+[data-theme="dark"] .c-sheet { box-shadow: 0 -1px 0 var(--line), 0 -8px 30px rgba(0,0,0,.5); }
+.c-sheet h4 { font: 500 26px/1.12 var(--serif); margin: 0 0 6px; letter-spacing: -.01em; }
+.c-sheet .sub { color: var(--ink2); font-size: 15px; line-height: 1.45; margin: 0 0 16px; }
+.c-sheet .btn { margin-top: 12px; }
+.c-sheet .kick { font: 500 13px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.c-stack { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-direction: column; }
+.c-stack .c-sheet { position: static; padding-bottom: 22px; }
+.c-stack .boxes { margin-top: 18px; }
+
+/* ---------- Direction D: Apple and Google ---------- */
+.d-top { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 26px 10px; text-align: center; }
+.d-top b { font: 500 38px/1.05 var(--serif); margin-top: 16px; letter-spacing: -.01em; }
+.d-top p { font: italic 18px/1.4 var(--serif); color: var(--ink2); margin: 10px 0 0; max-width: 280px; }
+.d-form { flex: 0 0 auto; padding: 0 26px 46px; }
+.sso { display: flex; align-items: center; justify-content: center; gap: 9px; height: 50px; border-radius: var(--r-btn); font: 600 16.5px var(--sys); width: 100%; }
+.sso.apple { background: var(--apple-bg); color: var(--apple-ink); }
+.sso.google { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line2); margin-top: 10px; font-family: var(--sans); font-weight: 600; font-size: 16px; }
+.or { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin: 20px 0 16px; font: 500 13px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--ink3); }
+.or::before, .or::after { content: ""; border-top: 1px solid var(--line2); }
+.d-form .btn { margin-top: 10px; }
+
+/* Dev sheet */
+.dev-link { text-align: center; font: 500 13px var(--sans); color: var(--ink3); margin-top: 12px; border-top: 1px dashed var(--line2); padding-top: 10px; }
+.dev-link b { color: var(--accent); }
+.opt-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.opt-row:first-child { border-top: 0; }
+.opt-row .rt { flex: 1; min-width: 0; }
+.opt-row .rt b { display: block; font-size: 15.5px; font-weight: 500; }
+.opt-row .rt span { display: block; font-size: 13px; color: var(--ink3); margin-top: 1px; }
+.vo { width: 34px; height: 34px; border-radius: 99px; background: var(--soft); color: var(--accent); display: grid; place-items: center; font: 600 13px var(--sans); flex: 0 0 auto; }
+
+@media (max-width: 1100px) {
+  .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 34px; }
+  .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .glance a:nth-child(3) { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 860px) {
+  .intro, .sec-head, .dnotes, .stage, .today { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .stage-frame { margin: 0 auto; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 38px; }
+  .trio { grid-template-columns: minmax(0, 1fr); }
+  .glance { grid-template-columns: minmax(0, 1fr); }
+  .glance a + a { border-left: 0; padding-left: 0; }
+  .band { padding: 24px 8px; }
+  .toc-nav { display: none; }
+  .stage-frame { zoom: .85; }
+  .copy td:first-child { white-space: normal; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="pgbar">
+  <div class="wrap">
+    <div class="wordmark" id="wm"></div>
+    <nav class="toc-nav" aria-label="Sections">
+      <a href="#today">Today</a><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#dev">Development</a><a href="#copy">Copy</a>
+    </nav>
+    <div class="bar-r">
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="light">Light</button>
+        <button type="button" data-theme-set="dark">Dark</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <p class="kicker">Product design · Sign in</p>
+      <h1>Four ways to set the sign-in screen</h1>
+      <p class="lead">The sign-in screen is the first thing a new reader sees after the splash. Today it's a title, one line, an email field and a button at the top of an empty page. These are four directions in the Journal design that fill the screen with something useful, each drawn at the email step, the code step and an error, in light and dark.</p>
+    </div>
+    <div class="notes">
+      <p><b>Recommended: A, Title page.</b> It continues straight from the splash, says what the app does in three lines, and needs no backend work.</p>
+      <p>All four keep today's flow: email, then a 6 digit code that signs in on the sixth digit, a resend wait of 30 seconds and the same error messages. The code step shows the number pad, because the field is focused when it opens.</p>
+      <p>Direction D adds Sign in with Apple and Google. The backend only supports email codes today, so D needs server work before it can ship.</p>
+      <p>Phones are drawn at iPhone 17 Pro size, 402 × 874 points. The address, codes and sample paper are made up for this page.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="glance" style="padding-top:8px;border-top:0">
+    <div class="glance" id="glanceList"></div>
+  </section>
+
+  <section class="sec" id="today">
+    <div class="today">
+      <div class="shot-frame" id="todayShot"></div>
+      <div>
+        <p class="kicker">Today</p>
+        <h2>The current screen</h2>
+        <p style="color:var(--ink2);margin:0 0 14px">This is <code>apps/app/src/sign-in.tsx</code> as it stands in a release build. Everything sits in the top third, and the rest of the screen is white until the keyboard opens.</p>
+        <p style="color:var(--ink2);margin:0 0 14px">The flow around it stays as it is: the splash fades, this screen asks for an email address, the service sends a code, the code step signs in, and a new account goes on to Welcome, which already shows a marked reading sample. Development builds add the demo accounts list under the form.</p>
+        <p style="color:var(--ink2);margin:0">What each direction keeps: the email and code steps, the 30 second resend timer, the error messages from the service, auto-submit on the sixth digit, and the demo accounts in development builds only.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="dirs"></div>
+
+  <section class="sec" id="dev">
+    <div class="sec-head">
+      <div><p class="kicker">Development builds</p><h2>Where the demo accounts go</h2></div>
+      <p>In development builds today, the demo accounts list sits under the form and pushes the screen into a scroll. In every direction it moves behind one dashed line at the foot of the email step, which opens a sheet. Release builds never show the line, as now.</p>
+    </div>
+    <div class="band light"><div class="trio" id="devRow"></div></div>
+  </section>
+
+  <section class="sec" id="copy">
+    <div class="sec-head">
+      <div><p class="kicker">Copy</p><h2>The words on these screens</h2></div>
+      <p>Errors come from the service unchanged. New lines are short and say what happens next. None of them mention a server or claim the account does more than it does today.</p>
+    </div>
+    <table class="copy" id="copyTable"></table>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">Sample text throughout: the address amara@example.org, the codes and the paper "Routed sparse attention for long-document retrieval" are made up, as in <a href="index.html" style="color:var(--ink2)">the Journal prototype</a>. Apple and Google logos are shown only to mark where those buttons would sit. Fonts load from Google Fonts.</div></footer>
+
+<script>
+"use strict";
+
+/* ---------- Icons and marks ---------- */
+const P = {
+  chevL: '<path d="m15 5-7 7 7 7"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7.5 8 5.5 8-5.5"/>',
+  play: '<path d="M8 5.6v12.8a.9.9 0 0 0 1.4.8l10-6.4a.9.9 0 0 0 0-1.6l-10-6.4A.9.9 0 0 0 8 5.6z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z" fill="currentColor" stroke="none"/>',
+  del: '<path d="M9 5.5h10.5a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-6-6.5z"/><path d="m11.5 9.5 5 5M16.5 9.5l-5 5"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>'
+};
+const ic = (n, s = 22) => `<svg class="ico" style="width:${s}px;height:${s}px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+
+const LEFT_PAGE = "M50 28C40 21 24 21 10 25V77C24 73 40 73 50 80Z";
+const RIGHT_PAGE = "M50 28C60 21 76 21 90 25V77C76 73 60 73 50 80Z";
+const LINES = [
+  [19, 41, 38, 80, 0], [19, 41, 48, 150, 0], [19, 35, 58, 220, 0],
+  [59, 81, 37, 290, 0], [59, 81, 48, 360, 1], [59, 75, 59, 430, 0]
+];
+const line = ([x1, x2, y, at, lit]) => `<path class="ln${lit ? " lit" : ""}" d="M${x1} ${y}H${x2}" pathLength="1" style="--d:${at}ms"/>`;
+const mark = size => `<svg class="mk" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+  <g class="pg"><path class="page" d="${LEFT_PAGE}"/>${LINES.slice(0, 3).map(line).join("")}</g>
+  <g class="pg"><path class="page" d="${RIGHT_PAGE}"/><rect class="wash" x="56" y="42" width="28" height="12" rx="1.5"/>${LINES.slice(3).map(line).join("")}</g></svg>`;
+const appIcon = s => `<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="border-radius:23%;display:block" aria-hidden="true"><rect width="100" height="100" fill="#1f3d6b"/><path d="M50 30C41 24 28 24 16 27V73C28 70 41 70 50 76Z" fill="#fff"/><path d="M50 30C59 24 72 24 84 27V73C72 70 59 70 50 76Z" fill="#fff"/><path d="M23 40H42M23 50H42M23 60H37M58 39H77M58 61H72" stroke="#b7c0cf" stroke-width="4" stroke-linecap="round"/><rect x="55" y="44" width="25" height="12" rx="1.5" fill="#cfdcf1"/><path d="M58 50H77" stroke="#1f3d6b" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+const APPLE = `<svg width="18" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>`;
+const GOOGLE = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
+
+/* ---------- Phone parts ---------- */
+const STATUS = `<div class="status"><span>9:41</span><span class="st-r">
+  <svg width="19" height="12" viewBox="0 0 19 12" fill="currentColor"><rect x="0" y="8" width="3.2" height="4" rx="1"/><rect x="5" y="5.5" width="3.2" height="6.5" rx="1"/><rect x="10" y="3" width="3.2" height="9" rx="1"/><rect x="15" y="0" width="3.2" height="12" rx="1"/></svg>
+  <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 2.3c2.4 0 4.6.9 6.2 2.5l1.2-1.2A10.4 10.4 0 0 0 8.5.6 10.4 10.4 0 0 0 1.1 3.6l1.2 1.2a8.7 8.7 0 0 1 6.2-2.5zm0 3.4c1.5 0 2.8.6 3.8 1.5l1.2-1.2A7 7 0 0 0 8.5 4a7 7 0 0 0-5 2l1.2 1.2c1-1 2.3-1.5 3.8-1.5zm0 3.4c.6 0 1.1.2 1.5.6L8.5 11.2 7 9.7c.4-.4.9-.6 1.5-.6z"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".45"/></svg>
+</span></div>`;
+const phone = (inner, theme, extra = "") => `<div class="phone"${theme ? ` data-theme="${theme}"` : ""}><div class="scr ${extra}">${STATUS}${inner}<div class="island"></div><div class="homebar"></div></div></div>`;
+const KEYS = [["1", ""], ["2", "ABC"], ["3", "DEF"], ["4", "GHI"], ["5", "JKL"], ["6", "MNO"], ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"]];
+const keyboard = (suggest = true) => `<div class="kb">
+  <div class="kb-sg">${suggest ? "<small>From Mail</small><b>482913</b>" : ""}</div>
+  <div class="kb-k">${KEYS.map(([n, l]) => `<span>${n}${l ? `<small>${l}</small>` : ""}</span>`).join("")}<span class="nk"></span><span>0</span><span class="nk" style="color:var(--kb-ink)">${ic("del", 24)}</span></div>
+</div>`;
+const boxes = (digits, { active = true, err = false } = {}) => {
+  const cells = [];
+  for (let i = 0; i < 6; i++) {
+    if (i === 3) cells.push('<i class="gap"></i>');
+    const on = active && i === digits.length;
+    cells.push(`<span class="${on ? "on" : ""}">${digits[i] || ""}</span>`);
+  }
+  return `<div class="boxes${err ? " err" : ""}" role="img" aria-label="Six digit code">${cells.join("")}</div>`;
+};
+const field = (value, { err = false, focus = false } = {}) => `<div class="field${err ? " err" : ""}"${focus ? ' style="border-color:var(--accent)"' : ""}><span style="color:var(--ink3)">${ic("mail", 20)}</span>${value ? `<span>${value}</span>${focus ? '<i class="caret"></i>' : ""}` : '<span class="ph">amara@example.org</span>'}</div>`;
+const ADDRESS = "amara@example.org";
+const TERMS = `By continuing you agree to the <a>Terms</a> and the <a>Privacy Policy</a>.`;
+const err = t => `<p class="err-msg" role="alert">${t}</p>`;
+const ERR = {
+  wrong: "That code isn't right. Check it and try again.",
+  expired: "That code has expired. Ask for a new one.",
+  email: "Enter your email address, for example amara@example.org.",
+  apple: "Sign in with Apple didn't finish. Please try again, or use your email address."
+};
+
+/* Sample page text, from the design's sample paper */
+const SAMPLE_P1 = `Each query attends only to the blocks a small router selects, instead of to every token in the document. <span class="cur">Given queries <i>Q</i> and keys <i>K</i>, the router scores each block <i>b</i> and <span class="w">keeps</span> the top <i>k</i> blocks for every query.</span> Attention is then computed as usual within the kept blocks <span class="ct">[Arora &amp; Lin, 2023]</span>.`;
+const SAMPLE_P2 = `With <i>k</i> = 8 and blocks of 256 tokens, each query reads 2,048 tokens regardless of document length.`;
+const wave = () => `<span class="wave" aria-hidden="true">${[6, 11, 16, 9, 13, 7, 4].map(h => `<i style="height:${h}px"></i>`).join("")}</span>`;
+
+/* ---------- Direction A: Title page ---------- */
+const TOC = `<div class="a-toc fadein">
+  <div><i>i</i><p>Add a paper by its arXiv link, or paste its text.</p></div>
+  <div><i>ii</i><p>A natural voice reads it, and the sentence it's on stays marked.</p></div>
+  <div><i>iii</i><p>Citations are skipped. Equations are read in words.</p></div>
+</div>`;
+const A = {
+  email: (opts = {}) => `<div class="a-top">${mark(92)}
+      <div class="a-mast fadein"><b>readaloud</b><small><span>sign in</span><span>email, then a code</span></small></div>${TOC}</div>
+    <div class="a-form fadein"><label class="lbl">Email address</label>${field(opts.value || "", opts)}${opts.error ? err(opts.error) : ""}<button class="btn">Continue</button>
+      <p class="fine">We'll email you a 6 digit code. There's no password.<br>${TERMS}</p>${opts.dev ? '<p class="dev-link">Development build · <b>Demo accounts</b></p>' : ""}</div>`,
+  code: ({ digits, error, wait = "24", expired = false }) => `<div class="a-bar"><span class="ibtn">${ic("chevL")}</span><span class="mid">${mark(26)}readaloud</span></div>
+    <div class="a-code"><div class="rule2"></div>
+      <div class="kick"><span>sign in</span><span>2 of 2</span></div>
+      <h4>Enter the code</h4>
+      <p class="sentto">We sent a 6 digit code to <b>${ADDRESS}</b>. <a>Change</a></p>
+      ${boxes(digits, { err: !!error && !expired, active: !error || expired })}
+      ${error ? err(error) : ""}
+      <p class="resend">${wait ? `Send a new code in ${wait} s` : "<a>Send a new code</a>"}</p>
+    </div>${keyboard(!error)}`
+};
+
+/* ---------- Direction B: Listen first ---------- */
+const B = {
+  email: (opts = {}) => `<div class="b-page">
+      <div class="runh"><span class="sc">sample page</span><span>§2.1</span></div>
+      <div class="sh sub"><span class="n">2.1</span>Routing</div>
+      <p class="rd">${SAMPLE_P1}</p>
+      <p class="rd">${SAMPLE_P2}</p>
+      <div class="b-player"><span class="play">${ic(opts.playing ? "pause" : "play", 22)}</span><div class="rt"><b>${opts.playing ? "Reading this page" : "Hear this page"}</b><small>Read by your iPhone's voice</small></div>${opts.playing ? wave() : '<span class="tm">0:24</span>'}</div>
+    </div>
+    <div class="b-form"><div class="rule2"></div>
+      <h4>Sign in to add your own</h4>
+      <p class="sub">Use your email address. We'll send you a 6 digit code.</p>
+      ${field(opts.value || "", opts)}${opts.error ? err(opts.error) : ""}
+      <button class="btn">Continue</button>
+      <p class="fine">${TERMS}</p>
+    </div>`,
+  code: ({ digits, error, wait = "24" }) => `<div class="b-strip"><div class="rt"><small>sample playing · §2.1 routing</small><b>Given queries Q and keys K, the router scores</b></div><span class="pp">${ic("pause", 18)}</span></div>
+    <div class="b-code">
+      <div style="display:flex;align-items:center;gap:4px;margin:-8px 0 10px -10px;color:var(--accent);font:500 15px var(--sans)">${ic("chevL", 20)}Back</div>
+      <h4>Enter the code</h4>
+      <p class="sentto">Sent to <b>${ADDRESS}</b>. The sample keeps playing while you check your email.</p>
+      ${boxes(digits, { err: !!error })}
+      ${error ? err(error) : ""}
+      <p class="resend">Send a new code in ${wait} s</p>
+    </div>${keyboard(!error)}`
+};
+
+/* ---------- Direction C: Sheet over the page ---------- */
+const C_UNDER = `<div class="c-under">
+    <div class="c-bar">${mark(26)}readaloud</div>
+    <div class="c-head"><small>SAMPLE PREPRINT · 14 PAGES</small><h5>Routed sparse attention for long-document retrieval</h5><div class="au">K. Adeyemi, L. Moreau and S. Tan</div></div>
+    <div class="c-body">
+      <div class="sh"><span class="n"></span>Abstract</div>
+      <p class="rd">Attention over long documents is expensive because every token attends to every other token. <span class="cur">We add a small router that sends each query to a few blocks of the document, so the cost grows with the number of blocks <span class="w">kept</span> instead of the document length.</span> On a retrieval benchmark with documents up to 64k tokens, routing keeps recall at 10 above 0.9 while reading about 3 percent of the tokens.</p>
+      <div class="sh"><span class="n">1</span>Introduction</div>
+      <p class="rd">Dense attention costs <i>O</i>(<i>n</i>²) in the sequence length <i>n</i>, which limits retrieval models to a few thousand tokens <span class="ct">[Arora &amp; Lin, 2023]</span>.</p>
+    </div>
+  </div><div class="c-scrim"></div>`;
+const C = {
+  email: (opts = {}) => `${C_UNDER}<div class="c-sheet">
+      <div class="kick">${wave()}<span>this is how a paper sounds</span></div>
+      <h4>Sign in</h4>
+      <p class="sub">Use your email address, and we'll send you a 6 digit code. Your own papers appear here after that.</p>
+      ${field(opts.value || "", opts)}${opts.error ? err(opts.error) : ""}
+      <button class="btn">Continue</button>
+      <p class="fine">${TERMS}</p>
+    </div>`,
+  code: ({ digits, error, wait = "24", expired = false }) => `${C_UNDER}<div class="c-stack"><div class="c-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h4>Enter the code</h4><a style="color:var(--accent);font:500 15px var(--sans)">Back</a></div>
+      <p class="sentto">Sent to <b>${ADDRESS}</b>.</p>
+      ${boxes(digits, { err: !!error && !expired, active: !error || expired })}
+      ${error ? err(error) : ""}
+      <p class="resend" style="margin-top:14px">${wait ? `Send a new code in ${wait} s` : "<a>Send a new code</a>"}</p>
+    </div>${keyboard(!error)}</div>`
+};
+
+/* ---------- Direction D: Apple and Google ---------- */
+const D = {
+  email: (opts = {}) => `<div class="d-top">${mark(84)}<b>readaloud</b><p>Listen to the papers you need to read.</p></div>
+    <div class="d-form">
+      ${opts.appleError ? err(opts.appleError).replace('class="err-msg"', 'class="err-msg" style="margin:0 0 14px"') : ""}
+      <button class="sso apple">${APPLE}Sign in with Apple</button>
+      <button class="sso google">${GOOGLE}Continue with Google</button>
+      <div class="or">or with your email</div>
+      ${field(opts.value || "", opts)}
+      <button class="btn">Email me a code</button>
+      <p class="fine">${TERMS}</p>
+    </div>`,
+  code: A.code
+};
+
+/* ---------- Today ---------- */
+const TODAY = `<div style="height:50px"></div>
+  <div style="font:500 32px/36px var(--serif);letter-spacing:-.3px;margin:4px 22px 10px">Sign in</div>
+  <div style="font-size:15.5px;line-height:23px;color:var(--ink2);margin:0 22px 22px">Sign in with your email address and a 6 digit code.</div>
+  <div style="margin:0 22px">${field("")}</div>
+  <div style="margin:18px 22px 0"><button class="btn">Continue</button></div>`;
+
+/* ---------- Directions ---------- */
+const DIRS = [
+  {
+    id: "a", letter: "A", name: "Title page", rec: true,
+    glance: "The splash mark rises into a masthead, with three lines on what the app does and the form at the foot.",
+    head: "The mark stays where the splash leaves it, then moves up into a masthead with a double rule. Under it are three contents-style lines on what the app does, and the form sits at the bottom where the thumb is.",
+    shots: [
+      ["Email", "The mark, masthead and contents fill the top. The form sits at the foot.", () => A.email()],
+      ["Code", "Number pad open, with iOS offering the code from Mail. Three digits in.", () => A.code({ digits: "482" })],
+      ["Wrong code", "All six boxes ruled in ink, the service's message under them.", () => A.code({ digits: "482931", error: ERR.wrong, wait: "11" })]
+    ],
+    changes: [
+      "The first screen reads as the start of a journal: the open journal mark, the wordmark over a double rule and three numbered lines, set like the contents on Home.",
+      "The form moves from the top to the bottom, so the empty space above it is gone and the button sits in reach of the thumb.",
+      "The code step gets six drawn boxes, the address with a <b>Change</b> link, and the resend countdown as one quiet line. The sixth digit signs in, as it does today, so the Sign in button goes."
+    ],
+    build: [
+      "<b>Shared mark.</b> Move the mark's drawing out of <code>splash.tsx</code> into one component that both use, so the sign-in mark is the same drawing at 92 points.",
+      "<b>Splash hand-off.</b> When the splash has drawn and the sign-in screen is ready, the splash hides its own mark and the sign-in mark animates from the centre to its slot (about 560 ms with the app's <code>EASE</code>), while the rest fades up. With Reduce Motion on, it cross-fades. The demo at the top of this section shows the timing.",
+      "<b>Code boxes.</b> A new <code>code-boxes.tsx</code>: one hidden <code>TextInput</code> with <code>textContentType=\"oneTimeCode\"</code> under six drawn boxes, so autofill from Mail and Messages and pasting still work.",
+      "<b>Layout.</b> <code>KeyboardAvoidingView</code> stays. The contents lines hide on small screens or when the email keyboard is open, so the field never sits under the keyboard.",
+      "No backend or service changes."
+    ],
+    why: "<b>Why this one.</b> It carries on from the splash with the same drawing in the same place, so launch and sign-in feel like one motion. It explains the app in three lines without repeating the reading sample that Welcome shows a moment later. It's the smallest build of the four: one shared component, one new code input and a layout change, all inside the email code flow that exists."
+  },
+  {
+    id: "b", letter: "B", name: "Listen first", rec: false,
+    glance: "A sample page above the form, with a play button that reads it aloud before you sign in.",
+    head: "The top half is a page from the sample paper, set as the reader sets it, with the current sentence marked. A play button reads it aloud with the phone's own voice, so someone can hear the app before giving an address.",
+    shots: [
+      ["Email, playing", "The sample is playing. The marked sentence follows the voice.", () => B.email({ playing: true })],
+      ["Code", "The page shrinks to a now-reading strip, and the sample keeps playing.", () => B.code({ digits: "482" })],
+      ["Not an email address", "The field is ruled in ink with the message under it.", () => B.email({ value: "amara@example", error: ERR.email })]
+    ],
+    changes: [
+      "The screen shows the product: a typeset page with the sentence wash, the ink-blue word and a struck-through citation.",
+      "A new reader can press play and hear a paper read before signing in. The sample uses the device voices that onboarding already plays.",
+      "The code step keeps a strip at the top with the sentence still being read, so leaving for Mail doesn't feel like leaving the app."
+    ],
+    build: [
+      "<b>Reading sample.</b> <code>reading-sample.tsx</code> already draws these two sentences. It needs a larger setting and a second paragraph.",
+      "<b>Playback signed out.</b> <code>playVoiceSample</code> in <code>voice-choices.ts</code> uses device voices, so it should work without an account. Moving the wash sentence by sentence and colouring the spoken word needs word timings from the speech callbacks.",
+      "<b>Audio session.</b> Keeping the sample playing while the person switches to Mail needs the playback audio category set before sign-in.",
+      "<b>Overlap with Welcome.</b> Welcome shows the same sample a moment later. Welcome's first step would need different content, or this screen repeats it.",
+      "Code boxes as in A. No backend changes."
+    ]
+  },
+  {
+    id: "c", letter: "C", name: "Sheet over the page", rec: false,
+    glance: "A full sample paper behind a sign-in sheet, so the app is already open underneath.",
+    head: "The whole screen is the opening of the sample paper in the reader, with its title block and abstract. Sign-in is a sheet that rises over it, so the first impression is the reader and the form is the one thing in front of it.",
+    shots: [
+      ["Email", "The reader shows under a light scrim. The sheet can't be dismissed.", () => C.email()],
+      ["Code", "The sheet sits on the number pad, with the paper still visible above.", () => C.code({ digits: "482" })],
+      ["Code expired", "The boxes clear, the message explains, and resend is ready at once.", () => C.code({ digits: "", error: ERR.expired, wait: "", expired: true })]
+    ],
+    changes: [
+      "The first screen looks like the app in use rather than a form, using the existing sheet style.",
+      "The sheet holds both steps, so the change from email to code is a height change instead of a new screen.",
+      "The scrim lowers the contrast of the page behind. That's deliberate, but it means the page is for atmosphere and isn't readable."
+    ],
+    build: [
+      "<b>Page behind.</b> Rendering the reader's title block and body without a document in the library means a static sample view, or a reader page that accepts fixed sample content. That's the largest piece here.",
+      "<b>Sheet.</b> Reuses the sheet look from <code>sheet-page.tsx</code>, but it must not close on a swipe or a tap on the scrim, which is different from every other sheet in the app.",
+      "<b>Keyboard.</b> The sheet has to ride on the keyboard for both the email and number pads, and the step change animates its height.",
+      "<b>Accessibility.</b> VoiceOver must skip the page behind; the sheet is modal.",
+      "Code boxes as in A. No backend changes."
+    ]
+  },
+  {
+    id: "d", letter: "D", name: "Apple and Google first", rec: false, needs: true,
+    glance: "Sign in with Apple and Google above the email code. Needs backend work.",
+    head: "The mark, wordmark and one line on what the app is for sit in the upper half. Below are Sign in with Apple and Continue with Google, then the email code as the third choice. The code step is the same as in A.",
+    shots: [
+      ["Email", "Apple and Google first, the email code under a ruled divider.", () => D.email()],
+      ["Code", "Only the email path reaches this step. It's the same as A.", () => D.code({ digits: "482" })],
+      ["Apple didn't finish", "Shown above the buttons. Cancelling the Apple sheet shows nothing.", () => D.email({ appleError: ERR.apple })]
+    ],
+    changes: [
+      "Most people can sign in with one tap and no code, which removes the trip to Mail for them.",
+      "The email code stays for people who use neither account.",
+      "The screen gets busier: three choices and a divider instead of one field."
+    ],
+    build: [
+      "<b>Backend first.</b> The account service only supports email codes. It needs endpoints that verify an Apple identity token and a Google ID token, create or find the account, and link it to an existing account with the same email address. Apple's private relay addresses won't match an existing email, so linking needs a plan.",
+      "<b>Core.</b> New methods on the account service in <code>packages/core</code>, and fake implementations in <code>apps/app/src</code> for development builds.",
+      "<b>App.</b> <code>expo-apple-authentication</code> and a native Google sign-in library, with a client ID per platform and a development build. Both add native configuration.",
+      "<b>App Review.</b> Guideline 4.8 asks apps that offer a third-party login such as Google to also offer an equivalent privacy-focused option, which Sign in with Apple meets. Offering Google means keeping Apple. The privacy policy needs updating too.",
+      "<b>Account deletion.</b> Apple requires revoking the Apple token when an account is deleted."
+    ]
+  }
+];
+
+/* ---------- Render ---------- */
+const shot = (title, cap, html, theme) => `<figure class="shot"><div class="shot-frame">${phone(html, theme)}</div><figcaption><b>${title}</b><span>${cap}</span></figcaption></figure>`;
+
+document.getElementById("wm").innerHTML = `${appIcon(26)}readaloud <small>sign-in options</small>`;
+document.getElementById("todayShot").innerHTML = phone(TODAY, "light");
+document.getElementById("glanceList").innerHTML = DIRS.map(d => `<a href="#${d.id}"><i>direction ${d.letter.toLowerCase()}${d.rec ? " · recommended" : ""}${d.needs ? " · needs backend" : ""}</i><b>${d.name}</b><span>${d.glance}</span></a>`).join("");
+
+document.getElementById("dirs").innerHTML = DIRS.map(d => `
+  <section class="sec" id="${d.id}">
+    <div class="sec-head">
+      <div><p class="kicker">Direction ${d.letter}</p><h2>${d.name}${d.rec ? '<span class="badge rec">Recommended</span>' : ""}${d.needs ? '<span class="badge needs">Needs backend work</span>' : ""}</h2></div>
+      <p>${d.head}</p>
+    </div>
+    ${d.rec ? `<div class="stage">
+      <div class="stage-frame" id="liveFrame"></div>
+      <div class="stage-side">
+        <p class="kicker">From the splash</p>
+        <h3 style="font:500 24px/1.2 var(--serif);color:var(--ink);margin:0 0 12px">The splash carries on into the screen</h3>
+        <ol>
+          <li>The pages open and the lines draw in reading order, as <code>splash.tsx</code> does today.</li>
+          <li>The lit line gets its wash.</li>
+          <li>Instead of fading out, the mark shrinks and rises to its place above the masthead.</li>
+          <li>The masthead, the contents lines and the form fade up under it.</li>
+        </ol>
+        <p>The phone follows the page's light or dark setting. With Reduce Motion on, the mark appears in place and the rest fades in.</p>
+        <button class="replay" id="replay" type="button">${ic("play", 18)}Play again</button>
+      </div>
+    </div>` : ""}
+    <div class="band light"><p class="band-label">Light</p><div class="trio">${d.shots.map(([t, c, f]) => shot(t, c, f(), "light")).join("")}</div></div>
+    <div class="band dark"><p class="band-label">Dark</p><div class="trio">${d.shots.map(([t, c, f]) => shot(t, c, f(), "dark")).join("")}</div></div>
+    <div class="dnotes">
+      <div><h3>What it changes</h3>${d.changes.map(x => `<p>${x}</p>`).join("")}</div>
+      <div><h3>What building it takes</h3><ul>${d.build.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    </div>
+    ${d.why ? `<div class="why">${d.why}</div>` : ""}
+  </section>`).join("");
+
+/* Development builds */
+const DEMO = [
+  ["Amara Okafor", "researcher@demo.readaloud.app", "Free trial, day 2 · 6 papers"],
+  ["Daniel Brandt", "systems@demo.readaloud.app", "Yearly plan · 5 papers"],
+  ["Mei Sato", "maths@demo.readaloud.app", "Trial ended 3 days ago · 4 papers"],
+  ["New reader", "new@demo.readaloud.app", "Free, not onboarded · no papers"]
+];
+const devSheet = `<div style="position:absolute;inset:0;background:var(--scrim);z-index:70"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;z-index:80;background:var(--surface);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:8px 24px 46px">
+    <div style="width:38px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 16px"></div>
+    <h4 style="font:500 24px/1.2 var(--serif);margin:0 0 4px">Demo accounts</h4>
+    <p style="margin:0 0 10px;color:var(--ink3);font-size:13.5px">Development build. Each account signs in at once with its own papers and plan. The code for any address is 000000.</p>
+    ${DEMO.map(([n, e, p]) => `<div class="opt-row"><span class="vo">${n[0]}</span><div class="rt"><b>${n}</b><span>${e}<br>${p}</span></div></div>`).join("")}
+  </div>`;
+document.getElementById("devRow").innerHTML = [
+  shot("Email, development build", "One dashed line at the foot. Release builds don't have it.", A.email({ dev: true }), "light"),
+  shot("Demo accounts sheet", "The same rows as today's list, in a sheet.", A.email({ dev: true }) + devSheet, "light"),
+  shot("Code, development build", "The development code note stays under the resend line.", A.code({ digits: "" }).replace('</p>\n    </div>', '</p><p class="fine" style="margin-top:6px">Development build: the code is 000000.</p>\n    </div>'), "light")
+].join("");
+
+/* Copy table */
+const COPY = [
+  ["Masthead notes (A)", "sign in · email, then a code; sign in · 2 of 2", "New"],
+  ["Contents lines (A)", "Add a paper by its arXiv link, or paste its text. / A natural voice reads it, and the sentence it's on stays marked. / Citations are skipped. Equations are read in words.", "From Welcome"],
+  ["Under the button (A)", "We'll email you a 6 digit code. There's no password.", "New"],
+  ["Terms line (all)", "By continuing you agree to the Terms and the Privacy Policy.", "New"],
+  ["Code step lead", "We sent a 6 digit code to amara@example.org. Change", "Reworded"],
+  ["Resend", "Send a new code in 24 s / Send a new code", "Today"],
+  ["Sample player (B)", "Hear this page / Reading this page / Read by your iPhone's voice", "New"],
+  ["Form heading (B)", "Sign in to add your own / Use your email address. We'll send you a 6 digit code.", "New"],
+  ["Code step (B)", "Sent to amara@example.org. The sample keeps playing while you check your email.", "New"],
+  ["Sheet (C)", "this is how a paper sounds / Use your email address, and we'll send you a 6 digit code. Your own papers appear here after that.", "New"],
+  ["Tagline (D)", "Listen to the papers you need to read.", "Store headline"],
+  ["Buttons (D)", "Sign in with Apple / Continue with Google / or with your email / Email me a code", "New, needs backend"],
+  ["Apple error (D)", ERR.apple, "New, needs backend"],
+  ["Errors", `${ERR.email} / ${ERR.wrong} / ${ERR.expired}`, "Today, from the service"]
+];
+document.getElementById("copyTable").innerHTML = `<thead><tr><th>Where</th><th>Text</th><th>Source</th></tr></thead><tbody>${COPY.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody>`;
+
+/* ---------- Live splash hand-off ---------- */
+const liveFrame = document.getElementById("liveFrame");
+let timers = [];
+function playLive() {
+  timers.forEach(clearTimeout);
+  timers = [];
+  liveFrame.innerHTML = phone(A.email(), null, "live pre");
+  const scr = liveFrame.querySelector(".scr");
+  const mk = scr.querySelector(".a-top > .mk");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) {
+    requestAnimationFrame(() => scr.classList.remove("pre"));
+    return;
+  }
+  // Start the mark at the splash's size and place: 120 points, centred.
+  const s = scr.getBoundingClientRect(), r = mk.getBoundingClientRect(), k = s.width / 402;
+  const dx = 201 - (r.left - s.left + r.width / 2) / k, dy = 437 - (r.top - s.top + r.height / 2) / k;
+  mk.style.transform = `translate(${dx}px, ${dy}px) scale(${120 / 92})`;
+  scr.classList.add("drawing");
+  timers.push(setTimeout(() => {
+    scr.classList.remove("pre");
+    mk.style.transform = "";
+  }, 1000));
+}
+playLive();
+document.getElementById("replay").addEventListener("click", playLive);
+
+/* ---------- Theme ---------- */
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem("ra-theme", t); } catch (e) {}
+  document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
+}
+document.querySelectorAll("[data-theme-set]").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
+setTheme(document.documentElement.getAttribute("data-theme"));
+</script>
+</body>
+</html>

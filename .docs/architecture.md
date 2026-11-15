@@ -33,7 +33,7 @@ both themes, then resets every demo account to its fixtures and plan.
 ## Builds
 
 - **Development** (`pnpm --filter app ios`, Metro on 8153): the fakes, the demo accounts and
-  their fixtures, the "Demo accounts" picker on sign-in and the developer tools (`/dev`).
+  their fixtures, the "Demo accounts" sheet on sign-in and the developer tools (`/dev`).
 - **Release** (`xcodebuild -configuration Release`): the same fakes, without any of the above.
   Each is required inside `if (__DEV__)`, which Metro removes from a production bundle.
   `apps/app/release-check.sh` exports a production bundle and fails on fixture titles or
@@ -91,6 +91,8 @@ use its simulator, its ports (8160 to 8169) or its DerivedData.
   changing any of them; `app.config.ts` points at the PNGs it writes.
 - **Splash:** the native splash shows the mark with its pages almost flat, and `src/splash.tsx`
   takes over on the same frame: the pages open, the lines draw in, one line lights, and the mark
-  fades once the first screen is ready. `SPLASH_SIZE` in `src/brand.ts` sets its size for both.
+  fades once the first screen is ready. When that screen is sign-in, the mark doesn't fade: sign-in
+  takes it over and moves it up into its masthead. `SPLASH_SIZE` in `src/brand.ts` sets its size
+  for both, and `src/journal-mark.tsx` draws the mark for the splash and sign-in.
 - Must not share a look with Listening, LingerCam, Oncesaid or lumischool (App Store guideline
   4.3); see the brief in `.docs/design-system.md`.
