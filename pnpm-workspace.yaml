@@ -1,7 +1,6 @@
 packages:
   - "apps/*"
   - "packages/*"
-  - "scripts"
 
 # One version of each native module: Expo supports a single React Native version per monorepo.
 # Expo and React pins match ../oncesaid and ../lingercam so the repos move together.

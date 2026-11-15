@@ -6,8 +6,8 @@ import { Splash } from "./splash.tsx";
 import { useStartup } from "./startup.ts";
 import { usePalette } from "./use-palette.ts";
 
-// Expo Router warns when a Stack.Protected guard flips (signing out, or the dev account switch)
-// while some of its routes aren't mounted. Nothing is lost; the guard's redirect still runs.
+// Expo Router warns when a Stack.Protected guard flips (signing in or out) while some of its
+// routes aren't mounted. Nothing is lost; the guard's redirect still runs.
 LogBox.ignoreLogs(["The action 'REMOVE_ROUTES'"]);
 
 const SHEET = {
@@ -80,12 +80,6 @@ function Screens({ signedIn, onboarded }: { signedIn: boolean; onboarded: boolea
                 </Stack.Protected>
                 <Stack.Protected guard={!signedIn} redirectTo={home}>
                     <Stack.Screen name="sign-in" />
-                    <Stack.Protected guard={__DEV__}>
-                        <Stack.Screen name="sheet/demo-accounts" options={sheet} />
-                    </Stack.Protected>
-                </Stack.Protected>
-                <Stack.Protected guard={__DEV__}>
-                    <Stack.Screen name="dev/[account]" />
                 </Stack.Protected>
             </Stack>
         </>

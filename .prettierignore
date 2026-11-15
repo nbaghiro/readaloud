@@ -2,9 +2,9 @@ apps/app/expo-env.d.ts
 .scratchpad/
 .ref/
 pnpm-lock.yaml
-apps/app/fixtures/demo/
+apps/api/papers/
 packages/arxiv/fixtures/
-scripts/.cache/
+apps/api/tools/.cache/
 # Screen gallery: captures, a hand-written page and its Maestro flow.
 .docs/design/
 # Written before the tooling existed; kept exactly as authored.

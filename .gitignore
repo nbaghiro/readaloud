@@ -22,6 +22,6 @@ GoogleService-Info.plist
 .claude/worktrees/
 apps/app/expo-env.d.ts
 .ref/
-# Downloads the demo data build caches between runs.
-scripts/.cache/
+# Downloads the papers build caches between runs.
+apps/api/tools/.cache/
 .scratchpad/qa/

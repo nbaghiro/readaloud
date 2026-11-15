@@ -1,13 +1,11 @@
 import { isServiceError } from "@readaloud/core/service-error";
 import { cleanCode, CODE_LENGTH, secondsUntil } from "@readaloud/core/sign-in-code";
-import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
 import {
     Animated,
     Keyboard,
     KeyboardAvoidingView,
-    Pressable,
     StyleSheet,
     Text,
     useWindowDimensions,
@@ -17,7 +15,6 @@ import {
     type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { demoSignIn } from "./backend.ts";
 import { BRAND, SPLASH_SIZE } from "./brand.ts";
 import { Button, IconButton } from "./button.tsx";
 import { CodeBoxes } from "./code-boxes.tsx";
@@ -284,30 +281,8 @@ function EmailStep({
                     </Text>
                     .
                 </Text>
-                {__DEV__ && demoSignIn !== null ? <DemoAccountsLine /> : null}
             </FadeUp>
         </>
-    );
-}
-
-function DemoAccountsLine() {
-    const palette = usePalette();
-    return (
-        <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Demo accounts"
-            accessibilityHint="Development build"
-            onPress={() => router.push("/sheet/demo-accounts")}
-            style={({ pressed }) => [
-                styles.devLine,
-                { borderTopColor: palette.line2, opacity: pressed ? 0.6 : 1 },
-            ]}
-        >
-            <Text style={[styles.devText, { color: palette.ink3 }]}>
-                Development build ·{" "}
-                <Text style={[styles.devLink, { color: palette.accent }]}>Demo accounts</Text>
-            </Text>
-        </Pressable>
     );
 }
 
@@ -389,11 +364,6 @@ function CodeStep({
                         Send a new code
                     </Text>
                 )}
-                {__DEV__ && demoSignIn !== null ? (
-                    <Text style={[styles.fine, styles.devCode, { color: palette.ink3 }]}>
-                        Development build: the code is {demoSignIn.code}.
-                    </Text>
-                ) : null}
             </View>
         </>
     );
@@ -576,9 +546,6 @@ const styles = StyleSheet.create({
         marginTop: 12,
         marginHorizontal: 8,
     },
-    devLine: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderStyle: "dashed" },
-    devText: { fontFamily: FONT.sansMedium, fontSize: 13, textAlign: "center" },
-    devLink: { fontFamily: FONT.sansSemiBold },
     bar: { flexDirection: "row", alignItems: "center", height: 46, paddingHorizontal: 12 },
     barMiddle: {
         ...StyleSheet.absoluteFill,
@@ -618,5 +585,4 @@ const styles = StyleSheet.create({
         fontVariant: ["tabular-nums"],
     },
     resendLink: { fontFamily: FONT.sansSemiBold },
-    devCode: { marginTop: 6 },
 });

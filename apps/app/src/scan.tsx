@@ -10,7 +10,6 @@ import { Animated, Linking, Pressable, StyleSheet, Text, View } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { backend } from "./backend.ts";
-import { demoFixtures } from "./demo-fixtures.ts";
 import { FONT } from "./fonts.ts";
 import { Icon } from "./icons.tsx";
 import { newId } from "./ids.ts";
@@ -32,13 +31,18 @@ const CAM = {
 const PAGE = { width: 252, height: 340, top: 92, tilt: "-3.5deg" };
 
 /**
- * Real page images for a phone without a camera, such as the simulator: page 1 of each demo
- * paper. Development builds only, like the fixtures they come from.
+ * Page images for a phone without a camera, such as the simulator: page 1 of three CC BY 4.0
+ * arXiv papers (2312.00752, 2309.06180, 2211.05102). Development builds only: Metro drops the
+ * requires from a release bundle.
  */
-const SAMPLE_PAGES: number[] =
-    demoFixtures?.papers
-        .map((paper) => demoFixtures?.image(`fixture:${paper.dir}/cover.webp`) ?? null)
-        .filter((page) => page !== null) ?? [];
+let SAMPLE_PAGES: number[] = [];
+if (__DEV__) {
+    SAMPLE_PAGES = [
+        require("../assets/dev/scan-page-1.webp"),
+        require("../assets/dev/scan-page-2.webp"),
+        require("../assets/dev/scan-page-3.webp"),
+    ];
+}
 
 type Mode = "checking" | "camera" | "sample" | "none";
 

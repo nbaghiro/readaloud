@@ -139,7 +139,7 @@ export function Onboarding({
                         </Lead>
                         <View
                             style={[
-                                styles.demo,
+                                styles.sample,
                                 { borderTopColor: palette.line, borderBottomColor: palette.line },
                             ]}
                         >
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     },
     lead: { fontFamily: FONT.sans, fontSize: 15.5, lineHeight: 23, marginHorizontal: 22 },
     note: { fontSize: 13, lineHeight: 19, marginTop: 12 },
-    demo: {
+    sample: {
         marginTop: 24,
         marginHorizontal: 22,
         paddingVertical: 12,

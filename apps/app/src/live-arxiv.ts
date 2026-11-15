@@ -1,15 +1,21 @@
 import { fetchPaper } from "@readaloud/arxiv/fetch-paper";
+import { ServiceError } from "@readaloud/core/service-error";
+import { OFFLINE_MESSAGE } from "./api.ts";
 import { BRAND } from "./brand.ts";
-import type { ArxivPaperSource } from "./fake-ingest.ts";
+import type { ArxivPaperSource } from "./device-ingest.ts";
+import { networkFlags } from "./network-flags.ts";
 
-/** A paper that isn't in the fixtures, fetched from arXiv and parsed on the phone. */
+/** An arXiv paper fetched from arXiv and parsed on the phone. */
 export const liveArxivPaper: ArxivPaperSource = async (arxivId, version, { signal, step }) => {
+    const flags = networkFlags();
+    if (flags.offline) throw new ServiceError("network", OFFLINE_MESSAGE);
+    if (flags.slow) await new Promise((resolve) => setTimeout(resolve, 2000));
     const paper = await fetchPaper(
         { id: arxivId, version },
         {
             id: "live",
             signal,
-            userAgent: `${BRAND.name}/0.1 (development build)`,
+            userAgent: `${BRAND.name}/0.1`,
             onStage: (stage) => {
                 if (stage === "metadata") step("fetch");
                 if (stage === "parse") step("read");

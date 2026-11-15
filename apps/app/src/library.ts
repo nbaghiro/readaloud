@@ -962,6 +962,18 @@ export function useJob(id: string): IngestJob | null {
     );
 }
 
+/** A job as this phone last saw it, or null. */
+export function storedJob(id: string): IngestJob | null {
+    const account = accountId;
+    if (account === null) return null;
+    const row = database().getFirstSync<JobRow>(
+        "SELECT * FROM ingest_jobs WHERE id = ? AND account_id = ? AND deleted_at IS NULL",
+        id,
+        account,
+    );
+    return row === null ? null : toLocalJob(row);
+}
+
 /** Jobs this phone last saw queued or running, to check with the service after a restart. */
 export function unfinishedJobs(): IngestJob[] {
     const account = accountId;
@@ -1009,12 +1021,6 @@ export function clearAccount(account: string): void {
             );
         }
     });
-    cache.clear();
-    notify(false);
-}
-
-/** Forgets cached query results, after the database file is replaced. */
-export function resetLibraryCache(): void {
     cache.clear();
     notify(false);
 }

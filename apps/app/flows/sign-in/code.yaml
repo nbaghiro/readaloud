@@ -1,14 +1,16 @@
 appId: app.readaloud
-name: Sign in with an email and the development code
+name: Sign in with an email and a code, after a wrong one
 ---
 - runFlow:
-    file: ../_as.yaml
+    file: ../_launch.yaml
     env:
-      ACCOUNT: out
-      WAIT: "Continue"
+      CLEAR: "1"
+- extendedWaitUntil:
+    visible: "Email address.*"
+    timeout: 30000
 - takeScreenshot: sign-in
 - tapOn: "Email address.*"
-- inputText: "maths@demo.readaloud.app"
+- inputText: "mei.sato@example.org"
 - tapOn: "Continue"
 - extendedWaitUntil:
     visible: "Enter the code"
@@ -21,7 +23,7 @@ name: Sign in with an email and the development code
     timeout: 10000
 - takeScreenshot: sign-in-wrong-code
 - eraseText: 6
-- inputText: "000000"
+- inputText: "246810"
 - extendedWaitUntil:
     visible: "Library"
     timeout: 20000

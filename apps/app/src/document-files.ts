@@ -124,10 +124,3 @@ export function deleteDocumentFiles(accountId: string, documentId?: string): voi
             : new Directory(Paths.document, "library", accountId, documentId);
     if (directory.exists) directory.delete();
 }
-
-/** Removes every saved body for every account: "Reset to fixtures". */
-export function deleteAllDocumentFiles(): void {
-    memory.clear();
-    const directory = new Directory(Paths.document, "library");
-    if (directory.exists) directory.delete();
-}

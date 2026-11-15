@@ -16,7 +16,9 @@
         "test": "pnpm -r --if-present test",
         "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
         "flows": "pnpm --filter app flows",
-        "api": "sh apps/api/run.sh"
+        "api": "sh apps/api/run.sh",
+        "seed": "pnpm --filter api seed",
+        "papers:build": "pnpm --filter api papers:build"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",

@@ -11,13 +11,6 @@ export const BRAND = {
     scheme: "readaloud",
     /** Placeholder until the name is decided. */
     bundleId: "app.readaloud",
-    /**
-     * Placeholder on a reserved example domain until the app has its own. Forwarding addresses are
-     * `<local part>@<this domain>`.
-     */
-    emailInDomain: "inbox.example.com",
-    /** Demo account emails use this domain. Development builds only. */
-    demoDomain: "demo.readaloud.app",
     publisher: "GalleoApp, Inc.",
     /** Placeholder: Apple's standard licence agreement, until the app has its own terms. */
     termsUrl: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",

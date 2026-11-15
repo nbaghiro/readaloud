@@ -2,11 +2,10 @@ import type { CodeRequest } from "@readaloud/core/account";
 import { normalizeEmail } from "@readaloud/core/sign-in-code";
 import { toServiceError, type ServiceError } from "@readaloud/core/service-error";
 import { useSyncExternalStore } from "react";
-import { backend, demoSignIn } from "./backend.ts";
-import { deleteDatabase, openDatabase } from "./database.ts";
-import { demoAccountFor, demoFixtures, type DemoAccount } from "./demo-fixtures.ts";
-import { deleteAllDocumentFiles, deleteDocumentFiles } from "./document-files.ts";
-import { clearAccount, pendingRecords, resetLibraryCache, setLibraryAccount } from "./library.ts";
+import { backend } from "./backend.ts";
+import { openDatabase } from "./database.ts";
+import { deleteDocumentFiles } from "./document-files.ts";
+import { clearAccount, pendingRecords, setLibraryAccount } from "./library.ts";
 import { closePlayback } from "./playback.ts";
 import { pullAll, pushNow, startSync, stopSync } from "./sync.ts";
 
@@ -132,42 +131,4 @@ export async function signOut(
 export async function deleteAccount(): Promise<void> {
     await backend.account.deleteAccount();
     await finishSignOut();
-}
-
-/** The demo account behind the current session, in development builds. */
-export function currentDemoAccount(): DemoAccount | null {
-    return state.status === "signedIn" ? demoAccountFor(state.email) : null;
-}
-
-/** Signs in to a demo account with the development code. Development builds only. */
-export async function signInAsDemo(key: DemoAccount["key"]): Promise<void> {
-    const account = demoFixtures?.accounts.find((candidate) => candidate.key === key);
-    if (demoSignIn === null || account === undefined) return;
-    if (state.status === "signedIn") {
-        if (state.email === account.email) return;
-        await signOut({ discard: true });
-    }
-    await signIn(account.email, demoSignIn.code);
-}
-
-/**
- * Deletes both databases and every saved body, then signs in again as the same demo account,
- * which seeds it fresh from the fixtures. Development builds only.
- */
-export async function resetToFixtures(): Promise<void> {
-    if (demoSignIn === null) return;
-    const demoServer = demoSignIn;
-    const demo = currentDemoAccount();
-    closePlayback();
-    stopSync();
-    await backend.purchases.identify(null).catch(() => undefined);
-    setLibraryAccount(null);
-    setState({ status: "loading" });
-    await deleteDatabase();
-    await demoServer.resetServer();
-    deleteAllDocumentFiles();
-    resetLibraryCache();
-    await openDatabase();
-    setState({ status: "signedOut", error: null });
-    if (demo !== null) await signIn(demo.email, demoServer.code);
 }

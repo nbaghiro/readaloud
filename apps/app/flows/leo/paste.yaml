@@ -1,0 +1,26 @@
+appId: app.readaloud
+name: Paste text and listen to it
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      EMAIL: leo.martin@example.org
+      WAIT: "Listen to the papers you need to read"
+- tapOn: "Skip"
+- tapOn: "Continue with 3 free documents"
+- tapOn: "Paste text"
+- tapOn: "Text to add.*"
+- inputText: "Attention lets each token look at every other token. The cost grows with the square of the length. Sparse attention keeps only the blocks a router selects."
+- takeScreenshot: new-paste
+- tapOn: "Add to library"
+- runFlow: ../_allow.yaml
+- extendedWaitUntil:
+    visible: "Choose what to hear"
+    timeout: 60000
+- tapOn: "Start listening.*"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 30000
+# The page sets soft hyphens in long words.
+- assertVisible: ".*At\\u00AD?ten\\u00AD?tion lets each token look at every other token.*"
+- tapOn: "Pause"

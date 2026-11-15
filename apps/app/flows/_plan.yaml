@@ -1,4 +1,4 @@
-# Signs in as ${ACCOUNT} on plan ${PLAN}, opens the paywall from Settings and checks ${TITLE},
+# Signs in as ${EMAIL}, whose plan is ${PLAN}, opens the paywall from Settings and checks ${TITLE},
 # then checks speed gating in the player: ${FAST} is "open" when 3x applies, "paywall" when it asks.
 appId: app.readaloud
 ---
@@ -15,7 +15,7 @@ appId: app.readaloud
 - assertVisible: "Restore purchase"
 - assertVisible: "Terms"
 - assertVisible: "Privacy"
-- takeScreenshot: ${ACCOUNT}-paywall-${PLAN}
+- takeScreenshot: paywall-${PLAN}
 - tapOn: "Close"
 - tapOn: "Library"
 - tapOn:

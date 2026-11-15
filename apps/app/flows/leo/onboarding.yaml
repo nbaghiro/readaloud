@@ -1,0 +1,39 @@
+appId: app.readaloud
+name: A new reader goes through onboarding and the free path to an empty Home
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      EMAIL: leo.martin@example.org
+      WAIT: "Listen to the papers you need to read"
+- assertVisible: "Step 1 of 4"
+- takeScreenshot: new-onboarding-1
+- tapOn: "Continue"
+- assertVisible: "What will you listen to?"
+- tapOn: "Research papers"
+- tapOn: "Technical articles"
+- takeScreenshot: new-onboarding-2
+- tapOn: "Continue"
+- assertVisible: "Choose a voice"
+- tapOn: "Maren.*"
+- takeScreenshot: new-onboarding-3
+- tapOn: "Continue"
+- assertVisible: "What should be skipped?"
+- assertVisible: "Inline citations.*"
+- takeScreenshot: new-onboarding-4
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Try everything free for 7.days"
+    timeout: 10000
+- assertVisible: "Start free trial"
+- takeScreenshot: new-paywall-free
+- tapOn: "Continue with 3 free documents"
+- extendedWaitUntil:
+    visible: "Papers you add will appear here."
+    timeout: 10000
+- assertVisible: "readaloud"
+- takeScreenshot: new-home-empty
+# The choices were kept.
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Voice, Maren.*"

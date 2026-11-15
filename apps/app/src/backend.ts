@@ -6,11 +6,11 @@ import type { NarrationService } from "@readaloud/core/narration";
 import { effectiveState } from "@readaloud/core/plan";
 import type { PurchasesService } from "@readaloud/core/purchases";
 import type { VoicesService } from "@readaloud/core/voices";
-import { DEV_CODE, fakeAccount } from "./fake-account.ts";
-import { fakeEmailIn } from "./fake-email-in.ts";
-import { createFakeIngest } from "./fake-ingest.ts";
-import { fakeLibrarySync } from "./fake-library-sync.ts";
-import { deleteServerDatabase } from "./fake-server.ts";
+import { createDeviceIngest } from "./device-ingest.ts";
+import { httpAccount } from "./http-account.ts";
+import { httpEmailIn } from "./http-email-in.ts";
+import { addDocument, httpLibrarySync } from "./http-library-sync.ts";
+import { libraryItems, storedJob } from "./library.ts";
 import { liveArxivPaper } from "./live-arxiv.ts";
 import { deviceNarration } from "./narration-device.ts";
 import { revenueCatPurchases } from "./purchases-revenuecat.ts";
@@ -18,8 +18,9 @@ import { stubPurchases } from "./purchases-stub.ts";
 import { deviceVoices } from "./voices-device.ts";
 
 /**
- * Every server concern, chosen in one place. Screens import `backend` and nothing else, so an
- * HTTP implementation replaces a fake here with no screen changes.
+ * Every server concern, chosen in one place. Screens import `backend` and nothing else. Account,
+ * library sync and email-in go to the API (`src/api.ts`); ingest, narration and voices run on the
+ * phone; purchases go through RevenueCat when it has a key.
  */
 export type Backend = {
     account: AccountService;
@@ -38,25 +39,17 @@ const purchases: PurchasesService = revenueCatKey
     : stubPurchases;
 
 export const backend: Backend = {
-    account: fakeAccount,
-    library: fakeLibrarySync,
-    ingest: createFakeIngest({
-        // A server would know the plan from the store's notifications; the fake asks the store.
+    account: httpAccount,
+    library: httpLibrarySync,
+    ingest: createDeviceIngest({
         planState: async () => effectiveState(await purchases.entitlement(), Date.now()),
         arxivPaper: liveArxivPaper,
+        libraryItems,
+        addDocument,
+        storedJob,
     }),
     narration: deviceNarration,
     voices: deviceVoices,
     purchases,
-    emailIn: fakeEmailIn,
+    emailIn: httpEmailIn,
 };
-
-/**
- * What the demo accounts need from the fakes: the code they accept and a way to wipe the fake
- * server. Null in release builds and once `account` is a real service, so the sign-in screen's
- * demo picker and development note go away with the fake.
- */
-export const demoSignIn: { code: string; resetServer: () => Promise<void> } | null =
-    __DEV__ && backend.account === fakeAccount
-        ? { code: DEV_CODE, resetServer: deleteServerDatabase }
-        : null;

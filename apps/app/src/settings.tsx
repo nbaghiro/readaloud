@@ -375,7 +375,7 @@ export function Settings() {
                             <OptionRow
                                 first
                                 title="Developer tools"
-                                note="Demo accounts, plan state, network and resets"
+                                note="Network, narration cache and voices"
                                 chevron
                                 onPress={() => router.push("/dev")}
                             />

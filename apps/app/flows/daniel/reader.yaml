@@ -1,0 +1,28 @@
+appId: app.readaloud
+name: Daniel reads in dark, with an algorithm block in FlashAttention-2
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      EMAIL: daniel.brandt@example.org
+- assertVisible: "FlashAttention-2: Faster Attention with Better Parallelism.*"
+- assertVisible: "Efficient Memory Management for Large Language Model Serving.*"
+- takeScreenshot: daniel-home-dark
+- tapOn: "FlashAttention-2: Faster Attention with Better Parallelism.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- takeScreenshot: daniel-reader-dark
+- tapOn: "Sections"
+- tapOn: "FlashAttention-2: Algorithm, Parallelism, and Work Partitioning.*"
+- scrollUntilVisible:
+    element: "Algorithm 1\\. FlashAttention-2 forward pass"
+    visibilityPercentage: 40
+    centerElement: true
+    timeout: 30000
+- takeScreenshot: daniel-algorithm
+- runFlow: ../_open-player.yaml
+- assertVisible: "§3 FlashAttention-2: Algorithm, Parallelism, and Work Partitioning"
+- assertVisible: "speed, 2.20×"
+- assertVisible: "voice, Maren.*"
+- takeScreenshot: daniel-player-dark

@@ -1,4 +1,4 @@
-import { deleteDatabaseAsync, openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
+import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 
 /**
  * The app's own database, `readaloud.db`: the local copy of the library, the session and the
@@ -105,13 +105,4 @@ export function openDatabase(): Promise<SQLiteDatabase> {
 export function database(): SQLiteDatabase {
     if (opened === null) throw new Error("The database isn't open yet.");
     return opened;
-}
-
-/** Closes and deletes the file: "Reset to fixtures" in the dev tools. */
-export async function deleteDatabase(): Promise<void> {
-    const db = opened ?? (opening ? await opening.catch(() => null) : null);
-    opened = null;
-    opening = null;
-    await db?.closeAsync();
-    await deleteDatabaseAsync(NAME);
 }

@@ -1,0 +1,41 @@
+appId: app.readaloud
+name: A part-read paper opens at its saved sentence
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      EMAIL: amara.okafor@example.org
+- tapOn: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- runFlow: ../_open-player.yaml
+- assertVisible: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces"
+- runFlow:
+    file: ../_place.yaml
+    env:
+      KEY: saved
+# Saved at 42 percent: in section 4, well past its first sentence.
+- assertVisible: "§4 Empirical Evaluation"
+- assertTrue: ${output.saved > 1}
+- tapOn: "Close"
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 5000
+# Relaunch, still signed in, then open it again from Home: the same sentence.
+- runFlow: ../_launch.yaml
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 30000
+- tapOn: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- runFlow: ../_open-player.yaml
+- runFlow:
+    file: ../_place.yaml
+    env:
+      KEY: again
+- assertTrue: ${output.again == output.saved}
+- takeScreenshot: amara-resume-player

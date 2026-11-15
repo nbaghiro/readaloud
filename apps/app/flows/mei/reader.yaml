@@ -1,0 +1,33 @@
+appId: app.readaloud
+name: Mei, on an expired plan, resumes Adam with its maths and is asked for a plan to add more
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      EMAIL: mei.sato@example.org
+- assertVisible: "Adam: A Method for Stochastic Optimization.*"
+- assertVisible: "The entropy formula for the Ricci flow and its geometric applications.*"
+- takeScreenshot: mei-home
+- tapOn: "Adam: A Method for Stochastic Optimization.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+- takeScreenshot: mei-reader-adam
+- runFlow: ../_open-player.yaml
+# Saved at 60 percent, which lands in the appendix's proofs.
+- assertVisible: "§10 Appendix"
+- assertNotVisible: "sentence 1 of .*"
+- assertVisible: "speed, 1.20×"
+- tapOn: "Close"
+- tapOn: "Back"
+# Four papers on an expired plan: adding a fifth asks for a plan.
+- tapOn: "Paste a link, arXiv link or ID"
+- tapOn: "Link.*"
+- inputText: "1706.03762"
+- tapOn: "Add to library"
+- extendedWaitUntil:
+    visible: "Choose a plan"
+    timeout: 10000
+- assertVisible: "Your free trial has ended.*"
+- takeScreenshot: mei-paywall-expired
+- tapOn: "Not now"

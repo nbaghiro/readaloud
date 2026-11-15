@@ -3,7 +3,6 @@ import { Image } from "expo-image";
 import { Paths } from "expo-file-system";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { demoFixtures } from "./demo-fixtures.ts";
 import { usePalette } from "./use-palette.ts";
 
 /** A figure's image at the width of the page, kept to its proportions and at most 420 pt tall. */
@@ -11,7 +10,6 @@ export function FigureImage({ image, label }: { image: ImageRef; label: string }
     const palette = usePalette();
     const [width, setWidth] = useState(0);
     const source = imageSource(image.uri);
-    if (source === null) return null;
     const ratio = image.width > 0 ? image.height / image.width : 0.6;
     const height = Math.min(420, Math.max(60, width * ratio));
     return (
@@ -33,8 +31,7 @@ export function FigureImage({ image, label }: { image: ImageRef; label: string }
     );
 }
 
-function imageSource(uri: string): number | { uri: string } | null {
-    if (uri.startsWith("fixture:")) return demoFixtures?.image(uri) ?? null;
+function imageSource(uri: string): { uri: string } {
     if (uri.startsWith("file:") && !uri.startsWith("file://")) {
         return { uri: `${Paths.document.uri.replace(/\/$/, "")}/${uri.slice(5)}` };
     }

@@ -1,0 +1,16 @@
+appId: app.readaloud
+name: Amara's home lists her papers
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      EMAIL: amara.okafor@example.org
+- assertVisible: "readaloud"
+- assertVisible: "four in progress"
+- assertVisible: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces.*"
+- assertVisible: "LoRA: Low-Rank Adaptation of Large Language Models.*"
+- assertVisible: "Denoising Diffusion Probabilistic Models.*"
+- assertVisible: "Llama 2: Open Foundation and Fine-Tuned Chat Models.*"
+- tapOn: "All papers"
+- assertVisible: "Attention Is All You Need.*"
+- assertVisible: "Training Compute-Optimal Large Language Models.*"

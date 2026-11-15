@@ -1,10 +1,9 @@
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
-import { demoFixtures } from "./demo-fixtures.ts";
 import { PageThumbnail } from "./page-thumbnail.tsx";
 import { usePalette } from "./use-palette.ts";
 
-/** Page 1 of the original: a fixture or saved image when there is one, a drawn page otherwise. */
+/** Page 1 of the original: its image when there is one, a drawn page otherwise. */
 export function Cover({
     uri,
     width,
@@ -15,8 +14,7 @@ export function Cover({
     height: number;
 }) {
     const palette = usePalette();
-    const source = coverSource(uri);
-    if (source === null) return <PageThumbnail width={width} height={height} />;
+    if (uri === null) return <PageThumbnail width={width} height={height} />;
     return (
         <View
             style={[
@@ -25,7 +23,7 @@ export function Cover({
             ]}
         >
             <Image
-                source={source}
+                source={{ uri }}
                 style={styles.image}
                 contentFit="cover"
                 contentPosition="top"
@@ -33,12 +31,6 @@ export function Cover({
             />
         </View>
     );
-}
-
-function coverSource(uri: string | null): number | { uri: string } | null {
-    if (uri === null) return null;
-    if (uri.startsWith("fixture:")) return demoFixtures?.image(uri) ?? null;
-    return { uri };
 }
 
 const styles = StyleSheet.create({

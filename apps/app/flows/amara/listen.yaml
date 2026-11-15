@@ -1,0 +1,90 @@
+appId: app.readaloud
+name: Listening moves the sentence and the clock, and the controls change what is read
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      EMAIL: amara.okafor@example.org
+- tapOn: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+# A skipped citation is on the page; the voice doesn't read it (core's speech tests cover the text).
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 20000
+- runFlow: ../_open-player.yaml
+- runFlow:
+    file: ../_place.yaml
+    env:
+      KEY: first
+- runFlow:
+    file: ../_elapsed.yaml
+    env:
+      KEY: t1
+# The clock follows the words inside a sentence, then the sentence moves on.
+- extendedWaitUntil:
+    notVisible:
+      text: "${'sentence ' + output.first + ' of.*'}"
+    timeout: 30000
+- runFlow:
+    file: ../_place.yaml
+    env:
+      KEY: later
+- assertTrue: ${output.later > output.first}
+- runFlow:
+    file: ../_elapsed.yaml
+    env:
+      KEY: t2
+- assertTrue: ${output.t2 > output.t1}
+- takeScreenshot: amara-player-playing
+# Previous and next sentence, paused so the voice doesn't move it meanwhile.
+- tapOn: "Pause"
+- runFlow:
+    file: ../_place.yaml
+    env:
+      KEY: here
+- tapOn: "Next sentence"
+- runFlow:
+    file: ../_place.yaml
+    env:
+      KEY: next
+- assertTrue: ${output.next == output.here + 1}
+- tapOn: "Previous sentence"
+- tapOn: "Previous sentence"
+- runFlow:
+    file: ../_place.yaml
+    env:
+      KEY: previous
+- assertTrue: ${output.previous == output.here - 1}
+# Speed: a preset applies straight away.
+- tapOn: "speed, 1.60×"
+- tapOn: "2×"
+- assertVisible: "2.00×"
+- swipe:
+    direction: DOWN
+- assertVisible: "speed, 2.00×"
+# Voice: choose another one.
+- tapOn: "voice, Theo.*"
+- tapOn: "Maren.*"
+- swipe:
+    direction: DOWN
+- assertVisible: "voice, Maren.*"
+- tapOn: "Close"
+# The new voice renders the section again before it can play.
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 60000
+# Switch the section being read off mid-listen: playback moves past it.
+- tapOn: "Play"
+- tapOn: "Sections"
+- assertVisible: "Empirical Evaluation · playing.*"
+- tapOn: "Include Empirical Evaluation"
+- assertNotVisible: "Empirical Evaluation · playing.*"
+# It carries on into the next section that's on, not back at the start.
+- assertVisible: "Discussion · playing.*"
+- takeScreenshot: amara-sections-switched-off
+- swipe:
+    direction: DOWN
+- tapOn: "Pause"

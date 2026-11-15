@@ -9,7 +9,7 @@ const pureRule = (who, allowed) => ({
         {
             patterns: [
                 {
-                    regex: "^(\\.\\./)+(apps|packages|scripts)?(/|$)",
+                    regex: "^(\\.\\./)+(apps|packages)?(/|$)",
                     message: `${who} imports nothing from the repo by relative path.`,
                 },
                 {
@@ -32,8 +32,8 @@ export default tseslint.config(
             "**/expo-env.d.ts",
             ".scratchpad/**",
             ".ref/**",
-            "scripts/.cache/**",
-            "apps/app/fixtures/demo/**",
+            "apps/api/tools/.cache/**",
+            "apps/api/papers/**",
         ],
     },
     js.configs.recommended,
@@ -77,8 +77,8 @@ export default tseslint.config(
         rules: pureRule("arxiv", "core/"),
     },
     {
-        // The demo data build is a command-line tool and reports what it does.
-        files: ["scripts/**"],
+        // The papers build is a command-line tool and reports what it does.
+        files: ["apps/api/tools/**"],
         rules: { "no-console": "off" },
     },
 );

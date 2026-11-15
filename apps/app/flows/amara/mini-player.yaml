@@ -1,0 +1,31 @@
+appId: app.readaloud
+name: The mini player keeps playing across the tabs
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      EMAIL: amara.okafor@example.org
+- assertVisible: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces. now reading.*"
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 30000
+- assertVisible: "Mamba: Linear-Time.*Playing.*"
+- copyTextFrom: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces. now reading.*"
+- evalScript: ${output.before = maestro.copiedText.replace(/[^A-Za-z0-9 ]/g, ".")}
+- tapOn: "Discover"
+- assertVisible: "Pause"
+- takeScreenshot: amara-discover-mini-player
+- tapOn: "Folders"
+- assertVisible: "Pause"
+- tapOn: "Settings"
+- assertVisible: "Pause"
+- tapOn: "Library"
+- assertVisible: "Pause"
+# The time left has moved on while it played.
+- extendedWaitUntil:
+    notVisible: "${output.before}"
+    timeout: 90000
+- tapOn: "Pause"
+- assertVisible: "Play"
+- assertVisible: "Mamba: Linear-Time.*Paused.*"

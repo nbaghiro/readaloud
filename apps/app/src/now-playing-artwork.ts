@@ -1,19 +1,10 @@
-import { Asset } from "expo-asset";
 import { File, Paths } from "expo-file-system";
-import { demoFixtures } from "./demo-fixtures.ts";
 import { plainPath } from "./plain-path.ts";
 
-/** A cover as a local file for the lock screen: bundled, already on the phone, or downloaded. */
+/** A cover as a local file for the lock screen: already on the phone, or downloaded. */
 export async function artworkFile(uri: string | null): Promise<string | null> {
     if (uri === null) return null;
     try {
-        if (uri.startsWith("fixture:")) {
-            const module = demoFixtures?.image(uri) ?? null;
-            if (module === null) return null;
-            const asset = Asset.fromModule(module);
-            await asset.downloadAsync();
-            return asset.localUri === null ? null : plainPath(asset.localUri);
-        }
         if (uri.startsWith("file:")) return plainPath(uri);
         if (/^https?:/.test(uri)) {
             const file = new File(Paths.cache, "artwork", `${hash(uri)}.image`);

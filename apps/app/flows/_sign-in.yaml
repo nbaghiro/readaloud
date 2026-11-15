@@ -1,0 +1,20 @@
+# On the sign-in screen, signs in as ${EMAIL} with the fixed code its account has on the local
+# API (REVIEW_EMAILS and REVIEW_CODE in .env), then waits for ${WAIT}.
+appId: app.readaloud
+---
+- extendedWaitUntil:
+    visible: "Email address.*"
+    timeout: 30000
+- tapOn: "Email address.*"
+- inputText: "${EMAIL}"
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Enter the code"
+    timeout: 15000
+# The code field is focused on its own, and the sixth digit signs in.
+- inputText: "${CODE || '246810'}"
+- extendedWaitUntil:
+    visible: "${WAIT || 'Library'}"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000

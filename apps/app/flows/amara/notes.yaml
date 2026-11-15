@@ -1,0 +1,22 @@
+appId: app.readaloud
+name: Hold a sentence to save it to notes, with citations shown on the page
+---
+- runFlow:
+    file: ../_as.yaml
+    env:
+      EMAIL: amara.okafor@example.org
+- tapOn: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces.*"
+- extendedWaitUntil:
+    visible: "Open player"
+    timeout: 20000
+# A citation stays on the page, set small, while the voice skips it. The page has soft hyphens.
+- scrollUntilVisible:
+    element: "The longer se\\u00AD?quence lengths used se\\u00AD?quence length warmup sim\\u00AD?i\\u00AD?lar to \\(Nguyen et al\\., 2023\\)\\."
+    centerElement: true
+- waitForAnimationToEnd
+- longPressOn: "The longer se\\u00AD?quence lengths used se\\u00AD?quence length warmup sim\\u00AD?i\\u00AD?lar to \\(Nguyen et al\\., 2023\\)\\."
+- takeScreenshot: amara-note-saved
+- runFlow: ../_open-player.yaml
+- tapOn: "Notes"
+- assertVisible: ".*The longer sequence lengths used sequence length warmup similar to \\(Nguyen et al\\., 2023\\)\\."
+- takeScreenshot: amara-notes
