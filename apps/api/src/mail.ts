@@ -6,7 +6,7 @@ import { isProduction, log } from "./http.ts";
  * message is written to the API log instead, so a local sign-in code can be read there.
  */
 
-const mailFrom = process.env.MAIL_FROM ?? "readaloud <hello@example.com>";
+const mailFrom = process.env.MAIL_FROM ?? "Readaloud <hello@readaloud.live>";
 const smtpUrl = process.env.SMTP_URL ?? "";
 const transport = smtpUrl ? nodemailer.createTransport(smtpUrl) : null;
 

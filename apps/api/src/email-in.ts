@@ -8,10 +8,9 @@ import { accounts, db } from "./db.ts";
 
 /**
  * The forwarding address. Nothing receives mail yet, so `receiving` is false and the app says so.
- * EMAIL_IN_DOMAIN is a placeholder until the app has its own domain.
  */
 
-const domain = process.env.EMAIL_IN_DOMAIN ?? "inbox.example.com";
+const domain = process.env.EMAIL_IN_DOMAIN ?? "inbox.readaloud.live";
 
 function addressOf(account: AccountRow): EmailInAddress {
     return {

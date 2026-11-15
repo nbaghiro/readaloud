@@ -821,12 +821,12 @@ The order that keeps builders from waiting on code that doesn't exist yet:
 ## Open decisions
 
 - **Voices.** System voices for now; which voices ship (system, licensed or cloud) is open.
-- **Name.** readaloud and `app.readaloud` are placeholders. readaloud.app belongs to another
-  company, so nothing points at it: the email-in domain is `inbox.example.com`, Terms opens Apple's
-  standard licence agreement and Privacy opens GalleoApp, Inc.'s policy on galleo.app. Terms and
-  Privacy are placeholders in `src/brand.ts`, the domain is the API's `EMAIL_IN_DOMAIN`, and the
-  API's default sender is `hello@example.com` (`MAIL_FROM`). The app needs its own privacy policy and
-  domain before release. The test accounts use `example.org` addresses, which never receive mail.
+- **Name.** readaloud and `app.readaloud` are placeholders, though the site and the API now live
+  on readaloud.live (`.docs/deployment.md`). readaloud.app belongs to another company, so nothing
+  points at it. Terms and Privacy open the site's pages (`src/brand.ts`), the email-in domain is
+  `inbox.readaloud.live` (the API's `EMAIL_IN_DOMAIN`, with no mail records yet), and the API
+  sends from `Readaloud <hello@readaloud.live>` (`MAIL_FROM`). The bundle id is still
+  `app.readaloud`. The test accounts use `example.org` addresses, which never receive mail.
 - **Prices.** `$59.99` a year and `$9.99` a month are the design's placeholders.
 - **OpenDyslexic.** Offered in Settings as a download when chosen; check its licence before it's
   bundled or downloaded. Until then the row shows and choosing it keeps the current font with the

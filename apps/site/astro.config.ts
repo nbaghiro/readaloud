@@ -1,8 +1,7 @@
 import { defineConfig } from "astro/config";
 
-// The site's origin lives here only. Set PUBLIC_SITE_URL in the build environment when the domain
-// is decided.
-const site = process.env.PUBLIC_SITE_URL ?? "https://readaloud.app";
+// The site's origin lives here only. PUBLIC_SITE_URL overrides it, for example for a preview.
+const site = process.env.PUBLIC_SITE_URL ?? "https://readaloud.live";
 
 export default defineConfig({
     site,

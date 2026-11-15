@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.description    = 'Renders sections with the system voices and plays them with word timings.'
   s.license        = 'UNLICENSED'
   s.author         = 'GalleoApp, Inc.'
-  s.homepage       = 'https://readaloud.app'
+  s.homepage       = 'https://readaloud.live'
   s.platforms      = { :ios => '26.0' }
   s.swift_version  = '5.9'
   s.source         = { git: '' }

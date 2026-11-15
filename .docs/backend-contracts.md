@@ -81,7 +81,7 @@ queue are still open; locally the API runs as `.docs/test-accounts.md` describes
 - **Rate limits** per address and per email are in memory, enough for one API instance. Outside
   production, requests from this machine skip the per-address limits, so the flows can sign in as
   often as they need; the per-email limits and the five tries per code still apply.
-- **Left:** the email provider; the token in the Keychain rather than SQLite (it isn't yet,
+- **Left:** the Resend domain and key in production (`.docs/deployment.md`); the token in the Keychain rather than SQLite (it isn't yet,
   partly because the Maestro flows clear the app's data to sign out, and the Keychain survives
   that); sweeping expired sessions and codes.
 
@@ -148,8 +148,8 @@ expiry, renewal, trial start), as normal account data.
 - `POST /v1/documents` uses the mirror with `canAddDocument` to answer 402 `plan_limit` when a free
   or expired account already has three live papers.
 - **Left:** real products in App Store Connect and RevenueCat, the webhook set up there, real
-  prices in place of the placeholders, and the app's own Terms and Privacy pages (`termsUrl` and
-  `privacyUrl` in `src/brand.ts` are placeholders). With RevenueCat on, the app reads its plan from
+  prices in place of the placeholders. Terms and Privacy open the site's pages on readaloud.live
+  (`termsUrl` and `privacyUrl` in `src/brand.ts`). With RevenueCat on, the app reads its plan from
   RevenueCat and the server's mirror follows through the webhook.
 
 ## 4. Ingest: arXiv and pasted text
@@ -235,17 +235,17 @@ the screen shows the same kind of message.
 | `GET /v1/email-in`         | The address, the account's email as the only sender, `receiving: false`. |
 | `POST /v1/email-in/rotate` | A new local part; the old one stops working at once.                     |
 
-The local part is made when the account is created. The domain is `EMAIL_IN_DOMAIN`, a placeholder
-(`inbox.example.com`) until the app has its own; the email sheet says plainly that the address
-doesn't receive mail yet.
+The local part is made when the account is created. The domain is `EMAIL_IN_DOMAIN`, `inbox.readaloud.live`,
+which has no mail records yet; the email sheet says plainly that the address doesn't receive mail
+yet.
 
 **Left:**
 
-- **Receiving:** an inbound mail route for the app's own domain (the provider is open). Drop mail
+- **Receiving:** an inbound mail route for `inbox.readaloud.live` (the provider is open). Drop mail
   from senders not on the list, then turn each message into an ingest job: links to arXiv become
   arXiv jobs, PDF attachments become PDF jobs, and the message body becomes a web page or pasted
   text job.
-- **Before it ships:** the app's own domain, and the email sheet's copy changed back to the
+- **Before it ships:** MX records for `inbox.readaloud.live`, and the email sheet's copy changed back to the
   design's wording once mail is received (the change is listed in `plan-v1.md`).
 
 ## 7. Narration and voices in the cloud

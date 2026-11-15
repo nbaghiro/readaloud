@@ -7,7 +7,7 @@ export const NAME = "Readaloud";
 export const WORDMARK = "readaloud";
 export const PUBLISHER = "GalleoApp, Inc.";
 export const SUPPORT_EMAIL: string =
-    import.meta.env.PUBLIC_SUPPORT_EMAIL ?? "support@readaloud.app";
+    import.meta.env.PUBLIC_SUPPORT_EMAIL ?? "support@readaloud.live";
 /** Store links. Until a listing is live, its buttons open our own page, `/get/`. */
 export const APP_STORE_URL: string | undefined = import.meta.env.PUBLIC_APP_STORE_URL || undefined;
 export const PLAY_STORE_URL: string | undefined =

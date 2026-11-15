@@ -33,13 +33,13 @@ other screens. `og.png`
 
 Everything that changes with the name, the domain or launch is in one place:
 
-| Variable                | Default                 | Where it's read                  | Effect                                                                                       |
-| ----------------------- | ----------------------- | -------------------------------- | -------------------------------------------------------------------------------------------- |
-| `PUBLIC_SITE_URL`       | `https://readaloud.app` | `astro.config.ts` (`site`)       | Canonical URLs, Open Graph URLs, the sitemap and robots.txt.                                 |
-| `PUBLIC_SUPPORT_EMAIL`  | `support@readaloud.app` | `src/site.ts`                    | Every support address on the site, including the legal pages and the waitlist's error state. |
-| `PUBLIC_APP_STORE_URL`  | unset                   | `src/site.ts`                    | App Store badges link here. Unset, they go to `/get/`.                                       |
-| `PUBLIC_PLAY_STORE_URL` | unset                   | `src/site.ts`                    | Google Play badges link here. Unset, they go to `/get/`.                                     |
-| `PUBLIC_WAITLIST_URL`   | unset                   | `src/site.ts`, `src/waitlist.ts` | The endpoint the `/get/` form posts to. Unset, the form shows its error state.               |
+| Variable                | Default                  | Where it's read                  | Effect                                                                                       |
+| ----------------------- | ------------------------ | -------------------------------- | -------------------------------------------------------------------------------------------- |
+| `PUBLIC_SITE_URL`       | `https://readaloud.live` | `astro.config.ts` (`site`)       | Canonical URLs, Open Graph URLs, the sitemap and robots.txt.                                 |
+| `PUBLIC_SUPPORT_EMAIL`  | `support@readaloud.live` | `src/site.ts`                    | Every support address on the site, including the legal pages and the waitlist's error state. |
+| `PUBLIC_APP_STORE_URL`  | unset                    | `src/site.ts`                    | App Store badges link here. Unset, they go to `/get/`.                                       |
+| `PUBLIC_PLAY_STORE_URL` | unset                    | `src/site.ts`                    | Google Play badges link here. Unset, they go to `/get/`.                                     |
+| `PUBLIC_WAITLIST_URL`   | unset                    | `src/site.ts`, `src/waitlist.ts` | The endpoint the `/get/` form posts to. Unset, the form shows its error state.               |
 
 They're read at build time, so set them in the build environment and rebuild. The `PUBLIC_*`
 values other than the origin can also go in `apps/site/.env`, which git ignores. The name, wordmark and publisher are constants in `src/site.ts`.
