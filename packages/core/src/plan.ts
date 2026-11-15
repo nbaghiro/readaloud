@@ -90,3 +90,23 @@ export function trialTimeline(startedAt: number, trialDays: number = TRIAL_DAYS)
         { day: trialDays, at: startedAt + trialDays * DAY_MS, kind: "renewal" },
     ];
 }
+
+/**
+ * A stored entitlement moved on to `now`, as the store would have moved it: a period that ended
+ * becomes expired, or, when it renews, active with its end pushed past now by whole periods.
+ * Returns the same object when nothing changed.
+ */
+export function advanceEntitlement(
+    entitlement: Entitlement,
+    now: number,
+    periodMs: (productId: string | null) => number,
+): Entitlement {
+    const state = effectiveState(entitlement, now);
+    const ended = entitlement.expiresAt !== null && entitlement.expiresAt <= now;
+    if (state === entitlement.state && (state !== "active" || !ended)) return entitlement;
+    if (state === "expired") return { ...entitlement, state, willRenew: false };
+    const period = Math.max(DAY_MS, periodMs(entitlement.productId));
+    let expiresAt = entitlement.expiresAt ?? now;
+    while (expiresAt <= now) expiresAt += period;
+    return { ...entitlement, state, expiresAt };
+}

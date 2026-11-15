@@ -1,0 +1,64 @@
+# Readaloud's local services. Host ports use the 8150 block (see .docs/architecture.md) and bind to
+# loopback because the local passwords are in this file.
+name: readaloud
+
+services:
+  postgres:
+    image: postgres:18@sha256:979bccfde35445db618c65107d27d08c6c21339d8dc3ad4c830c6633947be0e4
+    container_name: readaloud-pg
+    ports:
+      - "127.0.0.1:8151:5432"
+    environment:
+      POSTGRES_USER: readaloud
+      POSTGRES_PASSWORD: readaloud
+      POSTGRES_DB: readaloud
+    volumes:
+      # The 18 image keeps a major-version subdirectory under this mount.
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U readaloud -d readaloud_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # S3-compatible storage standing in for production object storage: document bodies, covers and
+  # figures. RustFS, pinned to the digest LingerCam uses.
+  storage:
+    image: rustfs/rustfs@sha256:1803faef57627e2d9c2e7d89d655d712ddded5389040054987163043fecb6a3c
+    container_name: readaloud-s3
+    ports:
+      - "127.0.0.1:8152:9000"
+    environment:
+      RUSTFS_ACCESS_KEY: readaloud
+      RUSTFS_SECRET_KEY: readaloud-local
+    volumes:
+      - s3data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/health || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Creates the buckets, then exits.
+  storage-init:
+    image: amazon/aws-cli:2.31.6
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: readaloud
+      AWS_SECRET_ACCESS_KEY: readaloud-local
+      AWS_DEFAULT_REGION: auto
+      AWS_ENDPOINT_URL: http://storage:9000
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        for bucket in readaloud readaloud-test; do
+          aws s3api head-bucket --bucket "$$bucket" 2>/dev/null || aws s3api create-bucket --bucket "$$bucket"
+        done
+
+volumes:
+  pgdata:
+  s3data:

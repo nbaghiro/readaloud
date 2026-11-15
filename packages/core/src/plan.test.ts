@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Entitlement } from "./purchases.ts";
 import {
+    advanceEntitlement,
     canAddDocument,
     canOpenDocument,
     canScan,
@@ -80,5 +81,29 @@ describe("trial", () => {
             { day: 7, at: now + 7 * DAY, kind: "renewal" },
         ]);
         expect(trialTimeline(now, 3)[1]?.day).toBe(1);
+    });
+});
+
+describe("advanceEntitlement", () => {
+    const period = () => 30 * DAY;
+
+    it("leaves a current plan as it is", () => {
+        const current = entitlement({ state: "active", expiresAt: now + DAY, willRenew: true });
+        expect(advanceEntitlement(current, now, period)).toBe(current);
+    });
+
+    it("expires a trial that ended without renewing", () => {
+        const ended = entitlement({ state: "trial", expiresAt: now - DAY, willRenew: false });
+        expect(advanceEntitlement(ended, now, period)).toMatchObject({
+            state: "expired",
+            willRenew: false,
+        });
+    });
+
+    it("renews by whole periods past now", () => {
+        const ended = entitlement({ state: "active", expiresAt: now - 45 * DAY, willRenew: true });
+        const next = advanceEntitlement(ended, now, period);
+        expect(next.state).toBe("active");
+        expect(next.expiresAt).toBe(now + 15 * DAY);
     });
 });

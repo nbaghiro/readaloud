@@ -36,7 +36,8 @@
         "./tex-display": "./src/tex-display.ts",
         "./narration-version": "./src/narration-version.ts",
         "./page-estimate": "./src/page-estimate.ts",
-        "./job-progress": "./src/job-progress.ts"
+        "./job-progress": "./src/job-progress.ts",
+        "./library-item": "./src/library-item.ts"
     },
     "scripts": {
         "typecheck": "tsc",
