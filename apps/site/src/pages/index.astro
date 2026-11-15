@@ -345,17 +345,17 @@ const QUESTIONS = [
         gap: var(--gap);
         list-style: none;
         margin: 0;
-        --fade: 56px;
+        --fade: var(--gap);
         padding: 44px var(--fade) 34px;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         scrollbar-width: none;
         mask-image: linear-gradient(
             90deg,
-            transparent,
-            #000 56px,
-            #000 calc(100% - 56px),
-            transparent
+            transparent calc(var(--fade) * 0.5),
+            #000 var(--fade),
+            #000 calc(100% - var(--fade)),
+            transparent calc(100% - var(--fade) * 0.5)
         );
         outline: none;
     }
