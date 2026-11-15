@@ -1,7 +1,21 @@
 ---
 // An iPhone frame around one of the app's screens. Size it with --w on the element or a parent.
 interface Props {
-    shot: "home" | "choose" | "reader" | "player" | "speed" | "lock";
+    shot:
+        | "home"
+        | "choose"
+        | "reader"
+        | "player"
+        | "speed"
+        | "lock"
+        | "figure"
+        | "algorithm"
+        | "ricci"
+        | "now-playing"
+        | "table"
+        | "title"
+        | "voice"
+        | "folders";
     eager?: boolean;
     class?: string;
 }
@@ -13,6 +27,14 @@ const ALT = {
     choose: "Choose what to hear: the sections of a paper with switches",
     speed: "The speed sheet at 1.40×, from 0.5× to 4×",
     lock: "Playback controls on the lock screen",
+    figure: "The reader: a page of Attention Is All You Need with its attention figure",
+    algorithm: "The reader: two algorithms from a diffusion paper, set as in the paper",
+    ricci: "The reader: Perelman's entropy formula with displayed equations",
+    "now-playing": "Now playing: FlashAttention-2, with the section strip, speed and voice",
+    table: "The reader: a table of layer complexities kept on the page",
+    title: "The reader: the title page and abstract of a paper on compute-optimal models",
+    voice: "The voice sheet: six English voices with samples",
+    folders: "Folders: a reading group and a thesis, with recently added papers",
 };
 
 const { shot, eager = false, class: className } = Astro.props;

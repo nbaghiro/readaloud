@@ -17,6 +17,25 @@ const READ = [
     ["Reference list", "Shown, not read"],
 ];
 
+const FRAMES = [
+    [
+        "figure",
+        "Figures in place.",
+        "A figure sits where the paper puts it, and its caption is skipped.",
+    ],
+    ["algorithm", "Algorithms as set.", "Announced by name and length, not read line by line."],
+    ["ricci", "Pure maths too.", "Perelman’s entropy formula, with each equation read in words."],
+    ["now-playing", "Now playing.", "The section, the page and the time left, at 1.20×."],
+    [
+        "table",
+        "Tables kept whole.",
+        "Announced, then left on the page instead of read cell by cell.",
+    ],
+    ["title", "From the title page.", "Every section listed with its own listening time."],
+    ["voice", "Six voices.", "Each with a sample you can play before you choose."],
+    ["folders", "Folders.", "Group papers for a reading group or a thesis."],
+] as const;
+
 const QUESTIONS = [
     [
         "Which phones does it work on?",
@@ -74,36 +93,42 @@ const QUESTIONS = [
         </div>
     </section>
 
-    <section class="pair">
-        <Art index={1} />
-        <div class="ft rv">
-            <span class="label">The reader</span>
-            <h2>Equations read in words, citations left on the page</h2>
+    <section class="strip">
+        <div class="hd rv">
+            <span class="label">Inside the app</span>
+            <h2>A page set like the journal, read to you</h2>
             <p>
-                Inline symbols are read where they appear, and a displayed equation is read as one
-                phrase while the whole equation is marked. An algorithm is announced by its name and
-                length instead of being read line by line. Citations stay on the page, small and
-                struck through, while the voice reads past them.
-            </p>
-            <blockquote class="say">
-                <span class="eq">
-                    softmax(<i>QK</i>
-                    <sup>⊤</sup>/√<i>d</i>)<i>V</i>
-                </span>{" "}
-                is read as “softmax of Q K transpose, over the square root of d, times V.”
-            </blockquote>
-            <p class="note">
-                Some notation has no single spoken form, so the equation stays in view while it’s
-                read, and you can report a misread word from the app.
+                Figures, tables, algorithms and long derivations are set the way the paper sets
+                them. The sentence being read has a pale wash behind it, and the voice reads past
+                anything you’ve chosen to skip.
             </p>
         </div>
-        <div class="shot rv" style="--d: 0.12s">
-            <Phone shot="reader" />
+        <div class="reel rv" style="--d: 0.12s">
+            <button class="nav prev" type="button" aria-label="Previous screens" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M15 5l-7 7 7 7"></path>
+                </svg>
+            </button>
+            <ol class="frames" tabindex="0" aria-label="Screens from the app">
+                {FRAMES.map(([shot, title, line], i) => (
+                    <li>
+                        <Phone shot={shot} />
+                        <p class="cap">
+                            <span class="no">Fig. {i + 1}</span> <b>{title}</b> {line}
+                        </p>
+                    </li>
+                ))}
+            </ol>
+            <button class="nav next" type="button" aria-label="More screens">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
         </div>
     </section>
 
     <section class="duo">
-        <Art index={2} />
+        <Art index={1} />
         <div class="rv">
             <Phone shot="home" />
             <div class="ft">
@@ -133,28 +158,8 @@ const QUESTIONS = [
         </div>
     </section>
 
-    <section class="pair flip">
-        <Art index={3} />
-        <div class="ft rv">
-            <span class="label">The player</span>
-            <h2>Follow along, one sentence at a time</h2>
-            <p>
-                The sentence being read has a pale wash behind it and the spoken word is marked in
-                blue. The page scrolls with the voice, and a tap on any sentence starts from there.
-            </p>
-            <p>
-                Back and forward move one sentence at a time, and a second pair moves by section.
-                The app has a light and a dark theme, and follows your phone’s setting unless you
-                choose one in Settings.
-            </p>
-        </div>
-        <div class="shot rv" style="--d: 0.12s">
-            <Phone shot="player" />
-        </div>
-    </section>
-
     <section class="duo">
-        <Art index={4} />
+        <Art index={2} />
         <div class="rv">
             <Phone shot="speed" />
             <div class="ft">
@@ -183,7 +188,7 @@ const QUESTIONS = [
     </section>
 
     <section class="read">
-        <Art index={5} />
+        <Art index={3} />
         <div class="ft rv">
             <span class="label">What is read</span>
             <h2>How each part of a paper is handled</h2>
@@ -205,7 +210,7 @@ const QUESTIONS = [
     </section>
 
     <section class="facts">
-        <Art index={6} />
+        <Art index={4} />
         <div>
             <span class="label">Privacy</span>
             <h2>Your library is private</h2>
@@ -247,7 +252,7 @@ const QUESTIONS = [
     </section>
 
     <section class="qa">
-        <Art index={7} />
+        <Art index={5} />
         <div class="hd">
             <span class="label">Questions</span>
             <h2>Before you try it</h2>
@@ -332,40 +337,109 @@ const QUESTIONS = [
         --w: calc(262px * var(--s));
     }
 
-    /* Text beside one phone, across the same width as the fan. */
-    .pair {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 56px 112px;
-        max-width: var(--wide);
-        margin: 0 auto;
+    /* A strip of phones that scrolls sideways, captioned like figures. */
+    .strip {
         padding-top: 150px;
     }
-    .pair .dev {
-        --w: 320px;
+    .strip .hd {
+        max-width: 40em;
+        margin: 0 auto;
+        text-align: center;
     }
-    .pair.flip .shot {
-        order: -1;
+    .strip h2 {
+        font: 500 clamp(30px, 3vw, 42px)/1.1 var(--serif);
+        letter-spacing: -0.015em;
+        margin: 6px 0 0;
+        text-wrap: balance;
     }
-    .pair .ft {
-        max-width: 38em;
+    .strip .hd p {
+        color: var(--ink2);
+        margin: 14px auto 0;
+        font-size: 18px;
+        line-height: 1.6;
+        text-wrap: balance;
     }
-    .say {
-        margin: 28px 0 0;
-        padding: 18px 0 0;
+    .reel {
+        position: relative;
+        margin: 56px calc(-1 * var(--edge)) 0;
         border-top: 3px double var(--rule);
-        font: italic 400 clamp(22px, 1.9vw, 26px)/1.4 var(--serif);
-        color: var(--ink);
+        border-bottom: 1px solid var(--rule);
+    }
+    .frames {
+        --gap: 44px;
+        display: flex;
+        gap: var(--gap);
+        list-style: none;
+        margin: 0;
+        padding: 44px max(var(--edge), calc((100vw - var(--wide)) / 2)) 34px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: max(var(--edge), calc((100vw - var(--wide)) / 2));
+        scrollbar-width: none;
+        outline: none;
+    }
+    .frames::-webkit-scrollbar {
+        display: none;
+    }
+    .frames li {
+        flex: 0 0 auto;
+        width: 258px;
+        scroll-snap-align: start;
+    }
+    .frames .dev {
+        --w: 258px;
+    }
+    .cap {
+        margin: 22px 0 0;
+        font: 14.5px/1.45 var(--serif);
+        color: var(--ink2);
         text-wrap: pretty;
     }
-    .say .eq {
-        font-style: normal;
+    .cap .no {
+        font-variant: small-caps;
+        letter-spacing: 0.04em;
+        color: var(--accent);
+        margin-right: 4px;
     }
-    .ft .note {
-        font-size: 16px;
-        color: var(--ink3);
-        margin-top: 16px;
+    .cap b {
+        font-weight: 500;
+        color: var(--ink);
+    }
+    .reel .nav {
+        position: absolute;
+        top: calc(44px + 258px * 834 / 397 / 2);
+        translate: 0 -50%;
+        z-index: 2;
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--rule);
+        border-radius: 50%;
+        background: var(--bg);
+        color: var(--ink);
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgb(0 0 0 / 0.08);
+        transition: opacity 0.2s;
+    }
+    .reel .nav:disabled {
+        opacity: 0;
+        pointer-events: none;
+    }
+    .reel .prev {
+        left: max(12px, calc((100vw - var(--wide)) / 2 - 70px));
+    }
+    .reel .next {
+        right: max(12px, calc((100vw - var(--wide)) / 2 - 70px));
+    }
+    .reel svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
     }
 
     /* Two phones, each with its own text under it. */
@@ -494,37 +568,24 @@ const QUESTIONS = [
         .fan {
             --s: 0.82;
         }
-        .pair,
         .duo,
         .read,
         .facts,
         .qa {
             column-gap: 64px;
         }
-        .pair .dev {
-            --w: 280px;
-        }
         .duo .dev {
             --w: 250px;
         }
     }
     @media (max-width: 860px) {
-        .pair,
         .read,
         .facts,
         .qa {
             grid-template-columns: minmax(0, 1fr);
         }
-        .pair {
-            justify-items: center;
-            text-align: center;
+        .strip {
             padding-top: 110px;
-        }
-        .pair.flip .shot {
-            order: 0;
-        }
-        .pair .ft {
-            max-width: 37em;
         }
         .read,
         .facts {
@@ -557,11 +618,16 @@ const QUESTIONS = [
             font-size: 17.5px;
             text-wrap: pretty;
         }
-        .pair .dev {
-            --w: 250px;
+        .frames {
+            --gap: 28px;
         }
-        .say {
-            font-size: 20px;
+        .frames li,
+        .frames .dev {
+            width: 220px;
+            --w: 220px;
+        }
+        .reel .nav {
+            display: none;
         }
         .duo {
             grid-template-columns: minmax(0, 1fr);
@@ -591,3 +657,29 @@ const QUESTIONS = [
         }
     }
 </style>
+
+<script>
+    for (const reel of document.querySelectorAll<HTMLElement>(".reel")) {
+        const frames = reel.querySelector<HTMLElement>(".frames");
+        const prev = reel.querySelector<HTMLButtonElement>(".prev");
+        const next = reel.querySelector<HTMLButtonElement>(".next");
+        if (!frames || !prev || !next) continue;
+        const step = () => {
+            const li = frames.querySelector("li");
+            return li ? li.getBoundingClientRect().width + 44 : 300;
+        };
+        const update = () => {
+            prev.disabled = frames.scrollLeft < 4;
+            next.disabled = frames.scrollLeft + frames.clientWidth > frames.scrollWidth - 4;
+        };
+        prev.addEventListener("click", () =>
+            frames.scrollBy({ left: -step() * 2, behavior: "smooth" }),
+        );
+        next.addEventListener("click", () =>
+            frames.scrollBy({ left: step() * 2, behavior: "smooth" }),
+        );
+        frames.addEventListener("scroll", update, { passive: true });
+        addEventListener("resize", update);
+        update();
+    }
+</script>
